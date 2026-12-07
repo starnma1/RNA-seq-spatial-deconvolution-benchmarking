@@ -3,6 +3,7 @@
 .DS_store
 .Rproj.user
 
+<<<<<<< HEAD
 # Large Data files to Ignore
 bcc_and_normal-CG_portal_fat.h5ad
 skin_face_counts.rds
@@ -11,3 +12,6 @@ skin_face_counts.rds
 data/**
 !data/**/
 !data/**/data-source.md
+=======
+.Rproj.user
+>>>>>>> 9f3884e8c316f4ac51bdc47c22dceb79995dae9d
