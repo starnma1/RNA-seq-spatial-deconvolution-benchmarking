@@ -48,3 +48,36 @@
     - implementation of methods
     - benchmarking of methods
     - biological interpretations
+
+
+
+## Timeline
+- until 09.12
+  - [ ] timo
+    - Restructure project
+    - Optionally refine GT
+    - Define GT design
+  - [ ] mati
+    - summarize both methods
+    - comparing contrast (table)
+- 09.12
+  - [ ] clear outline of quarto document
+  - [ ] plan methodology section
+  - [ ] 
+- until 17.12 
+  - [ ] mati
+    - pipelines
+  - [ ] timo
+    - GTs (all designs)
+- 17.12
+  - [ ] plan results section
+  - [ ] split work
+- christmas break
+  - [ ] introduction
+  - [ ] discussion
+  - --> split according to comfortable feeling
+- 28.12 
+  - [ ] first final draft version
+
+- 01.01
+  - HAND IN
