@@ -63,7 +63,6 @@
 - 09.12
   - [ ] clear outline of quarto document
   - [ ] plan methodology section
-  - [ ] 
 - until 17.12 
   - [ ] mati
     - pipelines
