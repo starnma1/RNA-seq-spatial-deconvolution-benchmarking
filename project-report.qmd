@@ -1,0 +1,57 @@
+---
+title: "STA426 Benchmarking"
+format: html
+editor: visual
+---
+
+# Benchmarking of Spatial transcriptomic spot deconvolution: CARD vs SPADE across tissue complexity, spatial structure and reference completeness
+
+```{r}
+#| label: "Library Loading"
+
+library(ggplot2)
+library(tidyverse)
+library(SingleCellExperiment)
+
+```
+
+## Introduction
+
+- introduce methods
+
+- ...
+
+- Defining the experimental structure of benchmark approach
+
+  - Varying complexity, varying spatial info and leave-one-out approach
+
+## Methodology
+
+- Obtaining Reference scRNA-seq
+
+- Defining the Ground Truths
+
+- Defining the Metrics
+
+- Running the Pipelines
+
+```{r}
+
+#| label: "CARD Pipeline"
+
+# Load the data
+sce <- readRDS("data/Skin/skin_face_counts.rds")
+sce[sce$nFeature_RNA, ]
+```
+
+## Results
+
+- Qualitative Comparison
+
+- Metric Evaluation
+
+- Benchmarking summary / Experimental Conclusions
+
+## Discussion
+
+## Conclusion
