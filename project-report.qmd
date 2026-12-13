@@ -313,7 +313,7 @@ gt_complex <- build_gt(cfg, zone_means, weight_fn)
 
   - spot-level RMSE/MAE –\> overall performance, though averaging to a high-level
 
-  - spot-level Jennsen-Shannon-Divergence –\> per-spot performance, though still averaging \
+  - spot-level Jennsen-Shannon-Divergence –\> per-spot performance, though still averaging\
     (distance between two probability distributions; in this case vectors of cell type proportions)
 
   - \[false positive behavior - though not found a concrete metric for evaluating\] –\> performance wrt rare cell types \[specifically relevant for LOU-experiments\]
