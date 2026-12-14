@@ -161,14 +161,14 @@ cfg_generic <- list(
 2.  generate GT tissue structures
 
 ```{r}
-#| label: "Connection of GT tissue to reference transcriptomic profiles"
+#| label: "Connection of GT tissue to reference transcriptomic profiles -- SKIN"
 
-skin_ref <- readRDS("data/ref_transcriptomic_profiles/Skin/skin_face_counts.rds")
+skin_ref <- readRDS("data/Skin/skin_face_counts.rds")
 unique(skin_ref$celltypes)
 ```
 
 ```{r}
-#| label: tissue-healthy-skin
+#| label: "tissue-healthy-skin"
 #| fig-width: 10
 #| fig-height: 6
 
@@ -202,15 +202,15 @@ gt_skin <- build_gt(cfg, zone_means, weight_fn)
 ```
 
 ```{r}
-#| label: "Connection of GT tissue to reference transcriptomic profiles"
+#| label: "Connection of GT tissue to reference transcriptomic profiles -- TUMOUR"
 
-tumor_ref <- readRDS("data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds")
+tumor_ref <- readRDS("data/Tumor/tumour_counts.rds")
 unique(tumor_ref$celltype_major)
 unique(tumor_ref$celltype_minor)
 ```
 
 ```{r}
-#| label: tissue-tumor-mid
+#| label: "tissue-tumor-mid"
 #| fig-width: 10
 #| fig-height: 6
 cfg <- modifyList(cfg_generic, list(
@@ -257,7 +257,7 @@ gt_mid <- build_gt(cfg, zone_means, weight_fn)
 ```
 
 ```{r}
-#| label: tissue-tumor-complex
+#| label: "tissue-tumor-complex"
 #| fig-width: 10
 #| fig-height: 8
 cfg <- modifyList(cfg_generic, list(condition = "tumor_complex"))
@@ -313,7 +313,7 @@ gt_complex <- build_gt(cfg, zone_means, weight_fn)
 
   - spot-level RMSE/MAE –\> overall performance, though averaging to a high-level
 
-  - spot-level Jennsen-Shannon-Divergence –\> per-spot performance, though still averaging \
+  - spot-level Jennsen-Shannon-Divergence –\> per-spot performance, though still averaging\
     (distance between two probability distributions; in this case vectors of cell type proportions)
 
   - \[false positive behavior - though not found a concrete metric for evaluating\] –\> performance wrt rare cell types \[specifically relevant for LOU-experiments\]
