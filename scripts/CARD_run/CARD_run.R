@@ -16,12 +16,25 @@ suppressPackageStartupMessages({
   library(SpatialExperiment)
   library(Matrix)
   library(CARD)
+  library(tidyverse)
+  library(optparse)                                       # NEW
 })
 
 # ---- 1. Config ------------------------------------------------------------------
+
+# NEW: for parsing in the CLI
+opt <- parse_args(OptionParser(option_list = list(
+  make_option("--data.spe", default = "data/SPE/complex_tumor.rds",
+              help = "input bundle (.rds)"),
+  make_option("--output",   default = "methods.proportions=output/CARD/CARD_prediction-complex_tumor.rds",
+              help = "output as id=path"),
+  make_option("--name"),        # extra flags omnibenchmark may send; ignored
+  make_option("--output_dir")
+)))
+
 cfg <- list(
-  input_file   = "data/sim/skin_organized_full_seed1.rds",
-  out_file     = "results/CARD/skin_organized_full_seed1_CARD.rds",
+  input_file   = opt$data.spe,                          # NEW: from --data.spe
+  out_file     = sub("^[^=]*=", "", opt$output),        # NEW: from --output, "id=path" -> path
   celltype_col = "celltype",     # column in colData(ref)
   donor_col    = "donor",        # column in colData(ref)
   min_count_gene = 100,          # CARD defaults
@@ -32,12 +45,20 @@ cfg <- list(
 spe <- readRDS(cfg$input_file)
 
 # Take ONLY what the method may see: counts, coordinates, reference (no truth)
-spatial <- SpatialExperiment(assays = list(counts = counts(spe)),
-                             spatialCoords = spatialCoords(spe))
+spatial <- SpatialExperiment(assays = list(counts = counts(spe$spe)),
+                             spatialCoords = spatialCoords(spe$spe))
 
-colnames(spatial) <- colnames(spe)
-ref <- metadata(spe)$reference
-info <- metadata(spe)$info
+# FIX: keep the spot names from the original SPE (the rebuilt one loses them)
+spot_names <- colnames(spe$spe)
+if (is.null(spot_names)) spot_names <- rownames(spatialCoords(spe$spe))
+
+# Get the reference
+ref <- spe$reference
+
+# FIX: keep the simulation settings for the output
+info <- spe$cfg
+
+# Remove the spe object (we have what we need!)
 rm(spe)
 
 # Spot coordinates
@@ -46,22 +67,29 @@ xy <- spatialCoords(spatial)
 # Reference: genes x cells counts + one row of metadata per cell
 sc_count <- as(counts(ref), "CsparseMatrix")
 sc_meta  <- data.frame(
-  cellType   = as.character(ref[[cfg$celltype_col]]),
-  sampleInfo = as.character(ref[[cfg$donor_col]]),
+  cellType   = as.character(colData(ref)$cell_type),
+  sampleInfo = as.character(colData(ref)$patient),
   row.names  = colnames(sc_count)
 )
 
-# Spatial: genes x spots counts + spot coordinates
-spatial_count    <- as(counts(spatial), "CsparseMatrix")
-spatial_location <- data.frame(
-  x = xy[, 1],
-  y = xy[, 2],
-  row.names = colnames(spatial_count)
-)
-
+# FIX: define the cell types used by CARD
 cell_types <- sort(unique(sc_meta$cellType))
 
+# Spatial: genes x spots counts + spot coordinates
+spatial_count <- as(counts(spatial), "CsparseMatrix")
+xy <- spatialCoords(spatial)
+
+# Add colnames
+colnames(spatial_count) <- rownames(xy)
+
+spatial_location <- data.frame(x = xy[, 1], y = xy[, 2])
+
+# FIX: row names of the locations must match the count columns
+rownames(spatial_location) <- colnames(spatial_count)
+
+
 # ---- 3. Run CARD ------------------------------------------------------------------
+t_start <- Sys.time()                                     # NEW: start timer
 
 CARD_obj <- createCARDObject(
   sc_count         = sc_count,
@@ -76,6 +104,8 @@ CARD_obj <- createCARDObject(
 )
 CARD_obj <- CARD_deconvolution(CARD_object = CARD_obj)
 
+runtime_sec <- as.numeric(difftime(Sys.time(), t_start, units = "secs"))   # NEW
+
 # ---- 4. Tidy output: all spots x all cell types ---------------------------------
 # CARD can drop low-count spots -> those get NA so every run has the same shape
 est <- CARD_obj@Proportion_CARD
@@ -84,9 +114,13 @@ prop <- matrix(NA_real_, nrow = ncol(spatial_count), ncol = length(cell_types),
 prop[rownames(est), colnames(est)] <- est
 
 # ---- 5. Save ----------------------------------------------------------------------
+# FIX: create the output folder if it doesn't exist
+dir.create(dirname(cfg$out_file), recursive = TRUE, showWarnings = FALSE)   # NEW
+
 saveRDS(list(
   method      = "CARD",
   proportions = prop,          # spots x cell types (rows sum to 1, NA = dropped)
+  runtime_sec = runtime_sec,   # NEW
   info        = info,          # design, layout, reference, seed
   config      = cfg
 ), cfg$out_file)

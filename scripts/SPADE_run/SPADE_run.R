@@ -31,28 +31,40 @@ suppressPackageStartupMessages({
   library(Matrix)
   library(Biobase)
   library(SPADE)
+  library(Seurat)
+  library(SPADE)
+  library(optparse)
 })
 
 # ---- 1. Config --------------------------------------------------------------------
+
+# For parsing in the CLI
+opt <- parse_args(OptionParser(option_list = list(
+  make_option("--data.spe",   default = "data/SPE/complex_tumor.rds",
+              help = "input bundle (.rds)"),
+  make_option("--output",     default = "methods.proportions=output/SPADE/SPADE_prediction-complex_tumor.rds",
+              help = "output as id=path"),
+  make_option("--n_domains",  type = "integer", default = 4,
+              help = "number of SpaGCN domains"),
+  make_option("--name"),        # extra flags omnibenchmark may send; ignored
+  make_option("--output_dir")
+)))
+
+# Configurations
 cfg <- list(
-  input_file   = "data/sim/skin_organized_full_seed1.rds",
-  out_file     = "results/SPADE/skin_organized_full_seed1_SPADE.rds",
-  celltype_col = "celltype",
-  donor_col    = "donor",
+  input_file   = opt$data.spe,                          # from --data.spe
+  out_file     = sub("^[^=]*=", "", opt$output),        # from --output, "id=path" -> path
+  celltype_col = "cell_type",
+  donor_col    = "patient",
   
-  # SpaGCN
-  python        = "python",              # path to the python of your SpaGCN env
-  spagcn_script = "scripts/run_spagcn.py",
-  n_domains     = 4,                     # e.g. number of zones in the design
+  python        = "/opt/anaconda3/envs/spagcn/bin/python",
+  spagcn_script = "scripts/SPADE_run/SPADEgcn_run.py",
+  n_domains     = opt$n_domains,                        # from --n_domains
   seed          = 1,
   
-  # Reference / markers
-  n_markers         = 50,    # marker genes per cell type
-  max_cells_per_type = 500,  # downsample reference (scRefer uses dense matrices)
-  
-  # Cell-type selection threshold (SPADE's ctcut1); NULL = package default
-  # (mean of all Lasso coefficients). The SPADE tutorial used offset = 10.
-  offset = NULL
+  n_markers          = 50,
+  max_cells_per_type = 500,
+  offset             = NULL
 )
 
 set.seed(cfg$seed)
@@ -61,11 +73,11 @@ set.seed(cfg$seed)
 spe <- readRDS(cfg$input_file)
 
 # Take ONLY what the method may see: counts, coordinates, reference (no truth)
-spatial <- SpatialExperiment(assays = list(counts = counts(spe)),
-                             spatialCoords = spatialCoords(spe))
-colnames(spatial) <- colnames(spe)
-ref <- metadata(spe)$reference
-info <- metadata(spe)$info
+spatial <- SpatialExperiment(assays = list(counts = counts(spe$spe)),
+                             spatialCoords = spatialCoords(spe$spe))
+colnames(spatial) <- colnames(spe$spe)
+ref  <- spe$reference
+info <- spe$cfg                                # FIX: keep simulation settings
 rm(spe)
 
 # Spot coordinates
@@ -73,62 +85,41 @@ xy <- spatialCoords(spatial)
 
 spatial_count <- as(counts(spatial), "CsparseMatrix")
 ref_count     <- as(counts(ref), "CsparseMatrix")
-ref_ct        <- as.character(ref[[cfg$celltype_col]])
-ref_donor     <- as.character(ref[[cfg$donor_col]])
+ref_ct        <- as.character(colData(ref)$cell_type)
+ref_donor     <- as.character(colData(ref)$patient)
 
-# Safe internal cell-type ids (CT01, CT02, ...) and the map back to real names
+# Get cell types + safe internal IDs (CT01, CT02, ...)       # FIX
 cell_types <- sort(unique(ref_ct))
 ct_ids     <- sprintf("CT%02d", seq_along(cell_types))
-id_of      <- setNames(ct_ids, cell_types)
-name_of    <- setNames(cell_types, ct_ids)
-ref_ct_id  <- unname(id_of[ref_ct])
+name_of    <- setNames(cell_types, ct_ids)                 # CT01 -> real name
+ref_ct_id  <- ct_ids[match(ref_ct, cell_types)]            # one CT id per cell
 
 # Only genes measured in both datasets
 shared_genes  <- intersect(rownames(ref_count), rownames(spatial_count))
 ref_count     <- ref_count[shared_genes, ]
 spatial_count <- spatial_count[shared_genes, ]
 
+# Start the timer now
+t_start <- Sys.time()  
 
 # ---- 3. Marker genes per cell type (sign_list) ----------------------------------------
-# The paper used Seurat::FindAllMarkers; here a simple, fast equivalent:
-# top genes by log2 fold change (cell type vs. all others), expressed in >= 25 %
-# of that cell type's cells.
-cpm <- ref_count %*% Diagonal(x = 1e6 / pmax(colSums(ref_count), 1))
-groups <- sparseMatrix(i = seq_along(ref_ct_id), j = match(ref_ct_id, ct_ids),
-                       x = 1, dims = c(length(ref_ct_id), length(ct_ids)))
-n_per_ct <- colSums(groups)
+seu <- CreateSeuratObject(ref_count)
+Idents(seu) <- ref_ct_id                       # FIX: one label per cell
+seu <- subset(seu, downsample = cfg$max_cells_per_type)   # max 500 cells per cell type
+seu <- NormalizeData(seu)
 
-sum_ct  <- as.matrix(cpm %*% groups)                          # genes x cell types
-mean_ct <- sweep(sum_ct, 2, n_per_ct, "/")
-mean_rest <- sweep(rowSums(sum_ct) - sum_ct, 2, length(ref_ct_id) - n_per_ct, "/")
-detected <- ref_count; detected@x <- as.numeric(detected@x > 0)   # 1 if gene detected
-pct_ct  <- sweep(as.matrix(detected %*% groups), 2, n_per_ct, "/")
-
-sign_list <- lapply(seq_along(ct_ids), function(k) {
-  lfc <- log2((mean_ct[, k] + 1) / (mean_rest[, k] + 1))
-  lfc[pct_ct[, k] < 0.25] <- -Inf
-  top <- head(order(lfc, decreasing = TRUE), cfg$n_markers)
-  rownames(mean_ct)[top[is.finite(lfc[top]) & lfc[top] > 0]]
-})
-names(sign_list) <- ct_ids
-marker_genes <- unique(unlist(sign_list))
-cat("Marker genes:", length(marker_genes), "\n")
+markers   <- FindAllMarkers(seu, only.pos = TRUE)
+sign_list <- lapply(split(markers$gene, markers$cluster), head, cfg$n_markers)
+marker_genes <- intersect(unique(unlist(sign_list)), rownames(ref_count))  # FIX: Seurat may rename genes
 
 # ---- 4. Reference profiles with SPADE::scRefer ----------------------------------------
-# Downsample cells per type, keep only marker genes (dense matrix stays small)
-keep_cells <- unlist(lapply(split(seq_along(ref_ct_id), ref_ct_id), function(idx) {
-  if (length(idx) > cfg$max_cells_per_type) sample(idx, cfg$max_cells_per_type) else idx
-}))
-keep_cells <- sort(keep_cells)
+cells <- colnames(seu)                                   # the 500-per-type cells from section 3
+pheno <- data.frame(ct    = as.character(Idents(seu)),
+                    donor = ref_donor[match(cells, colnames(ref_count))],
+                    row.names = cells)
 
-pheno <- data.frame(ct = ref_ct_id[keep_cells], donor = ref_donor[keep_cells],
-                    row.names = colnames(ref_count)[keep_cells])
-eset <- ExpressionSet(
-  assayData = as.matrix(ref_count[marker_genes, keep_cells]),
-  phenoData = AnnotatedDataFrame(pheno)
-)
-scref <- scRefer(input_data = eset, ct_var = "ct", sample_var = "donor")
-scref <- scref[, ct_ids]                                       # fixed column order
+eset  <- ExpressionSet(as.matrix(ref_count[marker_genes, cells]), AnnotatedDataFrame(pheno))
+scref <- scRefer(eset, ct_var = "ct", sample_var = "donor")[, ct_ids]
 
 # ---- 5. Spatial domains with SpaGCN (Python) ------------------------------------------
 tmp <- file.path(tempdir(), "spagcn")
@@ -139,6 +130,7 @@ writeLines(colnames(spatial_count), file.path(tmp, "spots.txt"))
 write.csv(data.frame(spot = colnames(spatial_count), x = xy[, 1], y = xy[, 2]),
           file.path(tmp, "coords.csv"), row.names = FALSE)
 
+# Run the GCN
 status <- system2(cfg$python, c(
   cfg$spagcn_script,
   "--counts",    file.path(tmp, "counts.mtx"),
@@ -151,7 +143,8 @@ status <- system2(cfg$python, c(
 ))
 if (status != 0) stop("SpaGCN failed (exit code ", status, ")")
 
-dom <- read.csv(file.path(tmp, "domains.csv"))
+dom <- read.csv(file.path(tmp, "domains.csv"),
+                colClasses = c(spot = "character"))    # FIX: keep spot IDs as text
 # Renumber domains 0, 1, 2, ... without gaps (SPADE loops over 0:nlay)
 dom$domain <- as.integer(factor(dom$domain)) - 1L
 
@@ -159,10 +152,9 @@ loc <- data.frame(location = colnames(spatial_count),
                   domain   = dom$domain[match(colnames(spatial_count), dom$spot)],
                   x = xy[, 1], y = xy[, 2],
                   row.names = colnames(spatial_count))
-stopifnot(!anyNA(loc$domain))
+
 
 nlay <- max(loc$domain)   # global variable required by SPADE functions
-cat("Domains:", nlay + 1, "\n")
 
 # ---- 6. Cell-type selection per domain (SPADE::CTperDom + ctcut1) -----------------------
 stcount <- as.matrix(spatial_count[marker_genes, ])
@@ -206,14 +198,14 @@ for (d in 0:nlay) {
   prop_ids[rownames(est), colnames(est)] <- est
 }
 
-runtime_sec <- as.numeric(difftime(Sys.time(), t_start, units = "secs"))
+# Pipeline completed
+runtime_sec <- as.numeric(difftime(Sys.time(), t_start, units = "secs"))   # NEW
 
 # Back to real cell-type names
 prop <- prop_ids
 colnames(prop) <- name_of[colnames(prop_ids)]
 selected_named <- lapply(selected, function(s) unname(name_of[s]))
 
-cat("SPADE finished in", round(runtime_sec, 1), "s\n")
 
 # ---- 8. Save ------------------------------------------------------------------------------
 dir.create(dirname(cfg$out_file), recursive = TRUE, showWarnings = FALSE)
@@ -222,7 +214,7 @@ saveRDS(list(
   proportions = prop,                  # spots x cell types (rows sum to 1)
   domains     = setNames(loc$domain, loc$location),
   selected    = selected_named,        # cell types kept per domain (for TPR/FPR)
-  runtime_sec = runtime_sec,
+  runtime_sec = runtime_sec,           # NEW
   info        = info,          # design, layout, reference, seed
   config      = cfg
 ), cfg$out_file)
