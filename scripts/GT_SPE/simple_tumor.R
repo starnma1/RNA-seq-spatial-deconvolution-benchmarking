@@ -21,7 +21,9 @@ cfg <- list(
   tumor_cy  = 25,        # tumor center y (depth)
   tumor_r0  = 9.5,       # base tumor radius
   ref_file  = "data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds", # adjust path
-  label_col = "celltype_major",
+  label_col = "celltype_major",   # colData column with cell type names
+  sample_col = "patient",         # colData column used to split samples (spots vs. reference)
+  min_cells = 50,                 # min. cells per cell type on each side of the split
   gt_dir    = "data/GT",
   spe_dir   = "data/SPE",
   seed      = 1
@@ -102,21 +104,48 @@ set.seed(cfg$seed)
 sce <- readRDS(cfg$ref_file)
 stopifnot(cfg$label_col %in% colnames(colData(sce)))
 sce$cell_type <- as.character(colData(sce)[[cfg$label_col]])
+
+# uniform sample column (skin: samples, tumor: patients), used for the split in step 4
+stopifnot(cfg$sample_col %in% colnames(colData(sce)))
+sce$sample <- as.character(colData(sce)[[cfg$sample_col]])
 stopifnot(all(cell_types %in% sce$cell_type))
 
 sce <- sce[, sce$cell_type %in% cell_types]
 
-# ---- 4. Split cells into spot pool and reference set ------------------------
-pool    <- list()
-ref_ids <- integer(0)
+# ---- 4. Split by SAMPLE into spot pool and reference set -------------------
+# Whole samples go either to the spot pool or to the reference, never to both,
+# so the methods are not tested on samples they have already seen.
+samples <- unique(sce$sample)
 
-for (ct in cell_types) {
-  ids <- sample(which(sce$cell_type == ct))
-  stopifnot(length(ids) >= 2)
-  half <- floor(length(ids) / 2)
-  pool[[ct]] <- ids[seq_len(half)]
-  ref_ids    <- c(ref_ids, ids[(half + 1):length(ids)])
+ok <- FALSE
+for (attempt in 1:1000) {
+  # randomly assign half of the samples to build the spots
+  pool_samples <- sample(samples, floor(length(samples) / 2))
+  ref_samples  <- setdiff(samples, pool_samples)
+  in_pool      <- sce$sample %in% pool_samples
+  
+  # number of cells per cell type on each side
+  n_pool <- table(factor(sce$cell_type[in_pool],  levels = cell_types))
+  n_ref  <- table(factor(sce$cell_type[!in_pool], levels = cell_types))
+  
+  # accept the split only if every cell type has enough cells on BOTH sides
+  if (all(n_pool >= cfg$min_cells) && all(n_ref >= cfg$min_cells)) { ok <- TRUE; break }
 }
+if (!ok) stop("No sample split with >= ", cfg$min_cells, " cells per cell type on both sides")
+
+# per cell type: cells that may be used to build spots
+pool <- lapply(cell_types, function(ct) which(in_pool & sce$cell_type == ct))
+names(pool) <- cell_types
+# cells the methods will see as reference
+ref_ids <- which(!in_pool)
+
+# documentation of the split (stored in the GT bundle)
+sample_split <- list(
+  spots             = pool_samples,   # samples used to build the spots
+  reference         = ref_samples,    # samples used as reference
+  n_cells_spots     = n_pool,         # cells per cell type available for spots
+  n_cells_reference = n_ref           # cells per cell type in the reference
+)
 
 # ---- 5. Sample cells into spots & compute realized ground truth -------------
 n_spots <- nrow(coords)
@@ -179,6 +208,7 @@ gt_bundle <- list(
   zone_w     = design$w,          # analytical zone weights (spots x zones)
   zone_means = zone_means,        # zone-level cell-type composition profiles
   n_cells    = setNames(n_cells, spot_id),
+  sample_split = sample_split,    # which samples built the spots / the reference
   cell_types = cell_types,
   cfg        = cfg
 )
@@ -186,11 +216,13 @@ gt_bundle <- list(
 dir.create(cfg$gt_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(cfg$spe_dir, recursive = TRUE, showWarnings = FALSE)
 
-saveRDS(gt_bundle, file.path(cfg$gt_dir, sprintf("%s.rds", cfg$condition)))
-saveRDS(spe_bundle, file.path(cfg$spe_dir, sprintf("%s.rds", cfg$condition)))
+saveRDS(gt_bundle, file.path(cfg$gt_dir, sprintf("%s_GT.rds", cfg$condition)))
+saveRDS(spe_bundle, file.path(cfg$spe_dir, sprintf("%s_SPE.rds", cfg$condition)))
 
 cat("Genes x spots:", dim(spe)[1], "x", dim(spe)[2], "\n")
-cat("Saved GT to :", file.path(cfg$gt_dir, sprintf("%s.rds", cfg$condition)), "\n")
-cat("Saved SPE to:", file.path(cfg$spe_dir, sprintf("%s.rds", cfg$condition)), "\n")
+cat("Saved GT to :", file.path(cfg$gt_dir, sprintf("%s_GT.rds", cfg$condition)), "\n")
+cat("Saved SPE to:", file.path(cfg$spe_dir, sprintf("%s_SPE.rds", cfg$condition)), "\n")
 cat("Mean realized proportion per cell type:\n")
 print(round(colMeans(P), 3))
+cat("Samples used for spots    :", paste(sample_split$spots, collapse = ", "), "\n")
+cat("Samples used for reference:", paste(sample_split$reference, collapse = ", "), "\n")
