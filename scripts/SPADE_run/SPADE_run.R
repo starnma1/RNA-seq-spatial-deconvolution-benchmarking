@@ -55,7 +55,16 @@ cfg <- list(
   input_file   = opt$data.spe,                          # from --data.spe
   out_file     = sub("^[^=]*=", "", opt$output),        # from --output, "id=path" -> path
   
-  python        = "/opt/anaconda3/envs/spagcn/bin/python",
+  python        = {
+    p <- Sys.which("python")
+    if (!nzchar(p) && nzchar(Sys.getenv("CONDA_PREFIX"))) {
+      p <- file.path(Sys.getenv("CONDA_PREFIX"), "bin", "python")
+    }
+    if (!nzchar(p) || !file.exists(p)) {
+      stop("Could not find 'python' in PATH or CONDA_PREFIX; activate the sta426 environment first.")
+    }
+    p
+  },
   spagcn_script = "scripts/SPADE_run/SPADEgcn_run.py",
   n_domains     = opt$n_domains,                        # from --n_domains
   seed          = 1,
