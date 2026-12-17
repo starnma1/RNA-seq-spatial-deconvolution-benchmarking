@@ -24,9 +24,9 @@ suppressPackageStartupMessages({
 
 # NEW: for parsing in the CLI
 opt <- parse_args(OptionParser(option_list = list(
-  make_option("--data.spe", default = "data/SPE/complex_tumor.rds",
+  make_option("--data.spe", default = "data/SPE/simple_tumor_SPE.rds",
               help = "input bundle (.rds)"),
-  make_option("--output",   default = "methods.proportions=output/CARD/CARD_prediction-complex_tumor.rds",
+  make_option("--output",   default = "methods.proportions=output/CARD/CARD_prediction-simple_tumor.rds",
               help = "output as id=path"),
   make_option("--name"),        # extra flags omnibenchmark may send; ignored
   make_option("--output_dir")
@@ -35,8 +35,6 @@ opt <- parse_args(OptionParser(option_list = list(
 cfg <- list(
   input_file   = opt$data.spe,                          # NEW: from --data.spe
   out_file     = sub("^[^=]*=", "", opt$output),        # NEW: from --output, "id=path" -> path
-  celltype_col = "celltype",     # column in colData(ref)
-  donor_col    = "donor",        # column in colData(ref)
   min_count_gene = 100,          # CARD defaults
   min_count_spot = 5
 )
@@ -68,7 +66,7 @@ xy <- spatialCoords(spatial)
 sc_count <- as(counts(ref), "CsparseMatrix")
 sc_meta  <- data.frame(
   cellType   = as.character(colData(ref)$cell_type),
-  sampleInfo = as.character(colData(ref)$patient),
+  sampleInfo = as.character(colData(ref)$sample),
   row.names  = colnames(sc_count)
 )
 

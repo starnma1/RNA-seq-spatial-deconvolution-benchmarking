@@ -32,15 +32,15 @@ suppressPackageStartupMessages({
   library(Biobase)
   library(SPADE)
   library(Seurat)
-  library(SPADE)
   library(optparse)
+  library(presto) # faster implementation of wilcoxon rank sum test for finding markers
 })
 
 # ---- 1. Config --------------------------------------------------------------------
 
 # For parsing in the CLI
 opt <- parse_args(OptionParser(option_list = list(
-  make_option("--data.spe",   default = "data/SPE/complex_tumor.rds",
+  make_option("--data.spe",   default = "data/SPE/complex_tumor_SPE.rds",
               help = "input bundle (.rds)"),
   make_option("--output",     default = "methods.proportions=output/SPADE/SPADE_prediction-complex_tumor.rds",
               help = "output as id=path"),
@@ -54,10 +54,17 @@ opt <- parse_args(OptionParser(option_list = list(
 cfg <- list(
   input_file   = opt$data.spe,                          # from --data.spe
   out_file     = sub("^[^=]*=", "", opt$output),        # from --output, "id=path" -> path
-  celltype_col = "cell_type",
-  donor_col    = "patient",
   
-  python        = "/opt/anaconda3/envs/spagcn/bin/python",
+  python        = {
+    p <- Sys.which("python")
+    if (!nzchar(p) && nzchar(Sys.getenv("CONDA_PREFIX"))) {
+      p <- file.path(Sys.getenv("CONDA_PREFIX"), "bin", "python")
+    }
+    if (!nzchar(p) || !file.exists(p)) {
+      stop("Could not find 'python' in PATH or CONDA_PREFIX; activate the sta426 environment first.")
+    }
+    p
+  },
   spagcn_script = "scripts/SPADE_run/SPADEgcn_run.py",
   n_domains     = opt$n_domains,                        # from --n_domains
   seed          = 1,
@@ -86,7 +93,7 @@ xy <- spatialCoords(spatial)
 spatial_count <- as(counts(spatial), "CsparseMatrix")
 ref_count     <- as(counts(ref), "CsparseMatrix")
 ref_ct        <- as.character(colData(ref)$cell_type)
-ref_donor     <- as.character(colData(ref)$patient)
+ref_donor     <- as.character(colData(ref)$sample)
 
 # Get cell types + safe internal IDs (CT01, CT02, ...)       # FIX
 cell_types <- sort(unique(ref_ct))
