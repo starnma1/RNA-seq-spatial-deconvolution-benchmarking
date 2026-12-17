@@ -1,9 +1,9 @@
 # Python environment for SpaGCN (spatial domains for SPADE)
 #
-# Create:  conda env create -f envs/spagcn.yml
-# Update:  conda env update -f envs/spagcn.yml --prune
+# Create:  conda env create -f environments/spagcn_env.yml
+# Update:  conda env update -f environments/spagcn_env.yml --prune
 # Use:     conda activate spagcn
-#          which python   -> put this path into cfg$python in run_spade.R
+#          SPADE_run.R calls /opt/anaconda3/envs/spagcn/bin/python directly (cfg$python)
 
 name: spagcn
 
