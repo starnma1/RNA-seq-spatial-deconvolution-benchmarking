@@ -1,7 +1,7 @@
-# Simulated data with known ground truth: MID-complexity tumor (major cell types)
-# Uses a single irregular, multi-lobed tumor mass instead of a clean ellipse.
+# Simulated data with known ground truth: higher-complexity tumor (all 9 major cell types)
+# Keeps the baseline multi-lobed geometry and expands cell-type cardinality.
 # Input : reference SCE (.rds)
-# Output: data/GT/<tissue>_GT_<spatial>.rds and data/SPE/<tissue>_SPE_<spatial>.rds
+# Output: data/GT/<condition>_GT.rds and data/SPE/<condition>_SPE.rds
 
 # ---- 0. Setup ---------------------------------------------------------------
 suppressPackageStartupMessages({
@@ -12,37 +12,37 @@ suppressPackageStartupMessages({
 
 # ---- 1. Config & zone compositions ------------------------------------------
 cfg <- list(
-  tissue = "simple_tumor",
-  spatial    = "original",
-  n_rows    = 50,        # y-dim of grid (depth)
-  n_cols    = 60,        # x-dim of grid (lateral)
-  epi_depth = 6,         # mean epidermis depth (rows)
-  smooth    = 0.8,       # transition width (rows)
-  tumor_cx  = 34,        # tumor center x (lateral)
-  tumor_cy  = 25,        # tumor center y (depth)
-  tumor_r0  = 9.5,       # base tumor radius
-  ref_file  = "data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds", # adjust path
-  label_col = "celltype_major",   # colData column with cell type names
+  condition  = "complex",
+  n_rows     = 50,        # y-dim of grid (depth)
+  n_cols     = 60,        # x-dim of grid (lateral)
+  epi_depth  = 6,         # mean epidermis depth (rows)
+  smooth     = 0.8,       # transition width (rows)
+  tumor_cx   = 34,        # tumor center x (lateral)
+  tumor_cy   = 25,        # tumor center y (depth)
+  tumor_r0   = 9.5,       # base tumor radius
+  ref_file   = "data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds", # adjust path
+  label_col  = "celltype_major",   # colData column with cell type names
   sample_col = "patient",         # colData column used to split samples (spots vs. reference)
-  min_cells = 50,                 # min. cells per cell type on each side of the split
-  gt_dir    = "data/GT",
-  spe_dir   = "data/SPE",
-  seed      = 1
+  min_cells  = 50,                 # min. cells per cell type on each side of the split
+  gt_dir     = "data/GT",
+  spe_dir    = "data/SPE",
+  seed       = 1
 )
 
 cell_types <- c(
-  "Cancer Epithelial", "Normal Epithelial", "CAFs",
-  "T-cells", "Myeloid", "Endothelial"
+  "Endothelial", "CAFs", "PVL",
+  "B-cells", "T-cells", "Myeloid",
+  "Normal Epithelial", "Plasmablasts", "Cancer Epithelial"
 )
 
-# Rows = zones, Columns = cell types (each row sums to 1)
+# Rows = zones, Columns = cell types (each row sums to 1.00)
 zone_means <- rbind(
-  normal_epi  = c(0.00, 0.86, 0.04, 0.05, 0.03, 0.02),
-  stroma_bg   = c(0.00, 0.02, 0.58, 0.14, 0.12, 0.14),
-  peritumoral = c(0.18, 0.02, 0.34, 0.20, 0.16, 0.10),
-  tumor_core  = c(0.76, 0.00, 0.10, 0.05, 0.06, 0.03)
+  # Endo,  CAFs,  PVL,   B,     T,     Myel,  NormEpi, Plasma, CancEpi
+  normal_epi  = c(0.02, 0.03, 0.02, 0.02, 0.04, 0.03,  0.82,   0.02,   0.00),
+  stroma_bg   = c(0.12, 0.46, 0.13, 0.05, 0.11, 0.11,  0.02,   0.00,   0.00),
+  peritumoral = c(0.09, 0.22, 0.08, 0.08, 0.12, 0.14,  0.03,   0.06,   0.18),
+  tumor_core  = c(0.02, 0.08, 0.02, 0.02, 0.04, 0.05,  0.00,   0.01,   0.76)
 )
-colnames(zone_means) <- cell_types
 
 stopifnot(
   all(zone_means >= 0),
@@ -106,7 +106,7 @@ sce <- readRDS(cfg$ref_file)
 stopifnot(cfg$label_col %in% colnames(colData(sce)))
 sce$cell_type <- as.character(colData(sce)[[cfg$label_col]])
 
-# uniform sample column (skin: samples, tumor: patients), used for the split in step 4
+# uniform sample column (tumor: patients), used for the split in step 4
 stopifnot(cfg$sample_col %in% colnames(colData(sce)))
 sce$sample <- as.character(colData(sce)[[cfg$sample_col]])
 stopifnot(all(cell_types %in% sce$cell_type))
@@ -181,12 +181,10 @@ spe <- SpatialExperiment(
   spatialCoords = coords_mat
 )
 colData(spe)$n_cells <- n_cells
-metadata(spe)$tissue <- cfg$tissue
-metadata(spe)$spatial <- cfg$spatial
+metadata(spe)$condition <- cfg$condition
 
 spe_bundle <- list(
-  tissue  = cfg$tissue,
-  spatial     = cfg$spatial,
+  condition  = cfg$condition,
   spe        = spe,               # SpatialExperiment (counts + spatialCoords)
   reference  = sce[, ref_ids],    # SingleCellExperiment reference subset
   cell_types = cell_types,
@@ -194,8 +192,7 @@ spe_bundle <- list(
 )
 
 gt_bundle <- list(
-  tissue    = cfg$tissue,
-  spatial       = cfg$spatial,
+  condition    = cfg$condition,
   coords       = coords_mat,
   P            = P,                 # realized ground-truth proportions (spots x cell types)
   P_design     = P_design,          # intended analytical proportions before cell sampling
@@ -210,8 +207,8 @@ gt_bundle <- list(
 dir.create(cfg$gt_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(cfg$spe_dir, recursive = TRUE, showWarnings = FALSE)
 
-gt_path  <- file.path(cfg$gt_dir,  sprintf("%s_GT_%s.rds",  cfg$tissue, cfg$spatial))
-spe_path <- file.path(cfg$spe_dir, sprintf("%s_SPE_%s.rds", cfg$tissue, cfg$spatial))
+gt_path  <- file.path(cfg$gt_dir,  sprintf("%s_GT.rds",  cfg$condition))
+spe_path <- file.path(cfg$spe_dir, sprintf("%s_SPE.rds", cfg$condition))
 
 saveRDS(gt_bundle, gt_path)
 saveRDS(spe_bundle, spe_path)
