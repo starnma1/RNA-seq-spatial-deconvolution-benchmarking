@@ -40,9 +40,9 @@ suppressPackageStartupMessages({
 
 # For parsing in the CLI
 opt <- parse_args(OptionParser(option_list = list(
-  make_option("--data.spe",   default = "data/SPE/complex_tumor_SPE.rds",
+  make_option("--data.spe",   default = "data/SPE/skin_SPE_original.rds",
               help = "input bundle (.rds)"),
-  make_option("--output",     default = "methods.proportions=output/SPADE/SPADE_prediction-complex_tumor.rds",
+  make_option("--output",     default = "methods.proportions=output/SPADE/SPADE_prediction-skin_original.rds",
               help = "output as id=path"),
   make_option("--n_domains",  type = "integer", default = 4,
               help = "number of SpaGCN domains"),

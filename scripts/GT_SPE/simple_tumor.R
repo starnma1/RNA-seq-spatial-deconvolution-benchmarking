@@ -1,7 +1,7 @@
 # Simulated data with known ground truth: MID-complexity tumor (major cell types)
 # Uses a single irregular, multi-lobed tumor mass instead of a clean ellipse.
 # Input : reference SCE (.rds)
-# Output: data/GT/<condition>.rds and data/SPE/<condition>.rds
+# Output: data/GT/<tissue>_GT_<spatial>.rds and data/SPE/<tissue>_SPE_<spatial>.rds
 
 # ---- 0. Setup ---------------------------------------------------------------
 suppressPackageStartupMessages({
@@ -12,7 +12,8 @@ suppressPackageStartupMessages({
 
 # ---- 1. Config & zone compositions ------------------------------------------
 cfg <- list(
-  condition = "simple_tumor",
+  tissue = "simple_tumor",
+  spatial    = "original",
   n_rows    = 50,        # y-dim of grid (depth)
   n_cols    = 60,        # x-dim of grid (lateral)
   epi_depth = 6,         # mean epidermis depth (rows)
@@ -113,25 +114,15 @@ stopifnot(all(cell_types %in% sce$cell_type))
 sce <- sce[, sce$cell_type %in% cell_types]
 
 # ---- 4. Split by SAMPLE into spot pool and reference set -------------------
-# Whole samples go either to the spot pool or to the reference, never to both,
-# so the methods are not tested on samples they have already seen.
-samples <- unique(sce$sample)
+# Single deterministic split (seed controls reproducibility); guard ensures both sides have min_cells.
+samples      <- unique(sce$sample)
+pool_samples <- sample(samples, floor(length(samples) / 2))
+ref_samples  <- setdiff(samples, pool_samples)
+in_pool      <- sce$sample %in% pool_samples
 
-ok <- FALSE
-for (attempt in 1:1000) {
-  # randomly assign half of the samples to build the spots
-  pool_samples <- sample(samples, floor(length(samples) / 2))
-  ref_samples  <- setdiff(samples, pool_samples)
-  in_pool      <- sce$sample %in% pool_samples
-  
-  # number of cells per cell type on each side
-  n_pool <- table(factor(sce$cell_type[in_pool],  levels = cell_types))
-  n_ref  <- table(factor(sce$cell_type[!in_pool], levels = cell_types))
-  
-  # accept the split only if every cell type has enough cells on BOTH sides
-  if (all(n_pool >= cfg$min_cells) && all(n_ref >= cfg$min_cells)) { ok <- TRUE; break }
-}
-if (!ok) stop("No sample split with >= ", cfg$min_cells, " cells per cell type on both sides")
+n_pool <- table(factor(sce$cell_type[in_pool],  levels = cell_types))
+n_ref  <- table(factor(sce$cell_type[!in_pool], levels = cell_types))
+stopifnot(all(n_pool >= cfg$min_cells), all(n_ref >= cfg$min_cells))
 
 # per cell type: cells that may be used to build spots
 pool <- lapply(cell_types, function(ct) which(in_pool & sce$cell_type == ct))
@@ -190,10 +181,12 @@ spe <- SpatialExperiment(
   spatialCoords = coords_mat
 )
 colData(spe)$n_cells <- n_cells
-metadata(spe)$condition <- cfg$condition
+metadata(spe)$tissue <- cfg$tissue
+metadata(spe)$spatial <- cfg$spatial
 
 spe_bundle <- list(
-  condition  = cfg$condition,
+  tissue  = cfg$tissue,
+  spatial     = cfg$spatial,
   spe        = spe,               # SpatialExperiment (counts + spatialCoords)
   reference  = sce[, ref_ids],    # SingleCellExperiment reference subset
   cell_types = cell_types,
@@ -201,27 +194,31 @@ spe_bundle <- list(
 )
 
 gt_bundle <- list(
-  condition  = cfg$condition,
-  coords     = coords_mat,
-  P          = P,                 # realized ground-truth proportions (spots x cell types)
-  P_design   = P_design,          # intended analytical proportions before cell sampling
-  zone_w     = design$w,          # analytical zone weights (spots x zones)
-  zone_means = zone_means,        # zone-level cell-type composition profiles
-  n_cells    = setNames(n_cells, spot_id),
+  tissue    = cfg$tissue,
+  spatial       = cfg$spatial,
+  coords       = coords_mat,
+  P            = P,                 # realized ground-truth proportions (spots x cell types)
+  P_design     = P_design,          # intended analytical proportions before cell sampling
+  zone_w       = design$w,          # analytical zone weights (spots x zones)
+  zone_means   = zone_means,        # zone-level cell-type composition profiles
+  n_cells      = setNames(n_cells, spot_id),
   sample_split = sample_split,    # which samples built the spots / the reference
-  cell_types = cell_types,
-  cfg        = cfg
+  cell_types   = cell_types,
+  cfg          = cfg
 )
 
 dir.create(cfg$gt_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(cfg$spe_dir, recursive = TRUE, showWarnings = FALSE)
 
-saveRDS(gt_bundle, file.path(cfg$gt_dir, sprintf("%s_GT.rds", cfg$condition)))
-saveRDS(spe_bundle, file.path(cfg$spe_dir, sprintf("%s_SPE.rds", cfg$condition)))
+gt_path  <- file.path(cfg$gt_dir,  sprintf("%s_GT_%s.rds",  cfg$tissue, cfg$spatial))
+spe_path <- file.path(cfg$spe_dir, sprintf("%s_SPE_%s.rds", cfg$tissue, cfg$spatial))
+
+saveRDS(gt_bundle, gt_path)
+saveRDS(spe_bundle, spe_path)
 
 cat("Genes x spots:", dim(spe)[1], "x", dim(spe)[2], "\n")
-cat("Saved GT to :", file.path(cfg$gt_dir, sprintf("%s_GT.rds", cfg$condition)), "\n")
-cat("Saved SPE to:", file.path(cfg$spe_dir, sprintf("%s_SPE.rds", cfg$condition)), "\n")
+cat("Saved GT to :", gt_path, "\n")
+cat("Saved SPE to:", spe_path, "\n")
 cat("Mean realized proportion per cell type:\n")
 print(round(colMeans(P), 3))
 cat("Samples used for spots    :", paste(sample_split$spots, collapse = ", "), "\n")

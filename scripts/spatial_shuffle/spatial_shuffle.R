@@ -32,8 +32,8 @@ opt <- parse_args(OptionParser(
 ))
 
 cfg <- list(
-  gt = file.path("data", "GT", paste0(opt$tissue, "_GT.rds")),
-  spe = file.path("data", "SPE", paste0(opt$tissue, "_SPE.rds")),
+  gt = file.path("data", "GT", paste0(opt$tissue, "_GT_original.rds")),
+  spe = file.path("data", "SPE", paste0(opt$tissue, "_SPE_original.rds")),
   out_gt = file.path("data", "GT", paste0(opt$tissue, "_GT_shuffled.rds")),
   out_spe = file.path("data", "SPE", paste0(opt$tissue, "_SPE_shuffled.rds"))
 )
@@ -42,9 +42,7 @@ cfg <- list(
 # ---- 2. Load data ----------------------------------------------------------
 
 gt <- readRDS(cfg$gt)
-spe_whole <- readRDS(cfg$spe)
-spe <- spe_whole$spe  
-
+spe <- readRDS(cfg$spe)
 
 # ---- 3. Shuffle spatial coordinates ---------------------------------------
 
@@ -54,7 +52,8 @@ set.seed(opt$seed)
 xy <- gt$coords
 
 # Verify that GT and SPE contain the same spots
-stopifnot(setequal(rownames(xy), colnames(spe)))
+
+stopifnot(setequal(rownames(xy), colnames(spe$spe)))
 
 # Generate one random permutation of spots
 permutation <- sample(seq_len(nrow(xy)))
@@ -70,10 +69,11 @@ rownames(xy_shuffled) <- rownames(xy)
 gt$coords <- xy_shuffled
 
 # Replace coordinates in SPE using the same shuffled assignment
-spatialCoords(spe) <- xy_shuffled[colnames(spe), , drop = FALSE]
+spatialCoords(spe$spe) <- xy_shuffled[colnames(spe$spe), , drop = FALSE]
 
 
 # ---- 5. Save ---------------------------------------------------------------
 
 saveRDS(gt, cfg$out_gt)
 saveRDS(spe, cfg$out_spe)
+

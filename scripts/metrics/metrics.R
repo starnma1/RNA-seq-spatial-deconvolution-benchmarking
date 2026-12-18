@@ -3,14 +3,13 @@
 #
 # compute performance metrics on the methods' predictions
 #
-# Input (per method and tissue, s. parsing below):
+# Input (per method, tissue, and spatial information)
 #   - Method predictions (RDS)
 #   - Ground-truth proportions (RDS)
 #
-# Output (per method and tissue, s. parsing below):
+# Output (per method, tissue, and spatial information)
 #   - Performance metrics (RDS)
 #
-# 
 # =============================================================================
 
 
@@ -27,6 +26,7 @@ opt <- parse_args(OptionParser(
   option_list = list(
     make_option("--method", default = "CARD"),
     make_option("--tissue", default = "skin"),
+    make_option("--spatial", default = "original"),
     
     # Additional CLI arguments (potentially required by OmniBenchmark)
     make_option("--name"),
@@ -36,8 +36,8 @@ opt <- parse_args(OptionParser(
 
 # Define input and output paths
 cfg <- list(
-  pred = paste0("output/", opt$method, "/", opt$method, "_prediction-", opt$tissue, ".rds"),
-  gt = paste0("data/GT/", opt$tissue, "_GT.rds"),
+  pred = paste0("output/", opt$method, "/", opt$method, "_prediction-", opt$tissue,"_",opt$spatial,".rds"),
+  gt = paste0("data/GT/", opt$tissue, "_GT_",opt$spatial,".rds"),
   out_dir = file.path("output", "metrics", opt$method)
 )
 
@@ -116,6 +116,7 @@ global_rmse <- sqrt(mean((P - Phat)^2))
 celltype_mae <- colMeans(abs(P - Phat))
 
 
+
 # 3.4 Spot-level Jensen-Shannon divergence (JSD)
 
 # Calculate JSD between two cell-type proportion distributions
@@ -154,5 +155,5 @@ metrics <- list(
 # Save metrics for the current method-tissue combination
 saveRDS(
   metrics,
-  file.path(cfg$out_dir, paste0(opt$method,"_metrics-",opt$tissue,".rds"))
+  file.path(cfg$out_dir, paste0(opt$method,"_metrics-",opt$tissue,"_",opt$spatial,".rds"))
 )
