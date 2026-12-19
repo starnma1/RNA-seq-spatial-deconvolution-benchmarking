@@ -1,0 +1,116 @@
+id: spatial-decon-plan
+name: Spatial deconvolution benchmark (CARD vs SPADE)
+description: "Benchmarking spatial deconvolution methods (CARD, SPADE) on simulated tumour tissue with known ground truth: baseline, complex and spatially shuffled scenarios"
+benchmarker: "Mateusz Starnawksi and Timo Payer"
+
+# Benchmark configuration
+version: "1.0"
+api_version: "0.4.0"
+
+provenance:
+  canonical_url: https://raw.githubusercontent.com/<org>/<plan-repo>/refs/heads/main/benchmark.yaml
+
+# Available software environments
+# (paths are relative to the repo holding this plan)
+software_backend: conda
+software_environments:
+  r_env:
+    name: conda env for R/BioC + CARD + SPADE (+ python/SpaGCN for SPADE)
+    conda: environments/sta426_environment.yml
+
+stages:
+
+  # ---------------------------------------------------------------------------
+  # 1. Data generation: simulated spots + ground truth, no inputs
+  #    {dataset} = module id -> baseline / shuffled / complex
+  # ---------------------------------------------------------------------------
+  - id: data_generation
+    outputs:
+      - id: data.gt
+        path: "{dataset}_GT.rds"
+      - id: data.spe
+        path: "{dataset}_SPE.rds"
+    modules:
+      - id: baseline
+        name: baseline tumour (6 cell types)
+        software_environment: r_env
+        repository:
+          url: https://github.com/<org>/datagen-baseline
+          commit: <hash>
+        parameters:
+          - shuffle: ["FALSE"]
+            seed: [1]
+
+      - id: shuffled
+        name: baseline tumour with shuffled spot positions
+        software_environment: r_env
+        repository:
+          url: https://github.com/<org>/datagen-baseline   # same repo + script as baseline
+          commit: <hash>                                  # keep identical to baseline's
+        parameters:
+          - shuffle: ["TRUE"]
+            seed: [1]                                     # keep identical to baseline's
+
+      - id: complex
+        name: complex tumour (9 cell types)
+        software_environment: r_env
+        repository:
+          url: https://github.com/<org>/datagen-complex
+          commit: <hash>
+        parameters:
+          - seed: [1]
+
+  # ---------------------------------------------------------------------------
+  # 2. Methods: deconvolution, sees only the SPE bundle (never the GT)
+  #    one job per dataset x seed
+  # ---------------------------------------------------------------------------
+  - id: methods
+    inputs:
+      - data.spe
+    outputs:
+      - id: methods.proportions
+        path: "{dataset}.proportions.rds"
+    modules:
+      - id: card
+        name: CARD deconvolution
+        software_environment: r_env
+        repository:
+          url: https://github.com/<org>/method-card
+          commit: <hash>
+        parameters:
+          - seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+      - id: spade
+        name: SPADE deconvolution (SpaGCN domains + per-domain selection)
+        software_environment: r_env
+        repository:
+          url: https://github.com/<org>/method-spade
+          commit: <hash>
+        parameters:
+          - seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+            n_domains: [4]
+            python: ["python"]    # SpaGCN python from the same env (see notes)
+
+  # ---------------------------------------------------------------------------
+  # 3. Metrics: compares one prediction against its GT
+  # ---------------------------------------------------------------------------
+  - id: metrics
+    inputs:
+      - data.gt
+      - methods.proportions
+    outputs:
+      - id: metrics.metrics
+        path: "{dataset}.metrics.tsv"
+    modules:
+      - id: decon-metrics
+        name: deconvolution metrics (RMSE, ...)
+        software_environment: r_env
+        repository:
+          url: https://github.com/<org>/decon-metrics
+          commit: <hash>
+
+# -----------------------------------------------------------------------------
+# Still to add: a metric collector that gathers every metrics.tsv into one
+# table (mean +/- sd per method x dataset). Check the exact syntax for your
+# omnibenchmark version (ob create benchmark / the docs) before adding it.
+# -----------------------------------------------------------------------------

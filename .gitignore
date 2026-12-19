@@ -2,6 +2,8 @@
 .Rproj
 .DS_store
 .Rproj.user
+.RData
+.Rhistory
 
 # Large Data files to Ignore
 *.h5ad
