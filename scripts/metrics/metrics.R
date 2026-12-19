@@ -1,159 +1,151 @@
 # =============================================================================
 # metrics.R
 #
-# compute performance metrics on the methods' predictions
+# Compute performance metrics on a deconvolution method's predictions and
+# export a 4x2 TSV (metric, value) for the reporting stage.
 #
-# Input (per method, tissue, and spatial information)
-#   - Method predictions (RDS)
-#   - Ground-truth proportions (RDS)
+# Input:
+#   - Method predictions RDS (runtime_sec, proportions)
+#   - Ground-truth RDS (P, coords)
 #
-# Output (per method, tissue, and spatial information)
-#   - Performance metrics (RDS)
-#
+# Output:
+#   - 4x2 TSV: runtime_sec, global_mae, celltype_mae, spot_jsd
 # =============================================================================
 
-
 # ---- 0. Setup --------------------------------------------------------------
-
 suppressPackageStartupMessages({
   library(optparse)
 })
 
-
 # ---- 1. Configuration (argument parsing) -----------------------------------
-
 opt <- parse_args(OptionParser(
   option_list = list(
-    make_option("--method", default = "CARD"),
-    make_option("--tissue", default = "skin"),
-    make_option("--spatial", default = "original"),
+    make_option("--method",     default = "CARD"),
+    make_option("--dataset",    default = "baseline"),
+    make_option("--seed",       type = "integer", default = 1),
     
     # Additional CLI arguments (potentially required by OmniBenchmark)
-    make_option("--name"),
-    make_option("--output_dir")
+    make_option("--name",       type = "character", default = NULL),
+    make_option("--output_dir", type = "character", default = NULL)
   )
 ))
 
-# Define input and output paths
+# Honor OmniBenchmark's --output_dir when provided; fall back to local path
+out_dir <- if (!is.null(opt$output_dir) && nzchar(opt$output_dir)) {
+  opt$output_dir
+} else {
+  file.path("output", "metrics", opt$method)
+}
+
 cfg <- list(
-  pred = paste0("output/", opt$method, "/", opt$method, "_prediction-", opt$tissue,"_",opt$spatial,".rds"),
-  gt = paste0("data/GT/", opt$tissue, "_GT_",opt$spatial,".rds"),
-  out_dir = file.path("output", "metrics", opt$method)
+  pred    = file.path("output", opt$method, sprintf("%s__%s__seed%d.proportions.rds", opt$dataset, opt$method, opt$seed)),
+  gt      = file.path("data", "GT", sprintf("%s_GT.rds", opt$dataset)),
+  out_dir = out_dir,
+  out_tsv = file.path(out_dir, sprintf("%s__%s__seed%d.metrics.tsv", opt$dataset, opt$method, opt$seed))
 )
 
-# Create output dir if not already existent
 dir.create(cfg$out_dir, recursive = TRUE, showWarnings = FALSE)
-
 
 # ---- 2. Input loading and validation ---------------------------------------
 
 # 2.1 Load ground truth
 gt <- readRDS(cfg$gt)
-
-P <- gt$P        # Ground-truth cell-type proportions
-
+P  <- gt$P
 rm(gt)
-
+gc(verbose = FALSE)
 
 # 2.2 Load method predictions
-pred <- readRDS(cfg$pred)
-
+pred    <- readRDS(cfg$pred)
 runtime <- pred$runtime_sec
-Phat <- pred$proportions  # Estimated cell-type proportions
-
+Phat    <- pred$proportions
 rm(pred)
-
+gc(verbose = FALSE)
 
 # 2.3 Align ground-truth and predicted proportions
-
-# Verify that both matrices contain the same cell types
 stopifnot(setequal(colnames(P), colnames(Phat)))
 
-# Identify common spots and verify complete overlap
 common_spots <- intersect(rownames(P), rownames(Phat))
-stopifnot(length(common_spots) == nrow(P), nrow(P) == nrow(Phat))
+stopifnot(
+  length(common_spots) == nrow(P),
+  nrow(P) == nrow(Phat)
+)
 
-# Align spot order and cell-type order
-P <- P[common_spots, , drop = FALSE]
+P    <- P[common_spots, , drop = FALSE]
 Phat <- Phat[common_spots, colnames(P), drop = FALSE]
-
-
 rm(common_spots)
 
-
 # 2.4 Sanity checks
-
-# Verify successful alignment (from 2.3)
-stopifnot(identical(colnames(P), colnames(Phat)))
-stopifnot(identical(rownames(P), rownames(Phat)))
-
-# Verify matching dimensions
-stopifnot(dim(P) == dim(Phat))
-
-# Verify nonmissing, nonnegative predictions
-stopifnot(!anyNA(Phat), all(Phat >= 0))
-
-# Verify that proportions sum to 1 for every spot
 stopifnot(
+  identical(colnames(P), colnames(Phat)),
+  identical(rownames(P), rownames(Phat)),
+  identical(dim(P), dim(Phat)),
+  !anyNA(Phat),
+  all(Phat >= 0),
   all(abs(rowSums(P) - 1) < 1e-6),
   all(abs(rowSums(Phat) - 1) < 1e-6)
 )
 
-
-
 # ---- 3. Metric calculation -------------------------------------------------
 
 # 3.1 Runtime (seconds)
-runtime_sec <- runtime
+runtime_sec <- as.numeric(runtime)
 
-
-# 3.2 Global MAE & RMSE
+# 3.2 Global MAE
 global_mae <- mean(abs(P - Phat))
-global_rmse <- sqrt(mean((P - Phat)^2))
 
-
-# 3.3 Cell-type-specific MAE 
+# 3.3 Cell-type-specific MAE
 celltype_mae <- colMeans(abs(P - Phat))
 
-
-
 # 3.4 Spot-level Jensen-Shannon divergence (JSD)
-
-# Calculate JSD between two cell-type proportion distributions
 jsd <- function(p, q) {
   m <- (p + q) / 2
-  
   kl <- function(a, b) {
     idx <- a > 0
     sum(a[idx] * log2(a[idx] / b[idx]))
   }
-  
   0.5 * kl(p, m) + 0.5 * kl(q, m)
 }
 
-# Calculate JSD independently for each spot
 spot_jsd <- vapply(
   seq_len(nrow(P)),
   function(i) jsd(P[i, ], Phat[i, ]),
   numeric(1)
 )
-
-# Associate JSD values with spot identifiers
 names(spot_jsd) <- rownames(P)
 
+# ---- 4. Format and export 4x2 TSV ------------------------------------------
 
-# ---- 4. Output -------------------------------------------------------------
+# High precision avoids rounding drift when reporting.R unpacks strings
+fmt_num <- function(x) sprintf("%.10g", x)
 
-# Collect metrics into a single list
-metrics <- list(
-  runtime_sec = runtime_sec,
-  global_mae = global_mae,
-  celltype_mae = celltype_mae,
-  spot_jsd = spot_jsd
+celltype_mae_str <- paste(
+  paste0(names(celltype_mae), ":", fmt_num(celltype_mae)),
+  collapse = ";"
 )
 
-# Save metrics for the current method-tissue combination
-saveRDS(
-  metrics,
-  file.path(cfg$out_dir, paste0(opt$method,"_metrics-",opt$tissue,"_",opt$spatial,".rds"))
+spot_jsd_str <- paste(
+  paste0(names(spot_jsd), ":", fmt_num(spot_jsd)),
+  collapse = ";"
 )
+
+metrics_4x2 <- data.frame(
+  metric = c("runtime_sec", "global_mae", "celltype_mae", "spot_jsd"),
+  value  = c(
+    fmt_num(runtime_sec),
+    fmt_num(global_mae),
+    celltype_mae_str,
+    spot_jsd_str
+  ),
+  stringsAsFactors = FALSE
+)
+
+write.table(
+  metrics_4x2,
+  file      = cfg$out_tsv,
+  sep       = "\t",
+  quote     = FALSE,
+  row.names = FALSE,
+  col.names = TRUE
+)
+
+cat("Wrote 4x2 metrics TSV to:", cfg$out_tsv, "\n")

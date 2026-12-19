@@ -114,3 +114,24 @@ stages:
 # table (mean +/- sd per method x dataset). Check the exact syntax for your
 # omnibenchmark version (ob create benchmark / the docs) before adding it.
 # -----------------------------------------------------------------------------
+
+
+# ---------------------------------------------------------------------------
+  # 4. Reporting: aggregates 10-seed metrics into summary TSVs and plots
+  #    GT heatmaps, seed-1 Phat heatmaps, and spatial JSD maps
+  # ---------------------------------------------------------------------------
+  - id: reporting
+      inputs:
+        - metrics.metrics
+        - data.gt
+        - methods.proportions
+      outputs:
+        - id: reporting.bundle
+          path: "reporting"
+      modules:
+        - id: decon-reporting
+          name: benchmark aggregation and spatial reporting
+          software_environment: r_env
+          repository:
+            url: https://github.com/<org>/decon-reporting
+            commit: <hash>
