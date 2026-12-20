@@ -112,6 +112,7 @@ make_heatmap <- function(coords_df, data_obj, title, fill_label, limits = NULL, 
 }
 
 # ---- 3. Load and aggregate all metrics TSVs ---------------------------------
+# ---- 3. Load and aggregate all metrics TSVs ---------------------------------
 metric_paths <- strsplit(opt$metrics_files, ",", fixed = TRUE)[[1]]
 metric_paths <- metric_paths[nzchar(metric_paths)]
 stopifnot(length(metric_paths) > 0)
@@ -122,18 +123,13 @@ for (i in seq_along(metric_paths)) {
   
   # Parse <dataset>__<method>__seed<N>.metrics.tsv from the filename
   stem  <- sub("\\.metrics\\.tsv$", "", basename(p))
-  parts <- strsplit(stem, "__", fixed = TRUE)[[1]]
-  stopifnot(length(parts) == 3)
-  
-  dataset <- parts[1]
-  method  <- parts[2]
-  seed    <- as.integer(sub("^seed", "", parts[3]))
-  
+  ...
   runs[[i]] <- read_one_metrics_tsv(p, dataset, method, seed)
 }
 
 scalars_df  <- bind_rows(lapply(runs, `[[`, "scalar"))
 celltype_df <- bind_rows(lapply(runs, `[[`, "celltype"))
+
 
 # Compute mean, SD, and 95% t-interval CI across seeds
 summary_df <- scalars_df %>%
@@ -231,7 +227,10 @@ for (gp in gt_paths) {
   # Matching prediction files for this dataset and heatmap_seed
   tag <- paste0(dataset, "__")
   seed_tag <- paste0("__seed", opt$heatmap_seed, ".proportions.rds")
-  matching_preds <- pred_paths[startsWith(basename(pred_paths), tag) & endsWith(basename(pred_paths), seed_tag)]
+  matching_preds <- pred_paths[
+    (startsWith(basename(pred_paths), tag) & endsWith(basename(pred_paths), seed_tag)) |
+      basename(pred_paths) == paste0(dataset, ".proportions.rds")
+  ]
   
   for (pp in matching_preds) {
     stem   <- sub("\\.proportions\\.rds$", "", basename(pp))
