@@ -121,20 +121,6 @@ stages:
           url: https://github.com/<org>/decon-metrics
           commit: <hash>
 
-# -----------------------------------------------------------------------------
-# Before running:
-#   - fill in <org> repo URLs + commit hashes (one module repo per entrypoint:
-#     baseline/shuffled share one, complex, card, spade, metrics get their own)
-#   - ob validate plan benchmark.yaml
-#   - ob run benchmark -b benchmark.yaml --dry, then for real with --cores 4
-#     (SPADE ~10 min per run, CARD ~40 s)
-#
-# Still to add: a metric collector that gathers every metrics.tsv into one
-# table (mean +/- sd per method x dataset). Check the exact syntax for your
-# omnibenchmark version (ob create benchmark / the docs) before adding it.
-# -----------------------------------------------------------------------------
-
-
 # ---------------------------------------------------------------------------
   # 4. Reporting: aggregates 10-seed metrics into summary TSVs and plots
   #    GT heatmaps, seed-1 Phat heatmaps, and spatial JSD maps
@@ -154,3 +140,13 @@ stages:
           repository:
             url: https://github.com/<org>/decon-reporting
             commit: <hash>
+
+
+# -----------------------------------------------------------------------------
+# Before running:
+#   - fill in <org> repo URLs + commit hashes (one module repo per entrypoint:
+#     baseline/shuffled share one, complex, card, spade, metrics get their own)
+#   - ob validate plan benchmark.yaml
+#   - ob run benchmark -b benchmark.yaml --dry, then for real with --cores 4
+#     (SPADE ~10 min per run, CARD ~40 s)
+# -----------------------------------------------------------------------------
