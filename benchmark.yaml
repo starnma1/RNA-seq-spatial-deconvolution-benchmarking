@@ -101,7 +101,7 @@ stages:
             n_domains: [4]
             # no --python: SPADE_run.R finds the env's python (one that imports SpaGCN)
 
-  # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
   # 3. Metrics: compares one prediction against its GT
   # ---------------------------------------------------------------------------
   - id: metrics
@@ -110,9 +110,9 @@ stages:
       - methods.proportions
     outputs:
       - id: metrics.metrics
-        path: "{dataset}.metrics.tsv"       # long table: dataset, method, seed, metric, cell_type, value
+        path: "{dataset}.metrics.tsv"       # 4x2 TSV (metric, value) + optional provenance cols
       - id: metrics.detail
-        path: "{dataset}.metrics.rds"       # same + per-spot JSD, for plots
+        path: "{dataset}.metrics.rds"       # RDS with runtime_sec, global_mae, celltype_mae, spot_jsd
     modules:
       - id: decon-metrics
         name: deconvolution metrics (RMSE, MAE, JSD, runtime)
@@ -121,26 +121,26 @@ stages:
           url: https://github.com/<org>/decon-metrics
           commit: <hash>
 
-# ---------------------------------------------------------------------------
+  # ---------------------------------------------------------------------------
   # 4. Reporting: aggregates 10-seed metrics into summary TSVs and plots
   #    GT heatmaps, seed-1 Phat heatmaps, and spatial JSD maps
   # ---------------------------------------------------------------------------
   - id: reporting
-      inputs:
-        - metrics.metrics
-        - data.gt
-        - methods.proportions
-      outputs:
-        - id: reporting.bundle
-          path: "reporting"
-      modules:
-        - id: decon-reporting
-          name: benchmark aggregation and spatial reporting
-          software_environment: r_env
-          repository:
-            url: https://github.com/<org>/decon-reporting
-            commit: <hash>
-
+    inputs:
+      - metrics.metrics
+      - metrics.detail
+      - data.gt
+      - methods.proportions
+    outputs:
+      - id: reporting.bundle
+        path: "reporting"
+    modules:
+      - id: decon-reporting
+        name: benchmark aggregation and spatial reporting
+        software_environment: r_env
+        repository:
+          url: https://github.com/<org>/decon-reporting
+          commit: <hash>
 
 # -----------------------------------------------------------------------------
 # Before running:
