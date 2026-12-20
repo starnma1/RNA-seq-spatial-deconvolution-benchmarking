@@ -7,24 +7,11 @@
 #   2. per-domain cell-type selection (Lasso per spot + adaptive threshold)
 #   3. per-spot proportions with only the selected cell types
 #
-# Omnibenchmark contract (methods stage):
-#   --data.spe    path to the SPE bundle from the datasets stage
-#                 list(spe = SpatialExperiment, reference = SCE, cfg = ...)
-#                 (the GT is a separate file and is NEVER read here)
-#   --output_dir  folder to write into (given by omnibenchmark)
-#   --name        dataset name, e.g. "complex" (given by omnibenchmark)
-#   --seed        parameter from the plan
-#   --n_domains   parameter from the plan
-#   --python      optional: python with SpaGCN (default: the active conda env's)
-#
 # The reference is downsampled to at most 500 cells per cell type, with the same
 # code and seed as CARD_run.R, so both methods see the same reference per seed.
 #
 # Output: <output_dir>/<name>.proportions.rds
-#   list(proportions = spots x cell types, domains, selected, runtime_sec, ...)
-#   -> must match the output path declared in the benchmark YAML
 #
-# Manual use (no args) falls back to the defaults below.
 #
 # Notes on the SPADE package (read from its source code):
 #   - scRefer() needs a Biobase ExpressionSet and uses DENSE matrices
@@ -47,29 +34,22 @@ suppressPackageStartupMessages({
   library(presto) # faster wilcoxon rank sum test for finding markers
 })
 
-# ---- 1. Arguments & config ----------------------------------------------------
+# Arguments & config -----------------------------------------------------------
 
+# Parsing 
 opt <- parse_args(OptionParser(option_list = list(
-  make_option("--data.spe",   default = "data/SPE/complex_SPE.rds",
-              help = "input SPE bundle (.rds)"),
-  make_option("--output_dir", default = "output/SPADE",
-              help = "output folder"),
-  make_option("--name",       default = "complex",
-              help = "dataset name, used in the output file name"),
-  make_option("--seed",       type = "integer", default = 1,
-              help = "random seed"),
-  make_option("--n_domains",  type = "integer", default = 4,
-              help = "number of SpaGCN domains"),
-  make_option("--python",     default = "/opt/anaconda3/envs/sta426/bin/python",
-              help = "python with SpaGCN installed (default: python of the active conda env)")
+  make_option("--data.spe",   default = "data/SPE/complex_SPE.rds", help = "input SPE bundle (.rds)"),
+  make_option("--output_dir", default = "output/SPADE", help = "output folder"),
+  make_option("--name",       default = "complex", help = "dataset name, used in the output file name"),
+  make_option("--seed",       type = "integer", default = 1, help = "random seed"),
+  make_option("--n_domains",  type = "integer", default = 4, help = "number of SpaGCN domains"),
+  make_option("--python",     default = "/opt/anaconda3/envs/sta426/bin/python", help = "python with SpaGCN installed (default: python of the active conda env)")
 )))
 
 # Folder this script lives in, so the .py is found wherever omnibenchmark runs us
-script_dir <- local({
-  f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
-  if (length(f) == 1) dirname(normalizePath(f)) else "scripts/methods"
-})
+script_dir <- file.path("scripts/methods/")
 
+# Set configurations
 cfg <- list(
   input_file    = opt$data.spe,
   out_file      = file.path(opt$output_dir, paste0(opt$name, ".proportions.rds")),
