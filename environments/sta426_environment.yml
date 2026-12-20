@@ -69,6 +69,10 @@ dependencies:
   - pandas
   - python-igraph        # Louvain initialisation
   - louvain
+  # numba/llvmlite from conda-forge, NOT pip: the pip wheels are built against a
+  # different libc++ than the one in this env and crash on import (scanpy needs numba)
+  - numba
+  - llvmlite
   - pip
   - pip:
       - SpaGCN==1.2.7

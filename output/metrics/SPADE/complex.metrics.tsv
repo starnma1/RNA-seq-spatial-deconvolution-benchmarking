@@ -1,0 +1,25 @@
+dataset	method	seed	metric	cell_type	value
+complex	SPADE	1	rmse	all	0.123568638828661
+complex	SPADE	1	mae	all	0.0708435710762634
+complex	SPADE	1	jsd_mean	all	0.161698665182326
+complex	SPADE	1	jsd_median	all	0.145226405695745
+complex	SPADE	1	runtime_sec	all	573.049968957901
+complex	SPADE	1	n_na_spots	all	0
+complex	SPADE	1	rmse	Endothelial	0.0882787286373266
+complex	SPADE	1	rmse	CAFs	0.219927583938689
+complex	SPADE	1	rmse	PVL	0.105512740779713
+complex	SPADE	1	rmse	B-cells	0.0858745562046565
+complex	SPADE	1	rmse	T-cells	0.117257654976091
+complex	SPADE	1	rmse	Myeloid	0.152252572249408
+complex	SPADE	1	rmse	Normal Epithelial	0.102701630004236
+complex	SPADE	1	rmse	Plasmablasts	0.0522017651504505
+complex	SPADE	1	rmse	Cancer Epithelial	0.112032897147155
+complex	SPADE	1	mae	Endothelial	0.0549325364421594
+complex	SPADE	1	mae	CAFs	0.165647357585344
+complex	SPADE	1	mae	PVL	0.0696175420918746
+complex	SPADE	1	mae	B-cells	0.0517221876875205
+complex	SPADE	1	mae	T-cells	0.0803453196727842
+complex	SPADE	1	mae	Myeloid	0.0875933248906578
+complex	SPADE	1	mae	Normal Epithelial	0.0552653074193514
+complex	SPADE	1	mae	Plasmablasts	0.0125268260936955
+complex	SPADE	1	mae	Cancer Epithelial	0.0599417378029846

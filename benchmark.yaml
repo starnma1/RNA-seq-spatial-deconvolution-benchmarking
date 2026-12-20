@@ -18,6 +18,11 @@ software_environments:
     name: conda env for R/BioC + CARD + SPADE (+ python/SpaGCN for SPADE)
     conda: environments/sta426_environment.yml
 
+# Reference single-cell data (Wu et al. 2021, GEO GSE176078), passed to the
+# data-generation modules as --ref_file. Absolute path: omnibenchmark runs each
+# module in its own folder, so a relative "data/..." path would not be found.
+# (only works on this machine; for others, download it inside the module instead)
+
 stages:
 
   # ---------------------------------------------------------------------------
@@ -40,6 +45,7 @@ stages:
         parameters:
           - shuffle: ["FALSE"]
             seed: [1]
+            reference_file: ["/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds"]
 
       - id: shuffled
         name: baseline tumour with shuffled spot positions
@@ -50,6 +56,7 @@ stages:
         parameters:
           - shuffle: ["TRUE"]
             seed: [1]                                     # keep identical to baseline's
+            reference_file: ["/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds"]
 
       - id: complex
         name: complex tumour (9 cell types)
@@ -59,10 +66,13 @@ stages:
           commit: <hash>
         parameters:
           - seed: [1]
+            reference_file: ["/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds"]
 
   # ---------------------------------------------------------------------------
   # 2. Methods: deconvolution, sees only the SPE bundle (never the GT)
-  #    one job per dataset x seed
+  #    one job per dataset x seed -> 3 x 10 = 30 per method
+  #    both downsample the reference to 500 cells/type with the seed, so for a
+  #    given seed CARD and SPADE see the same reference cells
   # ---------------------------------------------------------------------------
   - id: methods
     inputs:
@@ -89,7 +99,7 @@ stages:
         parameters:
           - seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
             n_domains: [4]
-            python: ["python"]    # SpaGCN python from the same env (see notes)
+            # no --python: SPADE_run.R finds the env's python (one that imports SpaGCN)
 
   # ---------------------------------------------------------------------------
   # 3. Metrics: compares one prediction against its GT
@@ -100,16 +110,25 @@ stages:
       - methods.proportions
     outputs:
       - id: metrics.metrics
-        path: "{dataset}.metrics.tsv"
+        path: "{dataset}.metrics.tsv"       # long table: dataset, method, seed, metric, cell_type, value
+      - id: metrics.detail
+        path: "{dataset}.metrics.rds"       # same + per-spot JSD, for plots
     modules:
       - id: decon-metrics
-        name: deconvolution metrics (RMSE, ...)
+        name: deconvolution metrics (RMSE, MAE, JSD, runtime)
         software_environment: r_env
         repository:
           url: https://github.com/<org>/decon-metrics
           commit: <hash>
 
 # -----------------------------------------------------------------------------
+# Before running:
+#   - fill in <org> repo URLs + commit hashes (one module repo per entrypoint:
+#     baseline/shuffled share one, complex, card, spade, metrics get their own)
+#   - ob validate plan benchmark.yaml
+#   - ob run benchmark -b benchmark.yaml --dry, then for real with --cores 4
+#     (SPADE ~10 min per run, CARD ~40 s)
+#
 # Still to add: a metric collector that gathers every metrics.tsv into one
 # table (mean +/- sd per method x dataset). Check the exact syntax for your
 # omnibenchmark version (ob create benchmark / the docs) before adding it.

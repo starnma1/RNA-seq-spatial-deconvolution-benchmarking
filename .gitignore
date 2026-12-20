@@ -6,7 +6,4 @@
 .Rhistory
 
 # Large Data files to Ignore
-*.h5ad
 *.rds
-*.tsv
-*.mtx

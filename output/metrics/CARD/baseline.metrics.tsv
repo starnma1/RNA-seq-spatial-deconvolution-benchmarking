@@ -1,0 +1,19 @@
+dataset	method	seed	metric	cell_type	value
+baseline	CARD	1	rmse	all	0.133386306107626
+baseline	CARD	1	mae	all	0.0862173890982411
+baseline	CARD	1	jsd_mean	all	0.106815588529127
+baseline	CARD	1	jsd_median	all	0.0884160295346965
+baseline	CARD	1	runtime_sec	all	39.5181210041046
+baseline	CARD	1	n_na_spots	all	0
+baseline	CARD	1	rmse	Cancer Epithelial	0.115273928970755
+baseline	CARD	1	rmse	Normal Epithelial	0.105876789967511
+baseline	CARD	1	rmse	CAFs	0.189382800110334
+baseline	CARD	1	rmse	T-cells	0.116002421729898
+baseline	CARD	1	rmse	Myeloid	0.149265892217235
+baseline	CARD	1	rmse	Endothelial	0.103202486325697
+baseline	CARD	1	mae	Cancer Epithelial	0.0584704927519928
+baseline	CARD	1	mae	Normal Epithelial	0.0632489178857336
+baseline	CARD	1	mae	CAFs	0.15076405310378
+baseline	CARD	1	mae	T-cells	0.0857474438102783
+baseline	CARD	1	mae	Myeloid	0.0873913964144095
+baseline	CARD	1	mae	Endothelial	0.0716820306232521

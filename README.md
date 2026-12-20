@@ -53,6 +53,10 @@ One environment covers everything: R for data generation, CARD, SPADE and metric
 
 **`data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds`**: `SingleCellExperiment`, 29,733 genes × 100,064 cells. Cell types are read from `celltype_major`, and patients from `patient`, which is used to split cells between spots and reference.
 
+**Source:** Wu et al. (2021), *A single-cell and spatially resolved atlas of human breast cancers*, Nature Genetics 53, 1334–1347. Data on GEO: [GSE176078](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE176078).
+
+The `.rds` was built from that download (`count_matrix_sparse.mtx`, `count_matrix_genes.tsv`, `count_matrix_barcodes.tsv` plus the cell metadata with `celltype_major` and `patient`). Only the `.rds` is kept here, so to rebuild it, download those files again from GEO.
+
 ---
 
 ## Stage 1: Data generation (`scripts/data-generation/`)
