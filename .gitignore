@@ -9,4 +9,4 @@
 *.rds
 
 # metrics outputs can easily be generated
-.tsv 
+*.tsv 
