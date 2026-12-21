@@ -112,7 +112,7 @@ stages:
       - id: metrics.detail
         path: "{dataset}.metrics.rds"
     modules:
-      - id: decon-metrics
+      - id: decon_metrics
         name: deconvolution metrics (MAE, JSD, runtime)
         software_environment: r_env
         repository:
@@ -143,7 +143,7 @@ stages:
       - id: reporting.proportions_complex
         path: "fig_proportions_complex.png"
     modules:
-      - id: decon-reporting
+      - id: decon_reporting
         name: deconvolution reporting and publication figures
         software_environment: r_env
         repository:
