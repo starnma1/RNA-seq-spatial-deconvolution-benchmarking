@@ -18,7 +18,7 @@ suppressPackageStartupMessages({
 
 # Option for running in the CLI
 opt <- parse_args(OptionParser(option_list = list(
-  make_option("--reference_file", default = "data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds", help = "reference file (SCE) location"),
+  make_option("--reference_file", default = "data/ref_transcriptomic_profiles/tumour_counts.rds", help = "reference file (SCE) location"),
   make_option("--output_dir_GT", default = "data/GT/", help = "write Ground Truth path here"),
   make_option("--output_dir_SPE", default = "data/SPE/", help = "write SPE path here"),
   make_option("--output_dir", default = NA, help = "omnibenchmark: write GT + SPE both here (overrides the two above)"),
