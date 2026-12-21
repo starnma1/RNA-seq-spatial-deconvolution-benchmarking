@@ -22,17 +22,30 @@ suppressPackageStartupMessages({
 # Set Configurations -----------------------------------------------------------
 
 # For parsing arguments 
+# Omnibenchmark passes one "--output <id>=<path>" per declared output (it can repeat),
+# which optparse can't collect -> take those pairs out before parsing.
+raw_args <- as.character(unlist(lapply(commandArgs(trailingOnly = TRUE), function(a)
+  if (startsWith(a, "--output=")) c("--output", sub("^--output=", "", a)) else a)))
+i_out    <- which(raw_args == "--output")
+ob_out   <- raw_args[i_out + 1]
+ob_out   <- setNames(sub("^[^=]*=", "", ob_out), sub("=.*", "", ob_out))
+cli_args <- if (length(i_out)) raw_args[-c(i_out, i_out + 1)] else raw_args
+
+# Output path: the one omnibenchmark gave for this output id, else our own naming
+out_path <- function(id, fallback) if (!is.na(ob_out[id])) unname(ob_out[id]) else fallback
+
 opt <- parse_args(OptionParser(option_list = list(
-  make_option("--input",   default = "data/SPE/baseline_SPE.rds", help = "input SPE bundle (.rds)"),
+  make_option("--data.spe", default = "data/SPE/baseline_SPE.rds", help = "input SPE bundle (.rds)"),
   make_option("--output_dir", default = "output/CARD", help = "output folder"),
   make_option("--name",       default = "baseline", help = "dataset name, used in the output file name"),
   make_option("--seed",       type = "integer", default = 1, help = "random seed (omni will loop)")
-)))
+)), args = cli_args)
 
 # Define the configurations
 cfg <- list(
-  input_file     = opt$input,
-  out_file       = file.path(opt$output_dir, paste0(opt$name, ".proportions.rds")),
+  input_file     = opt$data.spe,
+  out_file       = out_path("methods.proportions",
+                            file.path(opt$output_dir, paste0(opt$name, ".proportions.rds"))),
   seed           = opt$seed,
   max_cells_per_type = 500,      # reference downsampling (same as SPADE)
   min_count_gene = 100,          # CARD defaults
@@ -133,7 +146,7 @@ dir.create(dirname(cfg$out_file), recursive = TRUE, showWarnings = FALSE)
 # Save the entire bundle :=)
 saveRDS(list(
   method      = "CARD",
-  dataset     = opt$name,
+  dataset     = if (!is.null(info$condition)) info$condition else opt$name,
   seed        = cfg$seed,
   proportions = prop,
   n_dropped   = n_dropped,

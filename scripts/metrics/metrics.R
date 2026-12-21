@@ -15,18 +15,32 @@ suppressPackageStartupMessages({
 })
 
 # Parse CLI arguments
+# Omnibenchmark passes one "--output <id>=<path>" per declared output (it can repeat),
+# which optparse can't collect -> take those pairs out before parsing.
+raw_args <- as.character(unlist(lapply(commandArgs(trailingOnly = TRUE), function(a)
+  if (startsWith(a, "--output=")) c("--output", sub("^--output=", "", a)) else a)))
+i_out    <- which(raw_args == "--output")
+ob_out   <- raw_args[i_out + 1]
+ob_out   <- setNames(sub("^[^=]*=", "", ob_out), sub("=.*", "", ob_out))
+cli_args <- if (length(i_out)) raw_args[-c(i_out, i_out + 1)] else raw_args
+
+# Output path: the one omnibenchmark gave for this output id, else our own naming
+out_path <- function(id, fallback) if (!is.na(ob_out[id])) unname(ob_out[id]) else fallback
+
 opt <- parse_args(OptionParser(option_list = list(
-  make_option("--pred", default = "output/CARD/baseline.proportions.rds", help = "Path to prediction .rds"),
-  make_option("--gt", default = "data/GT/baseline_GT.rds", help = "Path to ground truth .rds"),
-  make_option("--out_rds", default = "output/metrics/baseline.metrics.rds", help = "Path to output metrics .rds")
-)))
+  make_option("--methods.proportions", default = "output/CARD/baseline.proportions.rds", help = "Path to prediction .rds"),
+  make_option("--data.gt", default = "data/GT/baseline_GT.rds", help = "Path to ground truth .rds"),
+  make_option("--out_rds", default = "output/metrics/baseline.metrics.rds", help = "Path to output metrics .rds"),
+  make_option("--output_dir"),   # sent by omnibenchmark; not used
+  make_option("--name")
+)), args = cli_args)
 # note: although the ouput labeling may seem to cause path collisions (no method and seed specification in the name), 
 # omnibenchmark's procedure will not encounter this problem
 
 
 # 2. Load & align -------------------------------------------------------------
-gt   <- readRDS(opt$gt)
-pred <- readRDS(opt$pred)
+gt   <- readRDS(opt$data.gt)
+pred <- readRDS(opt$methods.proportions)
 
 # Extract ground-truth and predicted proportion matrices
 P    <- as.matrix(gt$P)
@@ -74,5 +88,6 @@ out <- list(
 )
 
 # save output as rds in previously specified output dir
-dir.create(dirname(opt$out_rds), recursive = TRUE, showWarnings = FALSE)
-saveRDS(out, opt$out_rds)
+out_rds <- out_path("metrics.detail", opt$out_rds)   # omnibenchmark path, if given
+dir.create(dirname(out_rds), recursive = TRUE, showWarnings = FALSE)
+saveRDS(out, out_rds)

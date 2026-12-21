@@ -1,0 +1,288 @@
+Assuming unrestricted shared filesystem usage.
+
+SNAKEMAKE
+=========
+  Date: 2026-12-21 20:56:24
+  Workflow ID: 76bd82a7-884b-4fc1-8092-1b31bd78c379
+  Platform: macOS-26.6.2-arm64-arm-64bit
+  Host: macbook-air-57.home
+  User: matistarnawski
+  Snakemake version: 9.27.0
+  Python version: 3.12.15 | packaged by Anaconda, Inc. | (main, Oct  1 2026, 20:11:32) [Clang 20.1.8 ]
+  Command: /opt/anaconda3/envs/omni/bin/snakemake --snakefile Snakefile --cores 2 --resources mem_mb=7730 --rerun-triggers mtime params input software-env
+  Snakefile: /Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/out/Snakefile
+  Base directory: /Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/out
+  Run directory: /Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/out
+  Working directory: /Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/out
+  Config file(s): []
+  Config MD5: 99914b932bd37a50b983c5e7c90ae93b
+
+Building DAG of jobs...
+Using shell: /bin/bash
+Provided cores: 2
+Rules claiming more threads will be scaled down.
+Provided resources: mem_mb=Resource("mem_mb", 7730)
+Job stats:
+job                                                                               count
+------------------------------------------------------------------------------  -------
+data_generation_baseline_a91392ec                                                     1
+data_generation_complex_af3e59fe                                                      1
+data_generation_shuffled_80e206c1                                                     1
+data_generation_baseline_a91392ec_methods_card_1391dc1f                               1
+data_generation_baseline_a91392ec_methods_card_5f83350f                               1
+data_generation_baseline_a91392ec_methods_card_627d725d                               1
+data_generation_baseline_a91392ec_methods_card_9d3cef61                               1
+data_generation_baseline_a91392ec_methods_card_a4bbadc1                               1
+data_generation_baseline_a91392ec_methods_card_a99b6943                               1
+data_generation_baseline_a91392ec_methods_card_b105c577                               1
+data_generation_baseline_a91392ec_methods_card_bb47df99                               1
+data_generation_baseline_a91392ec_methods_card_e60d9eac                               1
+data_generation_baseline_a91392ec_methods_card_f282ceca                               1
+data_generation_baseline_a91392ec_methods_spade_23580935                              1
+data_generation_baseline_a91392ec_methods_spade_39ba7f41                              1
+data_generation_baseline_a91392ec_methods_spade_484bcb24                              1
+data_generation_baseline_a91392ec_methods_spade_641f7629                              1
+data_generation_baseline_a91392ec_methods_spade_70325f89                              1
+data_generation_baseline_a91392ec_methods_spade_7b4d9cdd                              1
+data_generation_baseline_a91392ec_methods_spade_8affc7f6                              1
+data_generation_baseline_a91392ec_methods_spade_be43eef1                              1
+data_generation_baseline_a91392ec_methods_spade_cf5acf81                              1
+data_generation_baseline_a91392ec_methods_spade_fb232e6a                              1
+data_generation_complex_af3e59fe_methods_card_1391dc1f                                1
+data_generation_complex_af3e59fe_methods_card_5f83350f                                1
+data_generation_complex_af3e59fe_methods_card_627d725d                                1
+data_generation_complex_af3e59fe_methods_card_9d3cef61                                1
+data_generation_complex_af3e59fe_methods_card_a4bbadc1                                1
+data_generation_complex_af3e59fe_methods_card_a99b6943                                1
+data_generation_complex_af3e59fe_methods_card_b105c577                                1
+data_generation_complex_af3e59fe_methods_card_bb47df99                                1
+data_generation_complex_af3e59fe_methods_card_e60d9eac                                1
+data_generation_complex_af3e59fe_methods_card_f282ceca                                1
+data_generation_complex_af3e59fe_methods_spade_23580935                               1
+data_generation_complex_af3e59fe_methods_spade_39ba7f41                               1
+data_generation_complex_af3e59fe_methods_spade_484bcb24                               1
+data_generation_complex_af3e59fe_methods_spade_641f7629                               1
+data_generation_complex_af3e59fe_methods_spade_70325f89                               1
+data_generation_complex_af3e59fe_methods_spade_7b4d9cdd                               1
+data_generation_complex_af3e59fe_methods_spade_8affc7f6                               1
+data_generation_complex_af3e59fe_methods_spade_be43eef1                               1
+data_generation_complex_af3e59fe_methods_spade_cf5acf81                               1
+data_generation_complex_af3e59fe_methods_spade_fb232e6a                               1
+data_generation_shuffled_80e206c1_methods_card_1391dc1f                               1
+data_generation_shuffled_80e206c1_methods_card_5f83350f                               1
+data_generation_shuffled_80e206c1_methods_card_627d725d                               1
+data_generation_shuffled_80e206c1_methods_card_9d3cef61                               1
+data_generation_shuffled_80e206c1_methods_card_a4bbadc1                               1
+data_generation_shuffled_80e206c1_methods_card_a99b6943                               1
+data_generation_shuffled_80e206c1_methods_card_b105c577                               1
+data_generation_shuffled_80e206c1_methods_card_bb47df99                               1
+data_generation_shuffled_80e206c1_methods_card_e60d9eac                               1
+data_generation_shuffled_80e206c1_methods_card_f282ceca                               1
+data_generation_shuffled_80e206c1_methods_spade_23580935                              1
+data_generation_shuffled_80e206c1_methods_spade_39ba7f41                              1
+data_generation_shuffled_80e206c1_methods_spade_484bcb24                              1
+data_generation_shuffled_80e206c1_methods_spade_641f7629                              1
+data_generation_shuffled_80e206c1_methods_spade_70325f89                              1
+data_generation_shuffled_80e206c1_methods_spade_7b4d9cdd                              1
+data_generation_shuffled_80e206c1_methods_spade_8affc7f6                              1
+data_generation_shuffled_80e206c1_methods_spade_be43eef1                              1
+data_generation_shuffled_80e206c1_methods_spade_cf5acf81                              1
+data_generation_shuffled_80e206c1_methods_spade_fb232e6a                              1
+data_generation_baseline_a91392ec_methods_card_1391dc1f_metrics_decon_metrics         1
+data_generation_baseline_a91392ec_methods_card_5f83350f_metrics_decon_metrics         1
+data_generation_baseline_a91392ec_methods_card_627d725d_metrics_decon_metrics         1
+data_generation_baseline_a91392ec_methods_card_9d3cef61_metrics_decon_metrics         1
+data_generation_baseline_a91392ec_methods_card_a4bbadc1_metrics_decon_metrics         1
+data_generation_baseline_a91392ec_methods_card_a99b6943_metrics_decon_metrics         1
+data_generation_baseline_a91392ec_methods_card_b105c577_metrics_decon_metrics         1
+data_generation_baseline_a91392ec_methods_card_bb47df99_metrics_decon_metrics         1
+data_generation_baseline_a91392ec_methods_card_e60d9eac_metrics_decon_metrics         1
+data_generation_baseline_a91392ec_methods_card_f282ceca_metrics_decon_metrics         1
+data_generation_baseline_a91392ec_methods_spade_23580935_metrics_decon_metrics        1
+data_generation_baseline_a91392ec_methods_spade_39ba7f41_metrics_decon_metrics        1
+data_generation_baseline_a91392ec_methods_spade_484bcb24_metrics_decon_metrics        1
+data_generation_baseline_a91392ec_methods_spade_641f7629_metrics_decon_metrics        1
+data_generation_baseline_a91392ec_methods_spade_70325f89_metrics_decon_metrics        1
+data_generation_baseline_a91392ec_methods_spade_7b4d9cdd_metrics_decon_metrics        1
+data_generation_baseline_a91392ec_methods_spade_8affc7f6_metrics_decon_metrics        1
+data_generation_baseline_a91392ec_methods_spade_be43eef1_metrics_decon_metrics        1
+data_generation_baseline_a91392ec_methods_spade_cf5acf81_metrics_decon_metrics        1
+data_generation_baseline_a91392ec_methods_spade_fb232e6a_metrics_decon_metrics        1
+data_generation_complex_af3e59fe_methods_card_1391dc1f_metrics_decon_metrics          1
+data_generation_complex_af3e59fe_methods_card_5f83350f_metrics_decon_metrics          1
+data_generation_complex_af3e59fe_methods_card_627d725d_metrics_decon_metrics          1
+data_generation_complex_af3e59fe_methods_card_9d3cef61_metrics_decon_metrics          1
+data_generation_complex_af3e59fe_methods_card_a4bbadc1_metrics_decon_metrics          1
+data_generation_complex_af3e59fe_methods_card_a99b6943_metrics_decon_metrics          1
+data_generation_complex_af3e59fe_methods_card_b105c577_metrics_decon_metrics          1
+data_generation_complex_af3e59fe_methods_card_bb47df99_metrics_decon_metrics          1
+data_generation_complex_af3e59fe_methods_card_e60d9eac_metrics_decon_metrics          1
+data_generation_complex_af3e59fe_methods_card_f282ceca_metrics_decon_metrics          1
+data_generation_complex_af3e59fe_methods_spade_23580935_metrics_decon_metrics         1
+data_generation_complex_af3e59fe_methods_spade_39ba7f41_metrics_decon_metrics         1
+data_generation_complex_af3e59fe_methods_spade_484bcb24_metrics_decon_metrics         1
+data_generation_complex_af3e59fe_methods_spade_641f7629_metrics_decon_metrics         1
+data_generation_complex_af3e59fe_methods_spade_70325f89_metrics_decon_metrics         1
+data_generation_complex_af3e59fe_methods_spade_7b4d9cdd_metrics_decon_metrics         1
+data_generation_complex_af3e59fe_methods_spade_8affc7f6_metrics_decon_metrics         1
+data_generation_complex_af3e59fe_methods_spade_be43eef1_metrics_decon_metrics         1
+data_generation_complex_af3e59fe_methods_spade_cf5acf81_metrics_decon_metrics         1
+data_generation_complex_af3e59fe_methods_spade_fb232e6a_metrics_decon_metrics         1
+data_generation_shuffled_80e206c1_methods_card_1391dc1f_metrics_decon_metrics         1
+data_generation_shuffled_80e206c1_methods_card_5f83350f_metrics_decon_metrics         1
+data_generation_shuffled_80e206c1_methods_card_627d725d_metrics_decon_metrics         1
+data_generation_shuffled_80e206c1_methods_card_9d3cef61_metrics_decon_metrics         1
+data_generation_shuffled_80e206c1_methods_card_a4bbadc1_metrics_decon_metrics         1
+data_generation_shuffled_80e206c1_methods_card_a99b6943_metrics_decon_metrics         1
+data_generation_shuffled_80e206c1_methods_card_b105c577_metrics_decon_metrics         1
+data_generation_shuffled_80e206c1_methods_card_bb47df99_metrics_decon_metrics         1
+data_generation_shuffled_80e206c1_methods_card_e60d9eac_metrics_decon_metrics         1
+data_generation_shuffled_80e206c1_methods_card_f282ceca_metrics_decon_metrics         1
+data_generation_shuffled_80e206c1_methods_spade_23580935_metrics_decon_metrics        1
+data_generation_shuffled_80e206c1_methods_spade_39ba7f41_metrics_decon_metrics        1
+data_generation_shuffled_80e206c1_methods_spade_484bcb24_metrics_decon_metrics        1
+data_generation_shuffled_80e206c1_methods_spade_641f7629_metrics_decon_metrics        1
+data_generation_shuffled_80e206c1_methods_spade_70325f89_metrics_decon_metrics        1
+data_generation_shuffled_80e206c1_methods_spade_7b4d9cdd_metrics_decon_metrics        1
+data_generation_shuffled_80e206c1_methods_spade_8affc7f6_metrics_decon_metrics        1
+data_generation_shuffled_80e206c1_methods_spade_be43eef1_metrics_decon_metrics        1
+data_generation_shuffled_80e206c1_methods_spade_cf5acf81_metrics_decon_metrics        1
+data_generation_shuffled_80e206c1_methods_spade_fb232e6a_metrics_decon_metrics        1
+all                                                                                   1
+total                                                                               124
+
+Select jobs to execute...
+Execute 2 jobs...
+[Mon Dec 21 20:56:27 2026]
+localrule data_generation_shuffled_80e206c1:
+    output: data_generation.shuffled.80e206c1/GT.rds, data_generation.shuffled.80e206c1/SPE.rds
+    log: .logs/data_generation_shuffled_80e206c1.log
+    jobid: 2
+    benchmark: data_generation.shuffled.80e206c1/performance.txt
+    reason: Missing output files: data_generation.shuffled.80e206c1/SPE.rds, data_generation.shuffled.80e206c1/GT.rds
+    resources: tmpdir=/var/folders/18/7c_mtt5n12j3s355zbzdtb440000gn/T, cores=2
+[Mon Dec 21 20:56:27 2026]
+localrule data_generation_complex_af3e59fe:
+    output: data_generation.complex.af3e59fe/GT.rds, data_generation.complex.af3e59fe/SPE.rds
+    log: .logs/data_generation_complex_af3e59fe.log
+    jobid: 3
+    benchmark: data_generation.complex.af3e59fe/performance.txt
+    reason: Missing output files: data_generation.complex.af3e59fe/GT.rds, data_generation.complex.af3e59fe/SPE.rds
+    resources: tmpdir=/var/folders/18/7c_mtt5n12j3s355zbzdtb440000gn/T, cores=2
+Select jobs to execute...
+RuleException:
+CalledProcessError in file "/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/out/Snakefile", line 108:
+Command 'set -euo pipefail;  
+        source .ob_node.sh
+        mkdir -p data_generation.complex.af3e59fe $(dirname .logs/data_generation_complex_af3e59fe.log)
+        OUTPUT_DIR=$(cd data_generation.complex.af3e59fe && pwd)
+        mkdir -p $(dirname data_generation.complex.af3e59fe/GT.rds)
+        OUTPUT_FILE_0=$(cd $(dirname data_generation.complex.af3e59fe/GT.rds) && pwd)/$(basename data_generation.complex.af3e59fe/GT.rds)
+        mkdir -p $(dirname data_generation.complex.af3e59fe/SPE.rds)
+        OUTPUT_FILE_1=$(cd $(dirname data_generation.complex.af3e59fe/SPE.rds) && pwd)/$(basename data_generation.complex.af3e59fe/SPE.rds)
+        LOG_FILE=$(pwd)/.logs/data_generation_complex_af3e59fe.log
+        exec > >(tee "$LOG_FILE") 2>&1
+        echo '=== Rule: data_generation_complex_af3e59fe ==='
+        echo 'Started:' $(date -Iseconds)
+        echo '---'
+        echo '{"reference_file": "/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds", "seed": 1}' > $OUTPUT_DIR/parameters.json
+        cd .modules/RNA-seq-spatial-deconvolution-benchmarking/0838549
+        OB_NODE=data_generation.complex.af3e59fe OB_UPSTREAM="" OB_OUTPUTS="$OUTPUT_FILE_0 $OUTPUT_FILE_1" ob_run Rscript ./scripts/data-generation/complex.R \
+        --output_dir $OUTPUT_DIR \
+        --name complex \
+        --output data.gt=$OUTPUT_FILE_0 \
+        --output data.spe=$OUTPUT_FILE_1 \
+        --reference_file /Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds --seed 1' returned non-zero exit status 1.
+[Mon Dec 21 20:56:32 2026]
+Error in rule data_generation_complex_af3e59fe:
+    message: None
+    jobid: 3
+    output: data_generation.complex.af3e59fe/GT.rds, data_generation.complex.af3e59fe/SPE.rds
+    log: .logs/data_generation_complex_af3e59fe.log (check log file(s) for error details)
+    shell:
+        
+        source .ob_node.sh
+        mkdir -p data_generation.complex.af3e59fe $(dirname .logs/data_generation_complex_af3e59fe.log)
+        OUTPUT_DIR=$(cd data_generation.complex.af3e59fe && pwd)
+        mkdir -p $(dirname data_generation.complex.af3e59fe/GT.rds)
+        OUTPUT_FILE_0=$(cd $(dirname data_generation.complex.af3e59fe/GT.rds) && pwd)/$(basename data_generation.complex.af3e59fe/GT.rds)
+        mkdir -p $(dirname data_generation.complex.af3e59fe/SPE.rds)
+        OUTPUT_FILE_1=$(cd $(dirname data_generation.complex.af3e59fe/SPE.rds) && pwd)/$(basename data_generation.complex.af3e59fe/SPE.rds)
+        LOG_FILE=$(pwd)/.logs/data_generation_complex_af3e59fe.log
+        exec > >(tee "$LOG_FILE") 2>&1
+        echo '=== Rule: data_generation_complex_af3e59fe ==='
+        echo 'Started:' $(date -Iseconds)
+        echo '---'
+        echo '{"reference_file": "/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds", "seed": 1}' > $OUTPUT_DIR/parameters.json
+        cd .modules/RNA-seq-spatial-deconvolution-benchmarking/0838549
+        OB_NODE=data_generation.complex.af3e59fe OB_UPSTREAM="" OB_OUTPUTS="$OUTPUT_FILE_0 $OUTPUT_FILE_1" ob_run Rscript ./scripts/data-generation/complex.R \
+        --output_dir $OUTPUT_DIR \
+        --name complex \
+        --output data.gt=$OUTPUT_FILE_0 \
+        --output data.spe=$OUTPUT_FILE_1 \
+        --reference_file /Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds --seed 1
+        
+        (command exited with non-zero exit code)
+RuleException:
+CalledProcessError in file "/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/out/Snakefile", line 66:
+Command 'set -euo pipefail;  
+        source .ob_node.sh
+        mkdir -p data_generation.shuffled.80e206c1 $(dirname .logs/data_generation_shuffled_80e206c1.log)
+        OUTPUT_DIR=$(cd data_generation.shuffled.80e206c1 && pwd)
+        mkdir -p $(dirname data_generation.shuffled.80e206c1/GT.rds)
+        OUTPUT_FILE_0=$(cd $(dirname data_generation.shuffled.80e206c1/GT.rds) && pwd)/$(basename data_generation.shuffled.80e206c1/GT.rds)
+        mkdir -p $(dirname data_generation.shuffled.80e206c1/SPE.rds)
+        OUTPUT_FILE_1=$(cd $(dirname data_generation.shuffled.80e206c1/SPE.rds) && pwd)/$(basename data_generation.shuffled.80e206c1/SPE.rds)
+        LOG_FILE=$(pwd)/.logs/data_generation_shuffled_80e206c1.log
+        exec > >(tee "$LOG_FILE") 2>&1
+        echo '=== Rule: data_generation_shuffled_80e206c1 ==='
+        echo 'Started:' $(date -Iseconds)
+        echo '---'
+        echo '{"reference_file": "/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds", "seed": 1, "shuffle": "TRUE"}' > $OUTPUT_DIR/parameters.json
+        cd .modules/RNA-seq-spatial-deconvolution-benchmarking/0838549
+        OB_NODE=data_generation.shuffled.80e206c1 OB_UPSTREAM="" OB_OUTPUTS="$OUTPUT_FILE_0 $OUTPUT_FILE_1" ob_run Rscript ./scripts/data-generation/baseline.R \
+        --output_dir $OUTPUT_DIR \
+        --name shuffled \
+        --output data.gt=$OUTPUT_FILE_0 \
+        --output data.spe=$OUTPUT_FILE_1 \
+        --reference_file /Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds --seed 1 --shuffle TRUE' returned non-zero exit status 1.
+[Mon Dec 21 20:56:32 2026]
+Error in rule data_generation_shuffled_80e206c1:
+    message: None
+    jobid: 2
+    output: data_generation.shuffled.80e206c1/GT.rds, data_generation.shuffled.80e206c1/SPE.rds
+    log: .logs/data_generation_shuffled_80e206c1.log (check log file(s) for error details)
+    shell:
+        
+        source .ob_node.sh
+        mkdir -p data_generation.shuffled.80e206c1 $(dirname .logs/data_generation_shuffled_80e206c1.log)
+        OUTPUT_DIR=$(cd data_generation.shuffled.80e206c1 && pwd)
+        mkdir -p $(dirname data_generation.shuffled.80e206c1/GT.rds)
+        OUTPUT_FILE_0=$(cd $(dirname data_generation.shuffled.80e206c1/GT.rds) && pwd)/$(basename data_generation.shuffled.80e206c1/GT.rds)
+        mkdir -p $(dirname data_generation.shuffled.80e206c1/SPE.rds)
+        OUTPUT_FILE_1=$(cd $(dirname data_generation.shuffled.80e206c1/SPE.rds) && pwd)/$(basename data_generation.shuffled.80e206c1/SPE.rds)
+        LOG_FILE=$(pwd)/.logs/data_generation_shuffled_80e206c1.log
+        exec > >(tee "$LOG_FILE") 2>&1
+        echo '=== Rule: data_generation_shuffled_80e206c1 ==='
+        echo 'Started:' $(date -Iseconds)
+        echo '---'
+        echo '{"reference_file": "/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds", "seed": 1, "shuffle": "TRUE"}' > $OUTPUT_DIR/parameters.json
+        cd .modules/RNA-seq-spatial-deconvolution-benchmarking/0838549
+        OB_NODE=data_generation.shuffled.80e206c1 OB_UPSTREAM="" OB_OUTPUTS="$OUTPUT_FILE_0 $OUTPUT_FILE_1" ob_run Rscript ./scripts/data-generation/baseline.R \
+        --output_dir $OUTPUT_DIR \
+        --name shuffled \
+        --output data.gt=$OUTPUT_FILE_0 \
+        --output data.spe=$OUTPUT_FILE_1 \
+        --reference_file /Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/Tumor/tumour_counts.rds --seed 1 --shuffle TRUE
+        
+        (command exited with non-zero exit code)
+Removing output files of failed job data_generation_complex_af3e59fe since they might be corrupted:
+data_generation.complex.af3e59fe/GT.rds, data_generation.complex.af3e59fe/SPE.rds
+Removing output files of failed job data_generation_shuffled_80e206c1 since they might be corrupted:
+data_generation.shuffled.80e206c1/GT.rds, data_generation.shuffled.80e206c1/SPE.rds
+Shutting down, this might take some time.
+Exiting because a job execution failed. Look above for error messages
+Complete log(s): /Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/out/.snakemake/log/2026-12-21T205624.865989.snakemake.log
+Elapsed time: 0:00:07.300283
+WorkflowError:
+At least one job did not complete successfully.

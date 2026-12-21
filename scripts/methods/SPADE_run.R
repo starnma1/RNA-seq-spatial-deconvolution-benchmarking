@@ -27,6 +27,18 @@ suppressPackageStartupMessages({
 # Arguments & config -----------------------------------------------------------
 
 # Parsing
+# Omnibenchmark passes one "--output <id>=<path>" per declared output (it can repeat),
+# which optparse can't collect -> take those pairs out before parsing.
+raw_args <- as.character(unlist(lapply(commandArgs(trailingOnly = TRUE), function(a)
+  if (startsWith(a, "--output=")) c("--output", sub("^--output=", "", a)) else a)))
+i_out    <- which(raw_args == "--output")
+ob_out   <- raw_args[i_out + 1]
+ob_out   <- setNames(sub("^[^=]*=", "", ob_out), sub("=.*", "", ob_out))
+cli_args <- if (length(i_out)) raw_args[-c(i_out, i_out + 1)] else raw_args
+
+# Output path: the one omnibenchmark gave for this output id, else our own naming
+out_path <- function(id, fallback) if (!is.na(ob_out[id])) unname(ob_out[id]) else fallback
+
 opt <- parse_args(OptionParser(option_list = list(
   make_option("--data.spe",   default = "data/SPE/complex_SPE.rds", help = "input SPE bundle (.rds)"),
   make_option("--output_dir", default = "output/SPADE", help = "output folder"),
@@ -34,15 +46,17 @@ opt <- parse_args(OptionParser(option_list = list(
   make_option("--seed",       type = "integer", default = 1, help = "random seed"),
   make_option("--n_domains",  type = "integer", default = 4, help = "number of SpaGCN domains"),
   make_option("--python",     default = unname(Sys.which("python")), help = "python with SpaGCN installed (default: python of the active conda env)")
-)))
+)), args = cli_args)
 
 # Folder this script lives in, so the .py is found wherever omnibenchmark runs us
-script_dir <- file.path("scripts/methods/")
+script_arg <- grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+script_dir <- if (length(script_arg)) dirname(normalizePath(sub("^--file=", "", script_arg[1]))) else "scripts/methods"
 
 # Set configurations
 cfg <- list(
   input_file    = opt$data.spe,
-  out_file      = file.path(opt$output_dir, paste0(opt$name, ".proportions.rds")),
+  out_file      = out_path("methods.proportions",
+                           file.path(opt$output_dir, paste0(opt$name, ".proportions.rds"))),
   python        = opt$python,
   spagcn_script = file.path(script_dir, "SPADEgcn_run.py"),
   n_domains     = opt$n_domains,
@@ -236,7 +250,7 @@ dir.create(dirname(cfg$out_file), recursive = TRUE, showWarnings = FALSE)
 # Save bundle
 saveRDS(list(
   method      = "SPADE",
-  dataset     = opt$name,
+  dataset     = if (!is.null(info$condition)) info$condition else opt$name,
   seed        = cfg$seed,
   proportions = prop,                  # spots x cell types
   domains     = setNames(loc$domain, loc$location),

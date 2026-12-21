@@ -19,6 +19,18 @@ suppressPackageStartupMessages({
 ## Defining Parameters --------------------------------------------------------
 
 # Option for running in the CLI
+# Omnibenchmark passes one "--output <id>=<path>" per declared output (it can repeat),
+# which optparse can't collect -> take those pairs out before parsing.
+raw_args <- as.character(unlist(lapply(commandArgs(trailingOnly = TRUE), function(a)
+  if (startsWith(a, "--output=")) c("--output", sub("^--output=", "", a)) else a)))
+i_out    <- which(raw_args == "--output")
+ob_out   <- raw_args[i_out + 1]
+ob_out   <- setNames(sub("^[^=]*=", "", ob_out), sub("=.*", "", ob_out))
+cli_args <- if (length(i_out)) raw_args[-c(i_out, i_out + 1)] else raw_args
+
+# Output path: the one omnibenchmark gave for this output id, else our own naming
+out_path <- function(id, fallback) if (!is.na(ob_out[id])) unname(ob_out[id]) else fallback
+
 opt <- parse_args(OptionParser(option_list = list(
   make_option("--reference_file", default = "data/ref_transcriptomic_profiles/tumour_counts.rds", help = "reference file (SCE) location"),
   make_option("--output_dir_GT", default = "data/GT/", help = "write Ground Truth path here"),
@@ -27,10 +39,12 @@ opt <- parse_args(OptionParser(option_list = list(
   make_option("--name", default = NA, help = "what the file will be named (default: baseline, or shuffled with --shuffle TRUE)"),
   make_option("--shuffle", default = FALSE, type = "logical", help = "For shuffled data TRUE"),
   make_option("--seed", default = 1, type = "integer", help = "give random seed")
-)))
+)), args = cli_args)
 
 # No name given: baseline, or shuffled when --shuffle TRUE (so a shuffled run never overwrites baseline)
 if (is.na(opt$name)) opt$name <- if (isTRUE(opt$shuffle)) "shuffled" else "baseline"
+# Under omnibenchmark: fixed dataset names (used as labels downstream)
+if (length(ob_out)) opt$name <- if (isTRUE(opt$shuffle)) "shuffled" else "baseline"
 
 # Set the configurations
 cfg <- list(
@@ -263,6 +277,12 @@ dir.create(cfg$spe_dir, recursive = TRUE, showWarnings = FALSE)
 # FULL SAVE
 gt_path  <- file.path(cfg$gt_dir,  sprintf("%s_GT.rds",  cfg$condition))
 spe_path <- file.path(cfg$spe_dir, sprintf("%s_SPE.rds", cfg$condition))
+
+# Omnibenchmark: write to the paths it gives for data.gt / data.spe
+gt_path  <- out_path("data.gt",  gt_path)
+spe_path <- out_path("data.spe", spe_path)
+dir.create(dirname(gt_path),  recursive = TRUE, showWarnings = FALSE)
+dir.create(dirname(spe_path), recursive = TRUE, showWarnings = FALSE)
 
 saveRDS(gt_bundle, gt_path)
 saveRDS(spe_bundle, spe_path)

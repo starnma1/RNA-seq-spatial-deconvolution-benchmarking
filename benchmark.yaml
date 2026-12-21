@@ -38,7 +38,7 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: REPLACE_WITH_HASH
+          commit: 0838549
           entrypoint: datagen_baseline
         parameters:
           - shuffle: ["FALSE"]
@@ -50,7 +50,7 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: REPLACE_WITH_HASH
+          commit: 0838549
           entrypoint: datagen_baseline          # same script as baseline
         parameters:
           - shuffle: ["TRUE"]
@@ -62,7 +62,7 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: REPLACE_WITH_HASH
+          commit: 0838549
           entrypoint: datagen_complex
         parameters:
           - seed: [1]
@@ -84,7 +84,7 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: REPLACE_WITH_HASH
+          commit: 0838549
           entrypoint: card
         parameters:
           - seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -94,7 +94,7 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: REPLACE_WITH_HASH
+          commit: 0838549
           entrypoint: spade
         parameters:
           - seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -118,7 +118,7 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: REPLACE_WITH_HASH
+          commit: 0838549
           entrypoint: metrics
 
   # ---------------------------------------------------------------------------
@@ -153,5 +153,5 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: REPLACE_WITH_HASH
+          commit: 0838549
           entrypoint: reporting

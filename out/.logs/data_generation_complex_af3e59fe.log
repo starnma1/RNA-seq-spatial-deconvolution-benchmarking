@@ -1,0 +1,13 @@
+=== Rule: data_generation_complex_af3e59fe ===
+Started: 2026-12-21T20:56:27+01:00
+---
+Warning messages:
+1: package ‘matrixStats’ was built under R version 4.5.3 
+2: package ‘generics’ was built under R version 4.5.3 
+3: package ‘S4Vectors’ was built under R version 4.5.3 
+4: package ‘Matrix’ was built under R version 4.5.3 
+5: package ‘optparse’ was built under R version 4.5.3 
+Usage: ./scripts/data-generation/complex.R [options]
+
+./scripts/data-generation/complex.R: error: long flag "output" is ambiguous
+ob: crashed: exit code 1: ./scripts/data-generation/complex.R: error: long flag "output" is ambiguous
