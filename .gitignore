@@ -10,3 +10,6 @@
 
 # metrics outputs can easily be generated
 *.tsv 
+
+#For omni 
+out/.
