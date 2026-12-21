@@ -5,7 +5,7 @@ benchmarker: "Mateusz Starnawksi and Timo Payer"
 
 # Benchmark configuration
 version: "1.0"
-api_version: "0.4.0"
+api_version: "0.8.0"
 
 provenance:
   canonical_url: https://raw.githubusercontent.com/<org>/<plan-repo>/refs/heads/main/benchmark.yaml
@@ -101,42 +101,50 @@ stages:
             n_domains: [4]
             # no --python: SPADE_run.R finds the env's python (one that imports SpaGCN)
 
-# ---------------------------------------------------------------------------
-  # 3. Metrics: compares one prediction against its GT
+  # ---------------------------------------------------------------------------
+  # 3. Metrics: assesses performance of one output
   # ---------------------------------------------------------------------------
   - id: metrics
     inputs:
       - data.gt
       - methods.proportions
     outputs:
-      - id: metrics.metrics
-        path: "{dataset}.metrics.tsv"       # 4x2 TSV (metric, value) + optional provenance cols
       - id: metrics.detail
-        path: "{dataset}.metrics.rds"       # RDS with runtime_sec, global_mae, celltype_mae, spot_jsd
+        path: "{dataset}.metrics.rds"
     modules:
       - id: decon-metrics
-        name: deconvolution metrics (RMSE, MAE, JSD, runtime)
+        name: deconvolution metrics (MAE, JSD, runtime)
         software_environment: r_env
         repository:
           url: https://github.com/<org>/decon-metrics
           commit: <hash>
 
   # ---------------------------------------------------------------------------
-  # 4. Reporting: aggregates 10-seed metrics into summary TSVs and plots
-  #    GT heatmaps, seed-1 Phat heatmaps, and spatial JSD maps
+  # 4. Reporting: gathers 10-seed metrics into summary CSV and figures
   # ---------------------------------------------------------------------------
   - id: reporting
-    inputs:
-      - metrics.metrics
-      - metrics.detail
-      - data.gt
-      - methods.proportions
+    gather:
+      from: metrics.detail
     outputs:
-      - id: reporting.bundle
-        path: "reporting"
+      - id: reporting.summary
+        path: "summary_metrics.csv"
+      - id: reporting.runtime_plot
+        path: "fig_runtime.png"
+      - id: reporting.global_mae_plot
+        path: "fig_global_mae.png"
+      - id: reporting.celltype_mae_plot
+        path: "fig_celltype_mae.png"
+      - id: reporting.spot_jsd_plot
+        path: "fig_spot_jsd.png"
+      - id: reporting.proportions_baseline
+        path: "fig_proportions_baseline.png"
+      - id: reporting.proportions_shuffled
+        path: "fig_proportions_shuffled.png"
+      - id: reporting.proportions_complex
+        path: "fig_proportions_complex.png"
     modules:
       - id: decon-reporting
-        name: benchmark aggregation and spatial reporting
+        name: deconvolution reporting and publication figures
         software_environment: r_env
         repository:
           url: https://github.com/<org>/decon-reporting
@@ -144,8 +152,9 @@ stages:
 
 # -----------------------------------------------------------------------------
 # Before running:
-#   - fill in <org> repo URLs + commit hashes (one module repo per entrypoint:
-#     baseline/shuffled share one, complex, card, spade, metrics get their own)
+#   - confirm 0.8.0 gather CLI contract (gather modules receive a manifest/list
+#     file rather than raw comma-separated paths, so adapt reporting.R/wrapper)
+#   - fill in <org> repo URLs + commit hashes (or use ob create module)
 #   - ob validate plan benchmark.yaml
 #   - ob run benchmark -b benchmark.yaml --dry, then for real with --cores 4
 #     (SPADE ~10 min per run, CARD ~40 s)
