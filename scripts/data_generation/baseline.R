@@ -32,7 +32,7 @@ cli_args <- if (length(i_out)) raw_args[-c(i_out, i_out + 1)] else raw_args
 out_path <- function(id, fallback) if (!is.na(ob_out[id])) unname(ob_out[id]) else fallback
 
 opt <- parse_args(OptionParser(option_list = list(
-  make_option("--reference_file", default = "data/ref_transcriptomic_profiles/tumour_counts.rds", help = "reference file (SCE) location"),
+  make_option("--ref.counts", default = "data/ref_transcriptomic_profiles/tumour_counts.rds", help = "reference SCE (.rds)"),
   make_option("--output_dir_GT", default = "data/GT/", help = "write Ground Truth path here"),
   make_option("--output_dir_SPE", default = "data/SPE/", help = "write SPE path here"),
   make_option("--output_dir", default = NA, help = "omnibenchmark: write GT + SPE both here (overrides the two above)"),
@@ -56,7 +56,7 @@ cfg <- list(
   tumor_cx   = 34,        # tumor center x (lateral)
   tumor_cy   = 25,        # tumor center y (depth)
   tumor_r0   = 9.5,       # base tumor radius
-  ref_file   = opt$reference_file,
+  ref_file   = opt$ref.counts, # file storing reference transcriptomic profiles
   label_col  = "celltype_major",   # colData column with cell type names
   sample_col = "patient",         # colData column used to split samples (spots vs. reference)
   min_cells  = 50,                 # min. cells per cell type on each side of the split

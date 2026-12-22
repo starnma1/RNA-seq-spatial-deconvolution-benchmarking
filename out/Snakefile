@@ -1,23 +1,23 @@
 #!/usr/bin/env snakemake
 # OmniBenchmark: Spatial deconvolution benchmark (CARD vs SPADE) v1.0 (Mateusz Starnawksi and Timo Payer)
-# Generated: 2026-12-22 15:40:17.693515
+# Generated: 2026-12-22 17:05:31.112396
 # Auto-generated — do not edit by hand.
 # Stage: data_generation, Module: baseline
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd:
+rule data_generation_baseline_62e4e14e:
     output:
-        "data_generation.baseline.631994cd/GT.rds",
-        "data_generation.baseline.631994cd/SPE.rds",
+        "data_generation.baseline.62e4e14e/GT.rds",
+        "data_generation.baseline.62e4e14e/SPE.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/data-generation/baseline.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
-        cli_args="--reference_file /mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles --seed 1 --shuffle FALSE",
+        cli_args="--reference_file /mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/tumour_counts.rds --seed 1 --shuffle FALSE",
     benchmark:
-        "data_generation.baseline.631994cd/performance.txt"
+        "data_generation.baseline.62e4e14e/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd.log"
+        ".logs/data_generation_baseline_62e4e14e.log"
     resources:
         cores=2
     shell:
@@ -34,9 +34,9 @@ rule data_generation_baseline_631994cd:
         echo '=== Rule: {rule} ==='
         echo 'Started:' $(date -Iseconds)
         echo '---'
-        echo '{{"reference_file": "/mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles", "seed": 1, "shuffle": "FALSE"}}' > $OUTPUT_DIR/parameters.json
+        echo '{{"reference_file": "/mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/tumour_counts.rds", "seed": 1, "shuffle": "FALSE"}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd OB_UPSTREAM="" OB_OUTPUTS="$OUTPUT_FILE_0 $OUTPUT_FILE_1" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e OB_UPSTREAM="" OB_OUTPUTS="$OUTPUT_FILE_0 $OUTPUT_FILE_1" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name baseline \\
         --output data.gt=$OUTPUT_FILE_0 \\
@@ -131,20 +131,20 @@ rule data_generation_complex_3e753b5f:
 # Stage: methods, Module: card
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_a4bbadc1:
+rule data_generation_baseline_62e4e14e_methods_card_a4bbadc1:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.a4bbadc1/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.a4bbadc1/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/CARD_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--seed 1",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.a4bbadc1/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.a4bbadc1/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_a4bbadc1.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_a4bbadc1.log"
     resources:
         cores=2
     shell:
@@ -162,7 +162,7 @@ rule data_generation_baseline_631994cd_methods_card_a4bbadc1:
         echo '---'
         echo '{{"seed": 1}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.a4bbadc1 OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.a4bbadc1 OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name card \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -173,20 +173,20 @@ rule data_generation_baseline_631994cd_methods_card_a4bbadc1:
 # Stage: methods, Module: card
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_b105c577:
+rule data_generation_baseline_62e4e14e_methods_card_b105c577:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.b105c577/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.b105c577/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/CARD_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--seed 2",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.b105c577/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.b105c577/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_b105c577.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_b105c577.log"
     resources:
         cores=2
     shell:
@@ -204,7 +204,7 @@ rule data_generation_baseline_631994cd_methods_card_b105c577:
         echo '---'
         echo '{{"seed": 2}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.b105c577 OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.b105c577 OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name card \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -215,20 +215,20 @@ rule data_generation_baseline_631994cd_methods_card_b105c577:
 # Stage: methods, Module: card
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_1391dc1f:
+rule data_generation_baseline_62e4e14e_methods_card_1391dc1f:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.1391dc1f/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.1391dc1f/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/CARD_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--seed 3",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.1391dc1f/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.1391dc1f/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_1391dc1f.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_1391dc1f.log"
     resources:
         cores=2
     shell:
@@ -246,7 +246,7 @@ rule data_generation_baseline_631994cd_methods_card_1391dc1f:
         echo '---'
         echo '{{"seed": 3}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.1391dc1f OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.1391dc1f OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name card \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -257,20 +257,20 @@ rule data_generation_baseline_631994cd_methods_card_1391dc1f:
 # Stage: methods, Module: card
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_e60d9eac:
+rule data_generation_baseline_62e4e14e_methods_card_e60d9eac:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.e60d9eac/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.e60d9eac/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/CARD_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--seed 4",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.e60d9eac/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.e60d9eac/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_e60d9eac.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_e60d9eac.log"
     resources:
         cores=2
     shell:
@@ -288,7 +288,7 @@ rule data_generation_baseline_631994cd_methods_card_e60d9eac:
         echo '---'
         echo '{{"seed": 4}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.e60d9eac OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.e60d9eac OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name card \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -299,20 +299,20 @@ rule data_generation_baseline_631994cd_methods_card_e60d9eac:
 # Stage: methods, Module: card
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_f282ceca:
+rule data_generation_baseline_62e4e14e_methods_card_f282ceca:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.f282ceca/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.f282ceca/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/CARD_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--seed 5",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.f282ceca/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.f282ceca/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_f282ceca.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_f282ceca.log"
     resources:
         cores=2
     shell:
@@ -330,7 +330,7 @@ rule data_generation_baseline_631994cd_methods_card_f282ceca:
         echo '---'
         echo '{{"seed": 5}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.f282ceca OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.f282ceca OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name card \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -341,20 +341,20 @@ rule data_generation_baseline_631994cd_methods_card_f282ceca:
 # Stage: methods, Module: card
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_a99b6943:
+rule data_generation_baseline_62e4e14e_methods_card_a99b6943:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.a99b6943/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.a99b6943/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/CARD_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--seed 6",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.a99b6943/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.a99b6943/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_a99b6943.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_a99b6943.log"
     resources:
         cores=2
     shell:
@@ -372,7 +372,7 @@ rule data_generation_baseline_631994cd_methods_card_a99b6943:
         echo '---'
         echo '{{"seed": 6}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.a99b6943 OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.a99b6943 OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name card \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -383,20 +383,20 @@ rule data_generation_baseline_631994cd_methods_card_a99b6943:
 # Stage: methods, Module: card
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_5f83350f:
+rule data_generation_baseline_62e4e14e_methods_card_5f83350f:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.5f83350f/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.5f83350f/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/CARD_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--seed 7",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.5f83350f/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.5f83350f/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_5f83350f.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_5f83350f.log"
     resources:
         cores=2
     shell:
@@ -414,7 +414,7 @@ rule data_generation_baseline_631994cd_methods_card_5f83350f:
         echo '---'
         echo '{{"seed": 7}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.5f83350f OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.5f83350f OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name card \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -425,20 +425,20 @@ rule data_generation_baseline_631994cd_methods_card_5f83350f:
 # Stage: methods, Module: card
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_bb47df99:
+rule data_generation_baseline_62e4e14e_methods_card_bb47df99:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.bb47df99/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.bb47df99/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/CARD_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--seed 8",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.bb47df99/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.bb47df99/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_bb47df99.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_bb47df99.log"
     resources:
         cores=2
     shell:
@@ -456,7 +456,7 @@ rule data_generation_baseline_631994cd_methods_card_bb47df99:
         echo '---'
         echo '{{"seed": 8}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.bb47df99 OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.bb47df99 OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name card \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -467,20 +467,20 @@ rule data_generation_baseline_631994cd_methods_card_bb47df99:
 # Stage: methods, Module: card
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_9d3cef61:
+rule data_generation_baseline_62e4e14e_methods_card_9d3cef61:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.9d3cef61/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.9d3cef61/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/CARD_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--seed 9",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.9d3cef61/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.9d3cef61/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_9d3cef61.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_9d3cef61.log"
     resources:
         cores=2
     shell:
@@ -498,7 +498,7 @@ rule data_generation_baseline_631994cd_methods_card_9d3cef61:
         echo '---'
         echo '{{"seed": 9}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.9d3cef61 OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.9d3cef61 OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name card \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -509,20 +509,20 @@ rule data_generation_baseline_631994cd_methods_card_9d3cef61:
 # Stage: methods, Module: card
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_627d725d:
+rule data_generation_baseline_62e4e14e_methods_card_627d725d:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.627d725d/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.627d725d/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/CARD_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--seed 10",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.627d725d/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.627d725d/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_627d725d.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_627d725d.log"
     resources:
         cores=2
     shell:
@@ -540,7 +540,7 @@ rule data_generation_baseline_631994cd_methods_card_627d725d:
         echo '---'
         echo '{{"seed": 10}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.627d725d OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.627d725d OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name card \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -1391,20 +1391,20 @@ rule data_generation_complex_3e753b5f_methods_card_627d725d:
 # Stage: methods, Module: spade
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_641f7629:
+rule data_generation_baseline_62e4e14e_methods_spade_641f7629:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.641f7629/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.641f7629/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/SPADE_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--n_domains 4 --seed 1",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.641f7629/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.641f7629/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_641f7629.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_641f7629.log"
     resources:
         cores=2
     shell:
@@ -1422,7 +1422,7 @@ rule data_generation_baseline_631994cd_methods_spade_641f7629:
         echo '---'
         echo '{{"n_domains": 4, "seed": 1}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.641f7629 OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.641f7629 OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name spade \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -1433,20 +1433,20 @@ rule data_generation_baseline_631994cd_methods_spade_641f7629:
 # Stage: methods, Module: spade
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_8affc7f6:
+rule data_generation_baseline_62e4e14e_methods_spade_8affc7f6:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.8affc7f6/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.8affc7f6/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/SPADE_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--n_domains 4 --seed 2",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.8affc7f6/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.8affc7f6/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_8affc7f6.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_8affc7f6.log"
     resources:
         cores=2
     shell:
@@ -1464,7 +1464,7 @@ rule data_generation_baseline_631994cd_methods_spade_8affc7f6:
         echo '---'
         echo '{{"n_domains": 4, "seed": 2}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.8affc7f6 OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.8affc7f6 OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name spade \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -1475,20 +1475,20 @@ rule data_generation_baseline_631994cd_methods_spade_8affc7f6:
 # Stage: methods, Module: spade
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_7b4d9cdd:
+rule data_generation_baseline_62e4e14e_methods_spade_7b4d9cdd:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.7b4d9cdd/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.7b4d9cdd/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/SPADE_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--n_domains 4 --seed 3",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.7b4d9cdd/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.7b4d9cdd/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_7b4d9cdd.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_7b4d9cdd.log"
     resources:
         cores=2
     shell:
@@ -1506,7 +1506,7 @@ rule data_generation_baseline_631994cd_methods_spade_7b4d9cdd:
         echo '---'
         echo '{{"n_domains": 4, "seed": 3}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.7b4d9cdd OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.7b4d9cdd OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name spade \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -1517,20 +1517,20 @@ rule data_generation_baseline_631994cd_methods_spade_7b4d9cdd:
 # Stage: methods, Module: spade
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_fb232e6a:
+rule data_generation_baseline_62e4e14e_methods_spade_fb232e6a:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.fb232e6a/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.fb232e6a/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/SPADE_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--n_domains 4 --seed 4",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.fb232e6a/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.fb232e6a/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_fb232e6a.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_fb232e6a.log"
     resources:
         cores=2
     shell:
@@ -1548,7 +1548,7 @@ rule data_generation_baseline_631994cd_methods_spade_fb232e6a:
         echo '---'
         echo '{{"n_domains": 4, "seed": 4}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.fb232e6a OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.fb232e6a OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name spade \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -1559,20 +1559,20 @@ rule data_generation_baseline_631994cd_methods_spade_fb232e6a:
 # Stage: methods, Module: spade
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_be43eef1:
+rule data_generation_baseline_62e4e14e_methods_spade_be43eef1:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.be43eef1/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.be43eef1/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/SPADE_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--n_domains 4 --seed 5",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.be43eef1/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.be43eef1/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_be43eef1.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_be43eef1.log"
     resources:
         cores=2
     shell:
@@ -1590,7 +1590,7 @@ rule data_generation_baseline_631994cd_methods_spade_be43eef1:
         echo '---'
         echo '{{"n_domains": 4, "seed": 5}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.be43eef1 OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.be43eef1 OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name spade \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -1601,20 +1601,20 @@ rule data_generation_baseline_631994cd_methods_spade_be43eef1:
 # Stage: methods, Module: spade
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_39ba7f41:
+rule data_generation_baseline_62e4e14e_methods_spade_39ba7f41:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.39ba7f41/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.39ba7f41/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/SPADE_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--n_domains 4 --seed 6",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.39ba7f41/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.39ba7f41/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_39ba7f41.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_39ba7f41.log"
     resources:
         cores=2
     shell:
@@ -1632,7 +1632,7 @@ rule data_generation_baseline_631994cd_methods_spade_39ba7f41:
         echo '---'
         echo '{{"n_domains": 4, "seed": 6}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.39ba7f41 OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.39ba7f41 OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name spade \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -1643,20 +1643,20 @@ rule data_generation_baseline_631994cd_methods_spade_39ba7f41:
 # Stage: methods, Module: spade
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_23580935:
+rule data_generation_baseline_62e4e14e_methods_spade_23580935:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.23580935/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.23580935/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/SPADE_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--n_domains 4 --seed 7",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.23580935/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.23580935/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_23580935.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_23580935.log"
     resources:
         cores=2
     shell:
@@ -1674,7 +1674,7 @@ rule data_generation_baseline_631994cd_methods_spade_23580935:
         echo '---'
         echo '{{"n_domains": 4, "seed": 7}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.23580935 OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.23580935 OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name spade \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -1685,20 +1685,20 @@ rule data_generation_baseline_631994cd_methods_spade_23580935:
 # Stage: methods, Module: spade
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_484bcb24:
+rule data_generation_baseline_62e4e14e_methods_spade_484bcb24:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.484bcb24/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.484bcb24/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/SPADE_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--n_domains 4 --seed 8",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.484bcb24/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.484bcb24/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_484bcb24.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_484bcb24.log"
     resources:
         cores=2
     shell:
@@ -1716,7 +1716,7 @@ rule data_generation_baseline_631994cd_methods_spade_484bcb24:
         echo '---'
         echo '{{"n_domains": 4, "seed": 8}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.484bcb24 OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.484bcb24 OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name spade \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -1727,20 +1727,20 @@ rule data_generation_baseline_631994cd_methods_spade_484bcb24:
 # Stage: methods, Module: spade
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_70325f89:
+rule data_generation_baseline_62e4e14e_methods_spade_70325f89:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.70325f89/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.70325f89/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/SPADE_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--n_domains 4 --seed 9",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.70325f89/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.70325f89/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_70325f89.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_70325f89.log"
     resources:
         cores=2
     shell:
@@ -1758,7 +1758,7 @@ rule data_generation_baseline_631994cd_methods_spade_70325f89:
         echo '---'
         echo '{{"n_domains": 4, "seed": 9}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.70325f89 OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.70325f89 OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name spade \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -1769,20 +1769,20 @@ rule data_generation_baseline_631994cd_methods_spade_70325f89:
 # Stage: methods, Module: spade
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_cf5acf81:
+rule data_generation_baseline_62e4e14e_methods_spade_cf5acf81:
     input:
-        data_spe="data_generation.baseline.631994cd/SPE.rds",
+        data_spe="data_generation.baseline.62e4e14e/SPE.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.cf5acf81/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.cf5acf81/proportions.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/methods/SPADE_run.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="--n_domains 4 --seed 10",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.cf5acf81/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.cf5acf81/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_cf5acf81.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_cf5acf81.log"
     resources:
         cores=2
     shell:
@@ -1800,7 +1800,7 @@ rule data_generation_baseline_631994cd_methods_spade_cf5acf81:
         echo '---'
         echo '{{"n_domains": 4, "seed": 10}}' > $OUTPUT_DIR/parameters.json
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.cf5acf81 OB_UPSTREAM="data_generation.baseline.631994cd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.cf5acf81 OB_UPSTREAM="data_generation.baseline.62e4e14e" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name spade \\
         --output methods.proportions=$OUTPUT_FILE_0 \\
@@ -2651,21 +2651,21 @@ rule data_generation_complex_3e753b5f_methods_spade_cf5acf81:
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_a4bbadc1_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_card_a4bbadc1_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.card.a4bbadc1/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.card.a4bbadc1/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.a4bbadc1/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.a4bbadc1/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.a4bbadc1/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.a4bbadc1/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_a4bbadc1_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_a4bbadc1_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -2683,7 +2683,7 @@ rule data_generation_baseline_631994cd_methods_card_a4bbadc1_metrics_decon_metri
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.a4bbadc1/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.card.a4bbadc1" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.a4bbadc1/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.card.a4bbadc1" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -2694,21 +2694,21 @@ rule data_generation_baseline_631994cd_methods_card_a4bbadc1_metrics_decon_metri
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_b105c577_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_card_b105c577_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.card.b105c577/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.card.b105c577/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.b105c577/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.b105c577/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.b105c577/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.b105c577/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_b105c577_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_b105c577_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -2726,7 +2726,7 @@ rule data_generation_baseline_631994cd_methods_card_b105c577_metrics_decon_metri
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.b105c577/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.card.b105c577" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.b105c577/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.card.b105c577" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -2737,21 +2737,21 @@ rule data_generation_baseline_631994cd_methods_card_b105c577_metrics_decon_metri
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_1391dc1f_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_card_1391dc1f_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.card.1391dc1f/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.card.1391dc1f/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.1391dc1f/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.1391dc1f/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.1391dc1f/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.1391dc1f/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_1391dc1f_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_1391dc1f_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -2769,7 +2769,7 @@ rule data_generation_baseline_631994cd_methods_card_1391dc1f_metrics_decon_metri
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.1391dc1f/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.card.1391dc1f" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.1391dc1f/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.card.1391dc1f" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -2780,21 +2780,21 @@ rule data_generation_baseline_631994cd_methods_card_1391dc1f_metrics_decon_metri
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_e60d9eac_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_card_e60d9eac_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.card.e60d9eac/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.card.e60d9eac/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.e60d9eac/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.e60d9eac/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.e60d9eac/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.e60d9eac/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_e60d9eac_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_e60d9eac_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -2812,7 +2812,7 @@ rule data_generation_baseline_631994cd_methods_card_e60d9eac_metrics_decon_metri
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.e60d9eac/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.card.e60d9eac" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.e60d9eac/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.card.e60d9eac" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -2823,21 +2823,21 @@ rule data_generation_baseline_631994cd_methods_card_e60d9eac_metrics_decon_metri
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_f282ceca_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_card_f282ceca_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.card.f282ceca/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.card.f282ceca/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.f282ceca/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.f282ceca/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.f282ceca/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.f282ceca/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_f282ceca_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_f282ceca_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -2855,7 +2855,7 @@ rule data_generation_baseline_631994cd_methods_card_f282ceca_metrics_decon_metri
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.f282ceca/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.card.f282ceca" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.f282ceca/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.card.f282ceca" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -2866,21 +2866,21 @@ rule data_generation_baseline_631994cd_methods_card_f282ceca_metrics_decon_metri
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_a99b6943_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_card_a99b6943_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.card.a99b6943/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.card.a99b6943/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.a99b6943/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.a99b6943/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.a99b6943/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.a99b6943/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_a99b6943_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_a99b6943_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -2898,7 +2898,7 @@ rule data_generation_baseline_631994cd_methods_card_a99b6943_metrics_decon_metri
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.a99b6943/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.card.a99b6943" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.a99b6943/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.card.a99b6943" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -2909,21 +2909,21 @@ rule data_generation_baseline_631994cd_methods_card_a99b6943_metrics_decon_metri
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_5f83350f_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_card_5f83350f_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.card.5f83350f/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.card.5f83350f/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.5f83350f/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.5f83350f/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.5f83350f/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.5f83350f/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_5f83350f_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_5f83350f_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -2941,7 +2941,7 @@ rule data_generation_baseline_631994cd_methods_card_5f83350f_metrics_decon_metri
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.5f83350f/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.card.5f83350f" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.5f83350f/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.card.5f83350f" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -2952,21 +2952,21 @@ rule data_generation_baseline_631994cd_methods_card_5f83350f_metrics_decon_metri
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_bb47df99_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_card_bb47df99_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.card.bb47df99/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.card.bb47df99/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.bb47df99/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.bb47df99/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.bb47df99/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.bb47df99/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_bb47df99_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_bb47df99_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -2984,7 +2984,7 @@ rule data_generation_baseline_631994cd_methods_card_bb47df99_metrics_decon_metri
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.bb47df99/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.card.bb47df99" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.bb47df99/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.card.bb47df99" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -2995,21 +2995,21 @@ rule data_generation_baseline_631994cd_methods_card_bb47df99_metrics_decon_metri
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_9d3cef61_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_card_9d3cef61_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.card.9d3cef61/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.card.9d3cef61/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.9d3cef61/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.9d3cef61/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.9d3cef61/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.9d3cef61/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_9d3cef61_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_9d3cef61_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -3027,7 +3027,7 @@ rule data_generation_baseline_631994cd_methods_card_9d3cef61_metrics_decon_metri
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.9d3cef61/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.card.9d3cef61" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.9d3cef61/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.card.9d3cef61" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -3038,21 +3038,21 @@ rule data_generation_baseline_631994cd_methods_card_9d3cef61_metrics_decon_metri
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_card_627d725d_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_card_627d725d_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.card.627d725d/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.card.627d725d/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.card.627d725d/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.627d725d/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.card.627d725d/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.card.627d725d/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_card_627d725d_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_card_627d725d_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -3070,7 +3070,7 @@ rule data_generation_baseline_631994cd_methods_card_627d725d_metrics_decon_metri
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.card.627d725d/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.card.627d725d" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.card.627d725d/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.card.627d725d" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -3941,21 +3941,21 @@ rule data_generation_complex_3e753b5f_methods_card_627d725d_metrics_decon_metric
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_641f7629_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_spade_641f7629_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.spade.641f7629/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.spade.641f7629/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.641f7629/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.641f7629/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.641f7629/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.641f7629/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_641f7629_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_641f7629_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -3973,7 +3973,7 @@ rule data_generation_baseline_631994cd_methods_spade_641f7629_metrics_decon_metr
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.641f7629/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.spade.641f7629" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.641f7629/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.spade.641f7629" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -3984,21 +3984,21 @@ rule data_generation_baseline_631994cd_methods_spade_641f7629_metrics_decon_metr
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_8affc7f6_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_spade_8affc7f6_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.spade.8affc7f6/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.spade.8affc7f6/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.8affc7f6/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.8affc7f6/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.8affc7f6/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.8affc7f6/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_8affc7f6_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_8affc7f6_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -4016,7 +4016,7 @@ rule data_generation_baseline_631994cd_methods_spade_8affc7f6_metrics_decon_metr
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.8affc7f6/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.spade.8affc7f6" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.8affc7f6/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.spade.8affc7f6" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -4027,21 +4027,21 @@ rule data_generation_baseline_631994cd_methods_spade_8affc7f6_metrics_decon_metr
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_7b4d9cdd_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_spade_7b4d9cdd_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.spade.7b4d9cdd/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.spade.7b4d9cdd/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.7b4d9cdd/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.7b4d9cdd/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.7b4d9cdd/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.7b4d9cdd/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_7b4d9cdd_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_7b4d9cdd_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -4059,7 +4059,7 @@ rule data_generation_baseline_631994cd_methods_spade_7b4d9cdd_metrics_decon_metr
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.7b4d9cdd/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.spade.7b4d9cdd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.7b4d9cdd/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.spade.7b4d9cdd" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -4070,21 +4070,21 @@ rule data_generation_baseline_631994cd_methods_spade_7b4d9cdd_metrics_decon_metr
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_fb232e6a_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_spade_fb232e6a_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.spade.fb232e6a/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.spade.fb232e6a/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.fb232e6a/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.fb232e6a/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.fb232e6a/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.fb232e6a/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_fb232e6a_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_fb232e6a_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -4102,7 +4102,7 @@ rule data_generation_baseline_631994cd_methods_spade_fb232e6a_metrics_decon_metr
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.fb232e6a/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.spade.fb232e6a" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.fb232e6a/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.spade.fb232e6a" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -4113,21 +4113,21 @@ rule data_generation_baseline_631994cd_methods_spade_fb232e6a_metrics_decon_metr
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_be43eef1_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_spade_be43eef1_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.spade.be43eef1/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.spade.be43eef1/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.be43eef1/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.be43eef1/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.be43eef1/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.be43eef1/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_be43eef1_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_be43eef1_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -4145,7 +4145,7 @@ rule data_generation_baseline_631994cd_methods_spade_be43eef1_metrics_decon_metr
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.be43eef1/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.spade.be43eef1" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.be43eef1/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.spade.be43eef1" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -4156,21 +4156,21 @@ rule data_generation_baseline_631994cd_methods_spade_be43eef1_metrics_decon_metr
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_39ba7f41_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_spade_39ba7f41_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.spade.39ba7f41/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.spade.39ba7f41/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.39ba7f41/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.39ba7f41/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.39ba7f41/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.39ba7f41/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_39ba7f41_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_39ba7f41_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -4188,7 +4188,7 @@ rule data_generation_baseline_631994cd_methods_spade_39ba7f41_metrics_decon_metr
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.39ba7f41/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.spade.39ba7f41" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.39ba7f41/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.spade.39ba7f41" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -4199,21 +4199,21 @@ rule data_generation_baseline_631994cd_methods_spade_39ba7f41_metrics_decon_metr
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_23580935_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_spade_23580935_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.spade.23580935/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.spade.23580935/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.23580935/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.23580935/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.23580935/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.23580935/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_23580935_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_23580935_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -4231,7 +4231,7 @@ rule data_generation_baseline_631994cd_methods_spade_23580935_metrics_decon_metr
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.23580935/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.spade.23580935" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.23580935/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.spade.23580935" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -4242,21 +4242,21 @@ rule data_generation_baseline_631994cd_methods_spade_23580935_metrics_decon_metr
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_484bcb24_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_spade_484bcb24_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.spade.484bcb24/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.spade.484bcb24/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.484bcb24/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.484bcb24/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.484bcb24/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.484bcb24/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_484bcb24_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_484bcb24_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -4274,7 +4274,7 @@ rule data_generation_baseline_631994cd_methods_spade_484bcb24_metrics_decon_metr
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.484bcb24/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.spade.484bcb24" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.484bcb24/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.spade.484bcb24" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -4285,21 +4285,21 @@ rule data_generation_baseline_631994cd_methods_spade_484bcb24_metrics_decon_metr
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_70325f89_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_spade_70325f89_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.spade.70325f89/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.spade.70325f89/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.70325f89/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.70325f89/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.70325f89/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.70325f89/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_70325f89_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_70325f89_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -4317,7 +4317,7 @@ rule data_generation_baseline_631994cd_methods_spade_70325f89_metrics_decon_metr
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.70325f89/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.spade.70325f89" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.70325f89/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.spade.70325f89" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -4328,21 +4328,21 @@ rule data_generation_baseline_631994cd_methods_spade_70325f89_metrics_decon_metr
 # Stage: metrics, Module: decon_metrics
 # Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
 # Commit: f75aee804e32bc420e829a86e084fda9114264a8
-rule data_generation_baseline_631994cd_methods_spade_cf5acf81_metrics_decon_metrics:
+rule data_generation_baseline_62e4e14e_methods_spade_cf5acf81_metrics_decon_metrics:
     input:
-        data_gt="data_generation.baseline.631994cd/GT.rds",
-        methods_proportions="data_generation.baseline.631994cd/methods.spade.cf5acf81/proportions.rds",
+        data_gt="data_generation.baseline.62e4e14e/GT.rds",
+        methods_proportions="data_generation.baseline.62e4e14e/methods.spade.cf5acf81/proportions.rds",
     output:
-        "data_generation.baseline.631994cd/methods.spade.cf5acf81/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.cf5acf81/metrics.decon_metrics/metrics.rds",
     params:
         module_dir=".modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8",
         entrypoint="scripts/metrics/metrics.R",
         output_dir=lambda wildcards, output: os.path.dirname(output[0]) or ".",
         cli_args="",
     benchmark:
-        "data_generation.baseline.631994cd/methods.spade.cf5acf81/metrics.decon_metrics/performance.txt"
+        "data_generation.baseline.62e4e14e/methods.spade.cf5acf81/metrics.decon_metrics/performance.txt"
     log:
-        ".logs/data_generation_baseline_631994cd_methods_spade_cf5acf81_metrics_decon_metrics.log"
+        ".logs/data_generation_baseline_62e4e14e_methods_spade_cf5acf81_metrics_decon_metrics.log"
     resources:
         cores=2
     shell:
@@ -4360,7 +4360,7 @@ rule data_generation_baseline_631994cd_methods_spade_cf5acf81_metrics_decon_metr
         echo 'Started:' $(date -Iseconds)
         echo '---'
         cd {params.module_dir}
-        OB_NODE=data_generation.baseline.631994cd/methods.spade.cf5acf81/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.631994cd data_generation.baseline.631994cd/methods.spade.cf5acf81" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
+        OB_NODE=data_generation.baseline.62e4e14e/methods.spade.cf5acf81/metrics.decon_metrics OB_UPSTREAM="data_generation.baseline.62e4e14e data_generation.baseline.62e4e14e/methods.spade.cf5acf81" OB_OUTPUTS="$OUTPUT_FILE_0" ob_run Rscript ./{params.entrypoint} \\
         --output_dir $OUTPUT_DIR \\
         --name decon_metrics \\
         --output metrics.detail=$OUTPUT_FILE_0 \\
@@ -5231,22 +5231,22 @@ rule data_generation_complex_3e753b5f_methods_spade_cf5acf81_metrics_decon_metri
 # Target rule: executes entire benchmark
 rule all:
     input:
-        "data_generation.baseline.631994cd/GT.rds",
-        "data_generation.baseline.631994cd/SPE.rds",
+        "data_generation.baseline.62e4e14e/GT.rds",
+        "data_generation.baseline.62e4e14e/SPE.rds",
         "data_generation.shuffled.d4150554/GT.rds",
         "data_generation.shuffled.d4150554/SPE.rds",
         "data_generation.complex.3e753b5f/GT.rds",
         "data_generation.complex.3e753b5f/SPE.rds",
-        "data_generation.baseline.631994cd/methods.card.a4bbadc1/proportions.rds",
-        "data_generation.baseline.631994cd/methods.card.b105c577/proportions.rds",
-        "data_generation.baseline.631994cd/methods.card.1391dc1f/proportions.rds",
-        "data_generation.baseline.631994cd/methods.card.e60d9eac/proportions.rds",
-        "data_generation.baseline.631994cd/methods.card.f282ceca/proportions.rds",
-        "data_generation.baseline.631994cd/methods.card.a99b6943/proportions.rds",
-        "data_generation.baseline.631994cd/methods.card.5f83350f/proportions.rds",
-        "data_generation.baseline.631994cd/methods.card.bb47df99/proportions.rds",
-        "data_generation.baseline.631994cd/methods.card.9d3cef61/proportions.rds",
-        "data_generation.baseline.631994cd/methods.card.627d725d/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.a4bbadc1/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.b105c577/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.1391dc1f/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.e60d9eac/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.f282ceca/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.a99b6943/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.5f83350f/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.bb47df99/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.9d3cef61/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.card.627d725d/proportions.rds",
         "data_generation.shuffled.d4150554/methods.card.a4bbadc1/proportions.rds",
         "data_generation.shuffled.d4150554/methods.card.b105c577/proportions.rds",
         "data_generation.shuffled.d4150554/methods.card.1391dc1f/proportions.rds",
@@ -5267,16 +5267,16 @@ rule all:
         "data_generation.complex.3e753b5f/methods.card.bb47df99/proportions.rds",
         "data_generation.complex.3e753b5f/methods.card.9d3cef61/proportions.rds",
         "data_generation.complex.3e753b5f/methods.card.627d725d/proportions.rds",
-        "data_generation.baseline.631994cd/methods.spade.641f7629/proportions.rds",
-        "data_generation.baseline.631994cd/methods.spade.8affc7f6/proportions.rds",
-        "data_generation.baseline.631994cd/methods.spade.7b4d9cdd/proportions.rds",
-        "data_generation.baseline.631994cd/methods.spade.fb232e6a/proportions.rds",
-        "data_generation.baseline.631994cd/methods.spade.be43eef1/proportions.rds",
-        "data_generation.baseline.631994cd/methods.spade.39ba7f41/proportions.rds",
-        "data_generation.baseline.631994cd/methods.spade.23580935/proportions.rds",
-        "data_generation.baseline.631994cd/methods.spade.484bcb24/proportions.rds",
-        "data_generation.baseline.631994cd/methods.spade.70325f89/proportions.rds",
-        "data_generation.baseline.631994cd/methods.spade.cf5acf81/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.641f7629/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.8affc7f6/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.7b4d9cdd/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.fb232e6a/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.be43eef1/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.39ba7f41/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.23580935/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.484bcb24/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.70325f89/proportions.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.cf5acf81/proportions.rds",
         "data_generation.shuffled.d4150554/methods.spade.641f7629/proportions.rds",
         "data_generation.shuffled.d4150554/methods.spade.8affc7f6/proportions.rds",
         "data_generation.shuffled.d4150554/methods.spade.7b4d9cdd/proportions.rds",
@@ -5297,16 +5297,16 @@ rule all:
         "data_generation.complex.3e753b5f/methods.spade.484bcb24/proportions.rds",
         "data_generation.complex.3e753b5f/methods.spade.70325f89/proportions.rds",
         "data_generation.complex.3e753b5f/methods.spade.cf5acf81/proportions.rds",
-        "data_generation.baseline.631994cd/methods.card.a4bbadc1/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.card.b105c577/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.card.1391dc1f/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.card.e60d9eac/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.card.f282ceca/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.card.a99b6943/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.card.5f83350f/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.card.bb47df99/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.card.9d3cef61/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.card.627d725d/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.a4bbadc1/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.b105c577/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.1391dc1f/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.e60d9eac/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.f282ceca/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.a99b6943/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.5f83350f/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.bb47df99/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.9d3cef61/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.card.627d725d/metrics.decon_metrics/metrics.rds",
         "data_generation.shuffled.d4150554/methods.card.a4bbadc1/metrics.decon_metrics/metrics.rds",
         "data_generation.shuffled.d4150554/methods.card.b105c577/metrics.decon_metrics/metrics.rds",
         "data_generation.shuffled.d4150554/methods.card.1391dc1f/metrics.decon_metrics/metrics.rds",
@@ -5327,16 +5327,16 @@ rule all:
         "data_generation.complex.3e753b5f/methods.card.bb47df99/metrics.decon_metrics/metrics.rds",
         "data_generation.complex.3e753b5f/methods.card.9d3cef61/metrics.decon_metrics/metrics.rds",
         "data_generation.complex.3e753b5f/methods.card.627d725d/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.spade.641f7629/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.spade.8affc7f6/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.spade.7b4d9cdd/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.spade.fb232e6a/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.spade.be43eef1/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.spade.39ba7f41/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.spade.23580935/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.spade.484bcb24/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.spade.70325f89/metrics.decon_metrics/metrics.rds",
-        "data_generation.baseline.631994cd/methods.spade.cf5acf81/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.641f7629/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.8affc7f6/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.7b4d9cdd/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.fb232e6a/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.be43eef1/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.39ba7f41/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.23580935/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.484bcb24/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.70325f89/metrics.decon_metrics/metrics.rds",
+        "data_generation.baseline.62e4e14e/methods.spade.cf5acf81/metrics.decon_metrics/metrics.rds",
         "data_generation.shuffled.d4150554/methods.spade.641f7629/metrics.decon_metrics/metrics.rds",
         "data_generation.shuffled.d4150554/methods.spade.8affc7f6/metrics.decon_metrics/metrics.rds",
         "data_generation.shuffled.d4150554/methods.spade.7b4d9cdd/metrics.decon_metrics/metrics.rds",

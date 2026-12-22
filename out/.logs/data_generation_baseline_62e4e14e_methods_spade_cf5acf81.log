@@ -1,0 +1,77 @@
+=== Rule: data_generation_baseline_62e4e14e_methods_spade_cf5acf81 ===
+Started: 2026-12-22T17:21:58+01:00
+---
+Normalizing layer: counts
+Performing log-normalization
+0%   10   20   30   40   50   60   70   80   90   100%
+[----|----|----|----|----|----|----|----|----|----|
+**************************************************|
+Calculating cluster CT03
+Calculating cluster CT01
+Calculating cluster CT04
+Calculating cluster CT02
+NULL
+/home/timopayer/miniconda3/envs/sta426/lib/python3.10/site-packages/louvain/__init__.py:54: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import get_distribution, DistributionNotFound
+Calculateing adj matrix using xy only...
+Run 1: l [0.01, 1000], p [0.0, 2997.476166996355]
+Run 2: l [0.01, 500.005], p [0.0, 2992.91259765625]
+Run 3: l [0.01, 250.0075], p [0.0, 2974.779296875]
+Run 4: l [0.01, 125.00874999999999], p [0.0, 2904.113037109375]
+Run 5: l [0.01, 62.509375], p [0.0, 2648.64306640625]
+Run 6: l [0.01, 31.2596875], p [0.0, 1937.169677734375]
+Run 7: l [0.01, 15.63484375], p [0.0, 912.3812255859375]
+Run 8: l [0.01, 7.822421875], p [0.0, 300.5822448730469]
+Run 9: l [0.01, 3.9162109375], p [0.0, 84.69325256347656]
+Run 10: l [0.01, 1.9631054687499998], p [0.0, 21.872785568237305]
+Run 11: l [0.01, 0.9865527343749999], p [0.0, 4.955885410308838]
+Run 12: l [0.01, 0.49827636718749996], p [0.0, 0.5943158864974976]
+Run 13: l [0.25413818359374996, 0.49827636718749996], p [0.0017066001892089844, 0.5943158864974976]
+Run 14: l [0.37620727539062493, 0.49827636718749996], p [0.11804711818695068, 0.5943158864974976]
+Run 15: l [0.4372418212890624, 0.49827636718749996], p [0.3079591989517212, 0.5943158864974976]
+Run 16: l [0.4677590942382812, 0.49827636718749996], p [0.4399557113647461, 0.5943158864974976]
+Run 17: l [0.4677590942382812, 0.48301773071289056], p [0.4399557113647461, 0.5144836902618408]
+Run 18: l [0.4753884124755859, 0.48301773071289056], p [0.47653841972351074, 0.5144836902618408]
+recommended l =  0.47920307159423825
+Start at res =  0.7 step =  0.1
+Initializing cluster centers with louvain, resolution =  0.7
+Epoch  0
+Epoch  10
+Res =  0.7 Num of clusters =  7
+Initializing cluster centers with louvain, resolution =  0.6
+Epoch  0
+Epoch  10
+Res =  0.6 Num of clusters =  6
+Res changed to 0.6
+Initializing cluster centers with louvain, resolution =  0.5
+Epoch  0
+Epoch  10
+Res =  0.5 Num of clusters =  4
+recommended res =  0.5
+Initializing cluster centers with louvain, resolution =  0.5
+Epoch  0
+Epoch  10
+Epoch  20
+Epoch  30
+Epoch  40
+delta_label  0.004666666666666667 < tol  0.005
+Reach tolerance threshold. Stopping training.
+Total epoch: 46
+SpaGCN found 4 domains -> /tmp/RtmpRGklGC/spagcn_a5cc65d9dd3e/domains.csv
+Loading required package: ggplot2
+Loading required package: lattice
+Registered S3 method overwritten by 'pROC':
+  method   from            
+  plot.roc spatstat.explore
+
+Attaching package: ‘caret’
+
+The following object is masked from ‘package:generics’:
+
+    train
+
+Loaded glmnet 5.0
+[1] TRUE
+[1] TRUE
+[1] TRUE
+[1] TRUE

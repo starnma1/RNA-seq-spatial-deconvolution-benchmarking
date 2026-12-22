@@ -1,0 +1,1 @@
+{"kind": "failed_to_start", "reason": "  cannot open file '/mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles': it is a directory", "exit_code": 1, "elapsed_s": 13, "timeout_s": null, "upstream": [], "log": ".logs/data_generation_baseline_631994cd.log"}

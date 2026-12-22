@@ -1,7 +1,7 @@
 {
-  "run_id": "f233908448824437a1f8f2fdf9bb6233",
+  "run_id": "52aeaaab5eaa42968141e5f47a368c21",
   "ob_version": "0.8.3",
-  "timestamp": "2026-12-22T14:40:17.965339+00:00",
+  "timestamp": "2026-12-22T16:05:31.273583+00:00",
   "hostname": "T-Goblinho",
   "platform": "linux",
   "os": "Linux 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025",
@@ -15,7 +15,7 @@
   "benchmark": {
     "id": "spatial-decon-plan",
     "version": "1.0",
-    "summary_hash": "a82dcbb63c2293e1fef63df3eb9c74e4885b2e3ec831beadcc92906d7e575628",
+    "summary_hash": "8606d0c8e321dfeba20be6de348805a12e04bbabc16e6f87ce0d3eb6fa9c1c86",
     "api_version": "0.8.0"
   },
   "snakemake_cmd": [
