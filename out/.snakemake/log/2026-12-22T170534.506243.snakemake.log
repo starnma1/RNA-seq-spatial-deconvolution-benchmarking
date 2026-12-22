@@ -452,3 +452,45 @@ localrule data_generation_baseline_62e4e14e_methods_spade_484bcb24:
     reason: Missing output files: data_generation.baseline.62e4e14e/methods.spade.484bcb24/proportions.rds; Input files updated by another job: data_generation.baseline.62e4e14e/SPE.rds
     resources: tmpdir=/tmp, cores=2
 Select jobs to execute...
+[Tue Dec 22 18:06:42 2026]
+Finished jobid: 40 (Rule: data_generation_baseline_62e4e14e_methods_spade_23580935)
+27 of 43 steps (63%) done
+Execute 1 jobs...
+[Tue Dec 22 18:06:42 2026]
+localrule data_generation_baseline_62e4e14e_methods_spade_23580935_metrics_decon_metrics:
+    input: data_generation.baseline.62e4e14e/GT.rds, data_generation.baseline.62e4e14e/methods.spade.23580935/proportions.rds
+    output: data_generation.baseline.62e4e14e/methods.spade.23580935/metrics.decon_metrics/metrics.rds
+    log: .logs/data_generation_baseline_62e4e14e_methods_spade_23580935_metrics_decon_metrics.log
+    jobid: 100
+    benchmark: data_generation.baseline.62e4e14e/methods.spade.23580935/metrics.decon_metrics/performance.txt
+    reason: Missing output files: data_generation.baseline.62e4e14e/methods.spade.23580935/metrics.decon_metrics/metrics.rds; Input files updated by another job: data_generation.baseline.62e4e14e/GT.rds, data_generation.baseline.62e4e14e/methods.spade.23580935/proportions.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+[Tue Dec 22 18:06:43 2026]
+Finished jobid: 100 (Rule: data_generation_baseline_62e4e14e_methods_spade_23580935_metrics_decon_metrics)
+28 of 43 steps (65%) done
+Execute 1 jobs...
+[Tue Dec 22 18:06:43 2026]
+localrule data_generation_baseline_62e4e14e_methods_card_b105c577_metrics_decon_metrics:
+    input: data_generation.baseline.62e4e14e/GT.rds, data_generation.baseline.62e4e14e/methods.card.b105c577/proportions.rds
+    output: data_generation.baseline.62e4e14e/methods.card.b105c577/metrics.decon_metrics/metrics.rds
+    log: .logs/data_generation_baseline_62e4e14e_methods_card_b105c577_metrics_decon_metrics.log
+    jobid: 65
+    benchmark: data_generation.baseline.62e4e14e/methods.card.b105c577/metrics.decon_metrics/performance.txt
+    reason: Missing output files: data_generation.baseline.62e4e14e/methods.card.b105c577/metrics.decon_metrics/metrics.rds; Input files updated by another job: data_generation.baseline.62e4e14e/methods.card.b105c577/proportions.rds, data_generation.baseline.62e4e14e/GT.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+[Tue Dec 22 18:06:43 2026]
+Finished jobid: 65 (Rule: data_generation_baseline_62e4e14e_methods_card_b105c577_metrics_decon_metrics)
+29 of 43 steps (67%) done
+Execute 1 jobs...
+[Tue Dec 22 18:06:44 2026]
+localrule data_generation_baseline_62e4e14e_methods_card_f282ceca:
+    input: data_generation.baseline.62e4e14e/SPE.rds
+    output: data_generation.baseline.62e4e14e/methods.card.f282ceca/proportions.rds
+    log: .logs/data_generation_baseline_62e4e14e_methods_card_f282ceca.log
+    jobid: 8
+    benchmark: data_generation.baseline.62e4e14e/methods.card.f282ceca/performance.txt
+    reason: Missing output files: data_generation.baseline.62e4e14e/methods.card.f282ceca/proportions.rds; Input files updated by another job: data_generation.baseline.62e4e14e/SPE.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...

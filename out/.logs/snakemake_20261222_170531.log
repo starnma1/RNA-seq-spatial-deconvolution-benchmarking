@@ -1492,3 +1492,162 @@ Calculating cluster CT02
 NULL
 /home/timopayer/miniconda3/envs/sta426/lib/python3.10/site-packages/louvain/__init__.py:54: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
   from pkg_resources import get_distribution, DistributionNotFound
+Calculateing adj matrix using xy only...
+Run 1: l [0.01, 1000], p [0.0, 2997.476166996355]
+Run 2: l [0.01, 500.005], p [0.0, 2992.91259765625]
+Run 3: l [0.01, 250.0075], p [0.0, 2974.779296875]
+Run 4: l [0.01, 125.00874999999999], p [0.0, 2904.113037109375]
+Run 5: l [0.01, 62.509375], p [0.0, 2648.64306640625]
+Run 6: l [0.01, 31.2596875], p [0.0, 1937.169677734375]
+Run 7: l [0.01, 15.63484375], p [0.0, 912.3812255859375]
+Run 8: l [0.01, 7.822421875], p [0.0, 300.5822448730469]
+Run 9: l [0.01, 3.9162109375], p [0.0, 84.69325256347656]
+Run 10: l [0.01, 1.9631054687499998], p [0.0, 21.872785568237305]
+Run 11: l [0.01, 0.9865527343749999], p [0.0, 4.955885410308838]
+Run 12: l [0.01, 0.49827636718749996], p [0.0, 0.5943158864974976]
+Run 13: l [0.25413818359374996, 0.49827636718749996], p [0.0017066001892089844, 0.5943158864974976]
+Run 14: l [0.37620727539062493, 0.49827636718749996], p [0.11804711818695068, 0.5943158864974976]
+Run 15: l [0.4372418212890624, 0.49827636718749996], p [0.3079591989517212, 0.5943158864974976]
+Run 16: l [0.4677590942382812, 0.49827636718749996], p [0.4399557113647461, 0.5943158864974976]
+Run 17: l [0.4677590942382812, 0.48301773071289056], p [0.4399557113647461, 0.5144836902618408]
+Run 18: l [0.4753884124755859, 0.48301773071289056], p [0.47653841972351074, 0.5144836902618408]
+recommended l =  0.47920307159423825
+Start at res =  0.7 step =  0.1
+Initializing cluster centers with louvain, resolution =  0.7
+Epoch  0
+Epoch  10
+Res =  0.7 Num of clusters =  7
+Initializing cluster centers with louvain, resolution =  0.6
+Epoch  0
+Epoch  10
+Res =  0.6 Num of clusters =  6
+Res changed to 0.6
+Initializing cluster centers with louvain, resolution =  0.5
+Epoch  0
+Epoch  10
+Res =  0.5 Num of clusters =  5
+Res changed to 0.5
+Initializing cluster centers with louvain, resolution =  0.4
+Epoch  0
+Epoch  10
+Res =  0.4 Num of clusters =  5
+Res changed to 0.4
+Initializing cluster centers with louvain, resolution =  0.30000000000000004
+Epoch  0
+Epoch  10
+Res =  0.30000000000000004 Num of clusters =  4
+recommended res =  0.30000000000000004
+Initializing cluster centers with louvain, resolution =  0.30000000000000004
+Epoch  0
+Epoch  10
+Epoch  20
+Epoch  30
+delta_label  0.0026666666666666666 < tol  0.005
+Reach tolerance threshold. Stopping training.
+Total epoch: 31
+SpaGCN found 4 domains -> /tmp/RtmpjUWnCk/spagcn_1074b3bc6630/domains.csv
+Loading required package: ggplot2
+Loading required package: lattice
+Registered S3 method overwritten by 'pROC':
+  method   from            
+  plot.roc spatstat.explore
+
+Attaching package: ‘caret’
+
+The following object is masked from ‘package:generics’:
+
+    train
+
+Loaded glmnet 5.0
+[1] TRUE
+[1] TRUE
+[1] TRUE
+[1] TRUE
+grep: /tmp/tmp.uTOturxNb2: No such file or directory
+grep: /tmp/tmp.uTOturxNb2: No such file or directory
+[Tue Dec 22 18:06:42 2026]
+Finished jobid: 40 (Rule: data_generation_baseline_62e4e14e_methods_spade_23580935)
+27 of 43 steps (63%) done
+Execute 1 jobs...
+
+[Tue Dec 22 18:06:42 2026]
+localrule data_generation_baseline_62e4e14e_methods_spade_23580935_metrics_decon_metrics:
+    input: data_generation.baseline.62e4e14e/GT.rds, data_generation.baseline.62e4e14e/methods.spade.23580935/proportions.rds
+    output: data_generation.baseline.62e4e14e/methods.spade.23580935/metrics.decon_metrics/metrics.rds
+    log: .logs/data_generation_baseline_62e4e14e_methods_spade_23580935_metrics_decon_metrics.log
+    jobid: 100
+    benchmark: data_generation.baseline.62e4e14e/methods.spade.23580935/metrics.decon_metrics/performance.txt
+    reason: Missing output files: data_generation.baseline.62e4e14e/methods.spade.23580935/metrics.decon_metrics/metrics.rds; Input files updated by another job: data_generation.baseline.62e4e14e/GT.rds, data_generation.baseline.62e4e14e/methods.spade.23580935/proportions.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+=== Rule: data_generation_baseline_62e4e14e_methods_spade_23580935_metrics_decon_metrics ===
+Started: 2026-12-22T18:06:42+01:00
+---
+[Tue Dec 22 18:06:43 2026]
+Finished jobid: 100 (Rule: data_generation_baseline_62e4e14e_methods_spade_23580935_metrics_decon_metrics)
+28 of 43 steps (65%) done
+Execute 1 jobs...
+
+[Tue Dec 22 18:06:43 2026]
+localrule data_generation_baseline_62e4e14e_methods_card_b105c577_metrics_decon_metrics:
+    input: data_generation.baseline.62e4e14e/GT.rds, data_generation.baseline.62e4e14e/methods.card.b105c577/proportions.rds
+    output: data_generation.baseline.62e4e14e/methods.card.b105c577/metrics.decon_metrics/metrics.rds
+    log: .logs/data_generation_baseline_62e4e14e_methods_card_b105c577_metrics_decon_metrics.log
+    jobid: 65
+    benchmark: data_generation.baseline.62e4e14e/methods.card.b105c577/metrics.decon_metrics/performance.txt
+    reason: Missing output files: data_generation.baseline.62e4e14e/methods.card.b105c577/metrics.decon_metrics/metrics.rds; Input files updated by another job: data_generation.baseline.62e4e14e/methods.card.b105c577/proportions.rds, data_generation.baseline.62e4e14e/GT.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+=== Rule: data_generation_baseline_62e4e14e_methods_card_b105c577_metrics_decon_metrics ===
+Started: 2026-12-22T18:06:43+01:00
+---
+[Tue Dec 22 18:06:43 2026]
+Finished jobid: 65 (Rule: data_generation_baseline_62e4e14e_methods_card_b105c577_metrics_decon_metrics)
+29 of 43 steps (67%) done
+Execute 1 jobs...
+
+[Tue Dec 22 18:06:44 2026]
+localrule data_generation_baseline_62e4e14e_methods_card_f282ceca:
+    input: data_generation.baseline.62e4e14e/SPE.rds
+    output: data_generation.baseline.62e4e14e/methods.card.f282ceca/proportions.rds
+    log: .logs/data_generation_baseline_62e4e14e_methods_card_f282ceca.log
+    jobid: 8
+    benchmark: data_generation.baseline.62e4e14e/methods.card.f282ceca/performance.txt
+    reason: Missing output files: data_generation.baseline.62e4e14e/methods.card.f282ceca/proportions.rds; Input files updated by another job: data_generation.baseline.62e4e14e/SPE.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+=== Rule: data_generation_baseline_62e4e14e_methods_card_f282ceca ===
+Started: 2026-12-22T18:06:44+01:00
+---
+Warning message:
+replacing previous import ‘RcppML::nmf’ by ‘NMF::nmf’ when loading ‘CARD’ 
+## QC on scRNASeq dataset! ...
+## QC on spatially-resolved dataset! ...
+## create reference matrix from scRNASeq...
+Loading required package: nnls
+Loading required package: ggplot2
+Loading required package: TOAST
+Loading required package: EpiDISH
+Loading required package: limma
+
+Attaching package: ‘limma’
+
+The following object is masked from ‘package:BiocGenerics’:
+
+    plotMA
+
+Loading required package: quadprog
+MuSiC v1.0.0 support SingleCellExperiment! See Tutorial: https://xuranw.github.io/MuSiC/articles/MuSiC.html
+MuSiC2 for multi-condition bulk RNA-seq data is also available!
+
+Attaching package: ‘wrMisc’
+
+The following objects are masked from ‘package:MatrixGenerics’:
+
+    colSds, rowSds
+
+The following objects are masked from ‘package:matrixStats’:
+
+    colSds, rowSds
+
+## Select Informative Genes! ...
