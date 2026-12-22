@@ -43,7 +43,7 @@ stages:
         parameters:
           - shuffle: ["FALSE"]
             seed: [1]
-            reference_file: ["/mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles"]
+            reference_file: ["/mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/tumour_counts.rds"]
       - id: shuffled
         name: baseline tumour with shuffled spot positions
         software_environment: r_env

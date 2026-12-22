@@ -224,3 +224,101 @@ localrule data_generation_shuffled_d4150554_methods_card_627d725d:
     reason: Missing output files: data_generation.shuffled.d4150554/methods.card.627d725d/proportions.rds
     resources: tmpdir=/tmp, cores=2
 Select jobs to execute...
+[Tue Dec 22 15:54:39 2026]
+Finished jobid: 23 (Rule: data_generation_shuffled_d4150554_methods_card_627d725d)
+7 of 92 steps (8%) done
+Execute 1 jobs...
+[Tue Dec 22 15:54:39 2026]
+localrule data_generation_shuffled_d4150554_methods_card_a99b6943_metrics_decon_metrics:
+    input: data_generation.shuffled.d4150554/GT.rds, data_generation.shuffled.d4150554/methods.card.a99b6943/proportions.rds
+    output: data_generation.shuffled.d4150554/methods.card.a99b6943/metrics.decon_metrics/metrics.rds
+    log: .logs/data_generation_shuffled_d4150554_methods_card_a99b6943_metrics_decon_metrics.log
+    jobid: 79
+    benchmark: data_generation.shuffled.d4150554/methods.card.a99b6943/metrics.decon_metrics/performance.txt
+    reason: Missing output files: data_generation.shuffled.d4150554/methods.card.a99b6943/metrics.decon_metrics/metrics.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+[Tue Dec 22 15:54:40 2026]
+Finished jobid: 79 (Rule: data_generation_shuffled_d4150554_methods_card_a99b6943_metrics_decon_metrics)
+8 of 92 steps (9%) done
+Execute 1 jobs...
+[Tue Dec 22 15:54:41 2026]
+localrule data_generation_shuffled_d4150554_methods_card_1391dc1f:
+    input: data_generation.shuffled.d4150554/SPE.rds
+    output: data_generation.shuffled.d4150554/methods.card.1391dc1f/proportions.rds
+    log: .logs/data_generation_shuffled_d4150554_methods_card_1391dc1f.log
+    jobid: 16
+    benchmark: data_generation.shuffled.d4150554/methods.card.1391dc1f/performance.txt
+    reason: Missing output files: data_generation.shuffled.d4150554/methods.card.1391dc1f/proportions.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+[Tue Dec 22 15:56:12 2026]
+Finished jobid: 16 (Rule: data_generation_shuffled_d4150554_methods_card_1391dc1f)
+9 of 92 steps (10%) done
+Execute 1 jobs...
+[Tue Dec 22 15:56:12 2026]
+localrule data_generation_complex_3e753b5f_methods_spade_484bcb24_metrics_decon_metrics:
+    input: data_generation.complex.3e753b5f/GT.rds, data_generation.complex.3e753b5f/methods.spade.484bcb24/proportions.rds
+    output: data_generation.complex.3e753b5f/methods.spade.484bcb24/metrics.decon_metrics/metrics.rds
+    log: .logs/data_generation_complex_3e753b5f_methods_spade_484bcb24_metrics_decon_metrics.log
+    jobid: 121
+    benchmark: data_generation.complex.3e753b5f/methods.spade.484bcb24/metrics.decon_metrics/performance.txt
+    reason: Missing output files: data_generation.complex.3e753b5f/methods.spade.484bcb24/metrics.decon_metrics/metrics.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+[Tue Dec 22 15:56:13 2026]
+Finished jobid: 121 (Rule: data_generation_complex_3e753b5f_methods_spade_484bcb24_metrics_decon_metrics)
+10 of 92 steps (11%) done
+Execute 1 jobs...
+[Tue Dec 22 15:56:13 2026]
+localrule data_generation_complex_3e753b5f_methods_spade_641f7629_metrics_decon_metrics:
+    input: data_generation.complex.3e753b5f/GT.rds, data_generation.complex.3e753b5f/methods.spade.641f7629/proportions.rds
+    output: data_generation.complex.3e753b5f/methods.spade.641f7629/metrics.decon_metrics/metrics.rds
+    log: .logs/data_generation_complex_3e753b5f_methods_spade_641f7629_metrics_decon_metrics.log
+    jobid: 114
+    benchmark: data_generation.complex.3e753b5f/methods.spade.641f7629/metrics.decon_metrics/performance.txt
+    reason: Missing output files: data_generation.complex.3e753b5f/methods.spade.641f7629/metrics.decon_metrics/metrics.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+[Tue Dec 22 15:56:15 2026]
+Finished jobid: 114 (Rule: data_generation_complex_3e753b5f_methods_spade_641f7629_metrics_decon_metrics)
+11 of 92 steps (12%) done
+Execute 1 jobs...
+[Tue Dec 22 15:56:15 2026]
+localrule data_generation_shuffled_d4150554_methods_spade_484bcb24:
+    input: data_generation.shuffled.d4150554/SPE.rds
+    output: data_generation.shuffled.d4150554/methods.spade.484bcb24/proportions.rds
+    log: .logs/data_generation_shuffled_d4150554_methods_spade_484bcb24.log
+    jobid: 51
+    benchmark: data_generation.shuffled.d4150554/methods.spade.484bcb24/performance.txt
+    reason: Missing output files: data_generation.shuffled.d4150554/methods.spade.484bcb24/proportions.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+[Tue Dec 22 16:02:11 2026]
+Finished jobid: 63 (Rule: data_generation_complex_3e753b5f_methods_spade_cf5acf81)
+12 of 92 steps (13%) done
+Execute 1 jobs...
+[Tue Dec 22 16:02:11 2026]
+localrule data_generation_shuffled_d4150554_methods_spade_fb232e6a_metrics_decon_metrics:
+    input: data_generation.shuffled.d4150554/GT.rds, data_generation.shuffled.d4150554/methods.spade.fb232e6a/proportions.rds
+    output: data_generation.shuffled.d4150554/methods.spade.fb232e6a/metrics.decon_metrics/metrics.rds
+    log: .logs/data_generation_shuffled_d4150554_methods_spade_fb232e6a_metrics_decon_metrics.log
+    jobid: 107
+    benchmark: data_generation.shuffled.d4150554/methods.spade.fb232e6a/metrics.decon_metrics/performance.txt
+    reason: Missing output files: data_generation.shuffled.d4150554/methods.spade.fb232e6a/metrics.decon_metrics/metrics.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+[Tue Dec 22 16:02:13 2026]
+Finished jobid: 107 (Rule: data_generation_shuffled_d4150554_methods_spade_fb232e6a_metrics_decon_metrics)
+13 of 92 steps (14%) done
+Execute 1 jobs...
+[Tue Dec 22 16:02:13 2026]
+localrule data_generation_shuffled_d4150554_methods_spade_641f7629:
+    input: data_generation.shuffled.d4150554/SPE.rds
+    output: data_generation.shuffled.d4150554/methods.spade.641f7629/proportions.rds
+    log: .logs/data_generation_shuffled_d4150554_methods_spade_641f7629.log
+    jobid: 44
+    benchmark: data_generation.shuffled.d4150554/methods.spade.641f7629/performance.txt
+    reason: Missing output files: data_generation.shuffled.d4150554/methods.spade.641f7629/proportions.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
