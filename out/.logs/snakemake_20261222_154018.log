@@ -1,0 +1,463 @@
+Assuming unrestricted shared filesystem usage.
+
+SNAKEMAKE
+=========
+  Date: 2026-12-22 15:40:19
+  Workflow ID: 19c3b6ab-0925-439c-86ae-77c7dc1a3a09
+  Platform: Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+  Host: T-Goblinho
+  User: timopayer
+  Snakemake version: 9.27.2
+  Python version: 3.12.16 (main, Oct 26 2026, 11:37:43) [GCC 15.3.0]
+  Command: /home/timopayer/miniconda3/envs/ob-0.8.3/bin/snakemake --snakefile Snakefile --cores 1 --cores 2 --resources mem_mb=11287 --rerun-triggers mtime params input software-env
+  Snakefile: /mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/out/Snakefile
+  Base directory: /mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/out
+  Run directory: /mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/out
+  Working directory: /mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/out
+  Config file(s): []
+  Config MD5: 99914b932bd37a50b983c5e7c90ae93b
+
+Building DAG of jobs...
+Using shell: /usr/bin/bash
+Provided cores: 2
+Rules claiming more threads will be scaled down.
+Provided resources: mem_mb=Resource("mem_mb", 11287)
+Job stats:
+job                                                                               count
+------------------------------------------------------------------------------  -------
+data_generation_baseline_631994cd                                                     1
+data_generation_complex_3e753b5f_methods_card_1391dc1f_metrics_decon_metrics          1
+data_generation_complex_3e753b5f_methods_card_627d725d_metrics_decon_metrics          1
+data_generation_complex_3e753b5f_methods_card_9d3cef61_metrics_decon_metrics          1
+data_generation_complex_3e753b5f_methods_card_a4bbadc1                                1
+data_generation_complex_3e753b5f_methods_card_a99b6943                                1
+data_generation_complex_3e753b5f_methods_card_b105c577_metrics_decon_metrics          1
+data_generation_complex_3e753b5f_methods_card_bb47df99                                1
+data_generation_complex_3e753b5f_methods_card_e60d9eac_metrics_decon_metrics          1
+data_generation_complex_3e753b5f_methods_spade_23580935_metrics_decon_metrics         1
+data_generation_complex_3e753b5f_methods_spade_39ba7f41                               1
+data_generation_complex_3e753b5f_methods_spade_484bcb24_metrics_decon_metrics         1
+data_generation_complex_3e753b5f_methods_spade_641f7629_metrics_decon_metrics         1
+data_generation_complex_3e753b5f_methods_spade_70325f89_metrics_decon_metrics         1
+data_generation_complex_3e753b5f_methods_spade_7b4d9cdd                               1
+data_generation_complex_3e753b5f_methods_spade_8affc7f6_metrics_decon_metrics         1
+data_generation_complex_3e753b5f_methods_spade_cf5acf81                               1
+data_generation_shuffled_d4150554_methods_card_1391dc1f                               1
+data_generation_shuffled_d4150554_methods_card_5f83350f_metrics_decon_metrics         1
+data_generation_shuffled_d4150554_methods_card_627d725d                               1
+data_generation_shuffled_d4150554_methods_card_a4bbadc1                               1
+data_generation_shuffled_d4150554_methods_card_a99b6943_metrics_decon_metrics         1
+data_generation_shuffled_d4150554_methods_card_b105c577                               1
+data_generation_shuffled_d4150554_methods_card_bb47df99                               1
+data_generation_shuffled_d4150554_methods_card_e60d9eac                               1
+data_generation_shuffled_d4150554_methods_spade_23580935                              1
+data_generation_shuffled_d4150554_methods_spade_39ba7f41                              1
+data_generation_shuffled_d4150554_methods_spade_484bcb24                              1
+data_generation_shuffled_d4150554_methods_spade_641f7629                              1
+data_generation_shuffled_d4150554_methods_spade_70325f89                              1
+data_generation_shuffled_d4150554_methods_spade_7b4d9cdd_metrics_decon_metrics        1
+data_generation_shuffled_d4150554_methods_spade_8affc7f6_metrics_decon_metrics        1
+data_generation_shuffled_d4150554_methods_spade_be43eef1_metrics_decon_metrics        1
+data_generation_shuffled_d4150554_methods_spade_fb232e6a_metrics_decon_metrics        1
+data_generation_baseline_631994cd_methods_card_1391dc1f                               1
+data_generation_baseline_631994cd_methods_card_5f83350f                               1
+data_generation_baseline_631994cd_methods_card_627d725d                               1
+data_generation_baseline_631994cd_methods_card_9d3cef61                               1
+data_generation_baseline_631994cd_methods_card_a4bbadc1                               1
+data_generation_baseline_631994cd_methods_card_a99b6943                               1
+data_generation_baseline_631994cd_methods_card_b105c577                               1
+data_generation_baseline_631994cd_methods_card_bb47df99                               1
+data_generation_baseline_631994cd_methods_card_e60d9eac                               1
+data_generation_baseline_631994cd_methods_card_f282ceca                               1
+data_generation_baseline_631994cd_methods_spade_23580935                              1
+data_generation_baseline_631994cd_methods_spade_39ba7f41                              1
+data_generation_baseline_631994cd_methods_spade_484bcb24                              1
+data_generation_baseline_631994cd_methods_spade_641f7629                              1
+data_generation_baseline_631994cd_methods_spade_70325f89                              1
+data_generation_baseline_631994cd_methods_spade_7b4d9cdd                              1
+data_generation_baseline_631994cd_methods_spade_8affc7f6                              1
+data_generation_baseline_631994cd_methods_spade_be43eef1                              1
+data_generation_baseline_631994cd_methods_spade_cf5acf81                              1
+data_generation_baseline_631994cd_methods_spade_fb232e6a                              1
+data_generation_complex_3e753b5f_methods_card_a4bbadc1_metrics_decon_metrics          1
+data_generation_complex_3e753b5f_methods_card_a99b6943_metrics_decon_metrics          1
+data_generation_complex_3e753b5f_methods_card_bb47df99_metrics_decon_metrics          1
+data_generation_complex_3e753b5f_methods_spade_39ba7f41_metrics_decon_metrics         1
+data_generation_complex_3e753b5f_methods_spade_7b4d9cdd_metrics_decon_metrics         1
+data_generation_complex_3e753b5f_methods_spade_cf5acf81_metrics_decon_metrics         1
+data_generation_shuffled_d4150554_methods_card_1391dc1f_metrics_decon_metrics         1
+data_generation_shuffled_d4150554_methods_card_627d725d_metrics_decon_metrics         1
+data_generation_shuffled_d4150554_methods_card_a4bbadc1_metrics_decon_metrics         1
+data_generation_shuffled_d4150554_methods_card_b105c577_metrics_decon_metrics         1
+data_generation_shuffled_d4150554_methods_card_bb47df99_metrics_decon_metrics         1
+data_generation_shuffled_d4150554_methods_card_e60d9eac_metrics_decon_metrics         1
+data_generation_shuffled_d4150554_methods_spade_23580935_metrics_decon_metrics        1
+data_generation_shuffled_d4150554_methods_spade_39ba7f41_metrics_decon_metrics        1
+data_generation_shuffled_d4150554_methods_spade_484bcb24_metrics_decon_metrics        1
+data_generation_shuffled_d4150554_methods_spade_641f7629_metrics_decon_metrics        1
+data_generation_shuffled_d4150554_methods_spade_70325f89_metrics_decon_metrics        1
+data_generation_baseline_631994cd_methods_card_1391dc1f_metrics_decon_metrics         1
+data_generation_baseline_631994cd_methods_card_5f83350f_metrics_decon_metrics         1
+data_generation_baseline_631994cd_methods_card_627d725d_metrics_decon_metrics         1
+data_generation_baseline_631994cd_methods_card_9d3cef61_metrics_decon_metrics         1
+data_generation_baseline_631994cd_methods_card_a4bbadc1_metrics_decon_metrics         1
+data_generation_baseline_631994cd_methods_card_a99b6943_metrics_decon_metrics         1
+data_generation_baseline_631994cd_methods_card_b105c577_metrics_decon_metrics         1
+data_generation_baseline_631994cd_methods_card_bb47df99_metrics_decon_metrics         1
+data_generation_baseline_631994cd_methods_card_e60d9eac_metrics_decon_metrics         1
+data_generation_baseline_631994cd_methods_card_f282ceca_metrics_decon_metrics         1
+data_generation_baseline_631994cd_methods_spade_23580935_metrics_decon_metrics        1
+data_generation_baseline_631994cd_methods_spade_39ba7f41_metrics_decon_metrics        1
+data_generation_baseline_631994cd_methods_spade_484bcb24_metrics_decon_metrics        1
+data_generation_baseline_631994cd_methods_spade_641f7629_metrics_decon_metrics        1
+data_generation_baseline_631994cd_methods_spade_70325f89_metrics_decon_metrics        1
+data_generation_baseline_631994cd_methods_spade_7b4d9cdd_metrics_decon_metrics        1
+data_generation_baseline_631994cd_methods_spade_8affc7f6_metrics_decon_metrics        1
+data_generation_baseline_631994cd_methods_spade_be43eef1_metrics_decon_metrics        1
+data_generation_baseline_631994cd_methods_spade_cf5acf81_metrics_decon_metrics        1
+data_generation_baseline_631994cd_methods_spade_fb232e6a_metrics_decon_metrics        1
+all                                                                                   1
+total                                                                                92
+
+Select jobs to execute...
+Execute 2 jobs...
+
+[Tue Dec 22 15:40:21 2026]
+localrule data_generation_complex_3e753b5f_methods_spade_cf5acf81:
+    input: data_generation.complex.3e753b5f/SPE.rds
+    output: data_generation.complex.3e753b5f/methods.spade.cf5acf81/proportions.rds
+    log: .logs/data_generation_complex_3e753b5f_methods_spade_cf5acf81.log
+    jobid: 63
+    benchmark: data_generation.complex.3e753b5f/methods.spade.cf5acf81/performance.txt
+    reason: Missing output files: data_generation.complex.3e753b5f/methods.spade.cf5acf81/proportions.rds
+    resources: tmpdir=/tmp, cores=2
+[Tue Dec 22 15:40:21 2026]
+localrule data_generation_shuffled_d4150554_methods_card_b105c577:
+    input: data_generation.shuffled.d4150554/SPE.rds
+    output: data_generation.shuffled.d4150554/methods.card.b105c577/proportions.rds
+    log: .logs/data_generation_shuffled_d4150554_methods_card_b105c577.log
+    jobid: 15
+    benchmark: data_generation.shuffled.d4150554/methods.card.b105c577/performance.txt
+    reason: Missing output files: data_generation.shuffled.d4150554/methods.card.b105c577/proportions.rds
+    resources: tmpdir=/tmp, cores=2
+=== Rule: data_generation_complex_3e753b5f_methods_spade_cf5acf81 ===
+Started: 2026-12-22T15:40:22+01:00
+---
+=== Rule: data_generation_shuffled_d4150554_methods_card_b105c577 ===
+Started: 2026-12-22T15:40:22+01:00
+---
+Select jobs to execute...
+Warning message:
+replacing previous import ‘RcppML::nmf’ by ‘NMF::nmf’ when loading ‘CARD’ 
+## QC on scRNASeq dataset! ...
+## QC on spatially-resolved dataset! ...
+## create reference matrix from scRNASeq...
+Loading required package: nnls
+Loading required package: ggplot2
+Loading required package: TOAST
+Loading required package: EpiDISH
+Loading required package: limma
+
+Attaching package: ‘limma’
+
+The following object is masked from ‘package:BiocGenerics’:
+
+    plotMA
+
+Loading required package: quadprog
+MuSiC v1.0.0 support SingleCellExperiment! See Tutorial: https://xuranw.github.io/MuSiC/articles/MuSiC.html
+MuSiC2 for multi-condition bulk RNA-seq data is also available!
+
+Attaching package: ‘wrMisc’
+
+The following objects are masked from ‘package:MatrixGenerics’:
+
+    colSds, rowSds
+
+The following objects are masked from ‘package:matrixStats’:
+
+    colSds, rowSds
+
+## Select Informative Genes! ...
+Normalizing layer: counts
+Performing log-normalization
+0%   10   20   30   40   50   60   70   80   90   100%
+[----|----|----|----|----|----|----|----|----|----|
+**************************************************|
+Calculating cluster CT04
+## Deconvolution Starts! ...
+Calculating cluster CT02
+Calculating cluster CT08
+Calculating cluster CT01
+Calculating cluster CT09
+Calculating cluster CT05
+Calculating cluster CT03
+Calculating cluster CT06
+Calculating cluster CT07
+## Deconvolution Finish! ...
+[Tue Dec 22 15:41:23 2026]
+Finished jobid: 15 (Rule: data_generation_shuffled_d4150554_methods_card_b105c577)
+1 of 92 steps (1%) done
+Execute 1 jobs...
+
+[Tue Dec 22 15:41:23 2026]
+localrule data_generation_shuffled_d4150554_methods_card_b105c577_metrics_decon_metrics:
+    input: data_generation.shuffled.d4150554/GT.rds, data_generation.shuffled.d4150554/methods.card.b105c577/proportions.rds
+    output: data_generation.shuffled.d4150554/methods.card.b105c577/metrics.decon_metrics/metrics.rds
+    log: .logs/data_generation_shuffled_d4150554_methods_card_b105c577_metrics_decon_metrics.log
+    jobid: 75
+    benchmark: data_generation.shuffled.d4150554/methods.card.b105c577/metrics.decon_metrics/performance.txt
+    reason: Missing output files: data_generation.shuffled.d4150554/methods.card.b105c577/metrics.decon_metrics/metrics.rds; Input files updated by another job: data_generation.shuffled.d4150554/methods.card.b105c577/proportions.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+=== Rule: data_generation_shuffled_d4150554_methods_card_b105c577_metrics_decon_metrics ===
+Started: 2026-12-22T15:41:23+01:00
+---
+[Tue Dec 22 15:41:24 2026]
+Finished jobid: 75 (Rule: data_generation_shuffled_d4150554_methods_card_b105c577_metrics_decon_metrics)
+2 of 92 steps (2%) done
+Execute 1 jobs...
+
+[Tue Dec 22 15:41:24 2026]
+localrule data_generation_shuffled_d4150554_methods_spade_23580935:
+    input: data_generation.shuffled.d4150554/SPE.rds
+    output: data_generation.shuffled.d4150554/methods.spade.23580935/proportions.rds
+    log: .logs/data_generation_shuffled_d4150554_methods_spade_23580935.log
+    jobid: 50
+    benchmark: data_generation.shuffled.d4150554/methods.spade.23580935/performance.txt
+    reason: Missing output files: data_generation.shuffled.d4150554/methods.spade.23580935/proportions.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+=== Rule: data_generation_shuffled_d4150554_methods_spade_23580935 ===
+Started: 2026-12-22T15:41:24+01:00
+---
+NULL
+/home/timopayer/miniconda3/envs/sta426/lib/python3.10/site-packages/louvain/__init__.py:54: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import get_distribution, DistributionNotFound
+Normalizing layer: counts
+Performing log-normalization
+0%   10   20   30   40   50   60   70   80   90   100%
+[----|----|----|----|----|----|----|----|----|----|
+**************************************************|
+Calculating cluster CT03
+Calculating cluster CT01
+Calculating cluster CT04
+Calculating cluster CT02
+NULL
+/home/timopayer/miniconda3/envs/sta426/lib/python3.10/site-packages/louvain/__init__.py:54: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import get_distribution, DistributionNotFound
+Calculateing adj matrix using xy only...
+Run 1: l [0.01, 1000], p [0.0, 2997.476166996355]
+Run 2: l [0.01, 500.005], p [0.0, 2992.91259765625]
+Run 3: l [0.01, 250.0075], p [0.0, 2974.779296875]
+Run 4: l [0.01, 125.00874999999999], p [0.0, 2904.113037109375]
+Run 5: l [0.01, 62.509375], p [0.0, 2648.64306640625]
+Run 6: l [0.01, 31.2596875], p [0.0, 1937.169677734375]
+Run 7: l [0.01, 15.63484375], p [0.0, 912.3812255859375]
+Run 8: l [0.01, 7.822421875], p [0.0, 300.5822448730469]
+Run 9: l [0.01, 3.9162109375], p [0.0, 84.69325256347656]
+Run 10: l [0.01, 1.9631054687499998], p [0.0, 21.872785568237305]
+Run 11: l [0.01, 0.9865527343749999], p [0.0, 4.955885410308838]
+Run 12: l [0.01, 0.49827636718749996], p [0.0, 0.5943158864974976]
+Run 13: l [0.25413818359374996, 0.49827636718749996], p [0.0017066001892089844, 0.5943158864974976]
+Run 14: l [0.37620727539062493, 0.49827636718749996], p [0.11804711818695068, 0.5943158864974976]
+Run 15: l [0.4372418212890624, 0.49827636718749996], p [0.3079591989517212, 0.5943158864974976]
+Run 16: l [0.4677590942382812, 0.49827636718749996], p [0.4399557113647461, 0.5943158864974976]
+Run 17: l [0.4677590942382812, 0.48301773071289056], p [0.4399557113647461, 0.5144836902618408]
+Run 18: l [0.4753884124755859, 0.48301773071289056], p [0.47653841972351074, 0.5144836902618408]
+recommended l =  0.47920307159423825
+Start at res =  0.7 step =  0.1
+Initializing cluster centers with louvain, resolution =  0.7
+Epoch  0
+Epoch  10
+Res =  0.7 Num of clusters =  6
+Initializing cluster centers with louvain, resolution =  0.6
+Epoch  0
+Epoch  10
+Res =  0.6 Num of clusters =  6
+Res changed to 0.6
+Initializing cluster centers with louvain, resolution =  0.5
+Epoch  0
+Epoch  10
+Res =  0.5 Num of clusters =  6
+Res changed to 0.5
+Initializing cluster centers with louvain, resolution =  0.4
+Epoch  0
+Epoch  10
+Res =  0.4 Num of clusters =  6
+Res changed to 0.4
+Initializing cluster centers with louvain, resolution =  0.30000000000000004
+Epoch  0
+Epoch  10
+Res =  0.30000000000000004 Num of clusters =  4
+recommended res =  0.30000000000000004
+Initializing cluster centers with louvain, resolution =  0.30000000000000004
+Epoch  0
+Epoch  10
+Epoch  20
+delta_label  0.004333333333333333 < tol  0.005
+Reach tolerance threshold. Stopping training.
+Total epoch: 28
+SpaGCN found 4 domains -> /tmp/RtmpaN2Uri/spagcn_30a19da4e79/domains.csv
+Loading required package: ggplot2
+Loading required package: lattice
+Registered S3 method overwritten by 'pROC':
+  method   from            
+  plot.roc spatstat.explore
+
+Attaching package: ‘caret’
+
+The following object is masked from ‘package:generics’:
+
+    train
+
+Loaded glmnet 5.0
+[1] TRUE
+Calculateing adj matrix using xy only...
+Run 1: l [0.01, 1000], p [0.0, 2997.476166996355]
+Run 2: l [0.01, 500.005], p [0.0, 2992.91259765625]
+Run 3: l [0.01, 250.0075], p [0.0, 2974.779296875]
+Run 4: l [0.01, 125.00874999999999], p [0.0, 2904.113037109375]
+Run 5: l [0.01, 62.509375], p [0.0, 2648.64306640625]
+Run 6: l [0.01, 31.2596875], p [0.0, 1937.169677734375]
+Run 7: l [0.01, 15.63484375], p [0.0, 912.3811645507812]
+Run 8: l [0.01, 7.822421875], p [0.0, 300.5822448730469]
+Run 9: l [0.01, 3.9162109375], p [0.0, 84.69325256347656]
+Run 10: l [0.01, 1.9631054687499998], p [0.0, 21.87278938293457]
+Run 11: l [0.01, 0.9865527343749999], p [0.0, 4.955885410308838]
+Run 12: l [0.01, 0.49827636718749996], p [0.0, 0.5943158864974976]
+Run 13: l [0.25413818359374996, 0.49827636718749996], p [0.0017066001892089844, 0.5943158864974976]
+Run 14: l [0.37620727539062493, 0.49827636718749996], p [0.11804711818695068, 0.5943158864974976]
+Run 15: l [0.4372418212890624, 0.49827636718749996], p [0.3079591989517212, 0.5943158864974976]
+Run 16: l [0.4677590942382812, 0.49827636718749996], p [0.4399557113647461, 0.5943158864974976]
+Run 17: l [0.4677590942382812, 0.48301773071289056], p [0.4399557113647461, 0.5144836902618408]
+Run 18: l [0.4753884124755859, 0.48301773071289056], p [0.47653841972351074, 0.5144836902618408]
+recommended l =  0.47920307159423825
+Start at res =  0.7 step =  0.1
+Initializing cluster centers with louvain, resolution =  0.7
+Epoch  0
+Epoch  10
+Res =  0.7 Num of clusters =  7
+Initializing cluster centers with louvain, resolution =  0.6
+Epoch  0
+Epoch  10
+Res =  0.6 Num of clusters =  5
+Res changed to 0.6
+Initializing cluster centers with louvain, resolution =  0.5
+Epoch  0
+Epoch  10
+Res =  0.5 Num of clusters =  5
+Res changed to 0.5
+Initializing cluster centers with louvain, resolution =  0.4
+Epoch  0
+Epoch  10
+Res =  0.4 Num of clusters =  5
+Res changed to 0.4
+Initializing cluster centers with louvain, resolution =  0.30000000000000004
+Epoch  0
+Epoch  10
+Res =  0.30000000000000004 Num of clusters =  4
+recommended res =  0.30000000000000004
+Initializing cluster centers with louvain, resolution =  0.30000000000000004
+Epoch  0
+Epoch  10
+Epoch  20
+Epoch  30
+delta_label  0.004333333333333333 < tol  0.005
+Reach tolerance threshold. Stopping training.
+Total epoch: 37
+SpaGCN found 4 domains -> /tmp/RtmpJbeAf1/spagcn_41f818ace2/domains.csv
+Loading required package: ggplot2
+Loading required package: lattice
+Registered S3 method overwritten by 'pROC':
+  method   from            
+  plot.roc spatstat.explore
+
+Attaching package: ‘caret’
+
+The following object is masked from ‘package:generics’:
+
+    train
+
+Loaded glmnet 5.0
+[1] TRUE
+[1] TRUE
+[1] TRUE
+[1] TRUE
+[1] TRUE
+[1] TRUE
+[1] TRUE
+[Tue Dec 22 15:53:13 2026]
+Finished jobid: 50 (Rule: data_generation_shuffled_d4150554_methods_spade_23580935)
+3 of 92 steps (3%) done
+Execute 1 jobs...
+
+[Tue Dec 22 15:53:13 2026]
+localrule data_generation_shuffled_d4150554_methods_spade_7b4d9cdd_metrics_decon_metrics:
+    input: data_generation.shuffled.d4150554/GT.rds, data_generation.shuffled.d4150554/methods.spade.7b4d9cdd/proportions.rds
+    output: data_generation.shuffled.d4150554/methods.spade.7b4d9cdd/metrics.decon_metrics/metrics.rds
+    log: .logs/data_generation_shuffled_d4150554_methods_spade_7b4d9cdd_metrics_decon_metrics.log
+    jobid: 106
+    benchmark: data_generation.shuffled.d4150554/methods.spade.7b4d9cdd/metrics.decon_metrics/performance.txt
+    reason: Missing output files: data_generation.shuffled.d4150554/methods.spade.7b4d9cdd/metrics.decon_metrics/metrics.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+=== Rule: data_generation_shuffled_d4150554_methods_spade_7b4d9cdd_metrics_decon_metrics ===
+Started: 2026-12-22T15:53:13+01:00
+---
+[Tue Dec 22 15:53:14 2026]
+Finished jobid: 106 (Rule: data_generation_shuffled_d4150554_methods_spade_7b4d9cdd_metrics_decon_metrics)
+4 of 92 steps (4%) done
+Execute 1 jobs...
+
+[Tue Dec 22 15:53:14 2026]
+localrule data_generation_complex_3e753b5f_methods_card_627d725d_metrics_decon_metrics:
+    input: data_generation.complex.3e753b5f/GT.rds, data_generation.complex.3e753b5f/methods.card.627d725d/proportions.rds
+    output: data_generation.complex.3e753b5f/methods.card.627d725d/metrics.decon_metrics/metrics.rds
+    log: .logs/data_generation_complex_3e753b5f_methods_card_627d725d_metrics_decon_metrics.log
+    jobid: 93
+    benchmark: data_generation.complex.3e753b5f/methods.card.627d725d/metrics.decon_metrics/performance.txt
+    reason: Missing output files: data_generation.complex.3e753b5f/methods.card.627d725d/metrics.decon_metrics/metrics.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+=== Rule: data_generation_complex_3e753b5f_methods_card_627d725d_metrics_decon_metrics ===
+Started: 2026-12-22T15:53:15+01:00
+---
+[Tue Dec 22 15:53:16 2026]
+Finished jobid: 93 (Rule: data_generation_complex_3e753b5f_methods_card_627d725d_metrics_decon_metrics)
+5 of 92 steps (5%) done
+Execute 1 jobs...
+
+[Tue Dec 22 15:53:16 2026]
+localrule data_generation_complex_3e753b5f_methods_card_1391dc1f_metrics_decon_metrics:
+    input: data_generation.complex.3e753b5f/GT.rds, data_generation.complex.3e753b5f/methods.card.1391dc1f/proportions.rds
+    output: data_generation.complex.3e753b5f/methods.card.1391dc1f/metrics.decon_metrics/metrics.rds
+    log: .logs/data_generation_complex_3e753b5f_methods_card_1391dc1f_metrics_decon_metrics.log
+    jobid: 86
+    benchmark: data_generation.complex.3e753b5f/methods.card.1391dc1f/metrics.decon_metrics/performance.txt
+    reason: Missing output files: data_generation.complex.3e753b5f/methods.card.1391dc1f/metrics.decon_metrics/metrics.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+=== Rule: data_generation_complex_3e753b5f_methods_card_1391dc1f_metrics_decon_metrics ===
+Started: 2026-12-22T15:53:16+01:00
+---
+[Tue Dec 22 15:53:17 2026]
+Finished jobid: 86 (Rule: data_generation_complex_3e753b5f_methods_card_1391dc1f_metrics_decon_metrics)
+6 of 92 steps (7%) done
+Execute 1 jobs...
+
+[Tue Dec 22 15:53:17 2026]
+localrule data_generation_shuffled_d4150554_methods_card_627d725d:
+    input: data_generation.shuffled.d4150554/SPE.rds
+    output: data_generation.shuffled.d4150554/methods.card.627d725d/proportions.rds
+    log: .logs/data_generation_shuffled_d4150554_methods_card_627d725d.log
+    jobid: 23
+    benchmark: data_generation.shuffled.d4150554/methods.card.627d725d/performance.txt
+    reason: Missing output files: data_generation.shuffled.d4150554/methods.card.627d725d/proportions.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
+=== Rule: data_generation_shuffled_d4150554_methods_card_627d725d ===
+Started: 2026-12-22T15:53:17+01:00
+---
+Warning message:
+replacing previous import ‘RcppML::nmf’ by ‘NMF::nmf’ when loading ‘CARD’ 

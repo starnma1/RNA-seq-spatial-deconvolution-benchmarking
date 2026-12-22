@@ -1,0 +1,42 @@
+# Modules used in this benchmark
+# Generated: 2026-12-22 15:40:18.102227
+#
+# Format: stage/module - repository@commit
+#
+
+data_generation/baseline:
+  Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
+  Commit: f75aee804e32bc420e829a86e084fda9114264a8
+  Module dir: .modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8
+  Entrypoint: scripts/data-generation/baseline.R
+
+data_generation/shuffled:
+  Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
+  Commit: f75aee804e32bc420e829a86e084fda9114264a8
+  Module dir: .modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8
+  Entrypoint: scripts/data-generation/baseline.R
+
+data_generation/complex:
+  Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
+  Commit: f75aee804e32bc420e829a86e084fda9114264a8
+  Module dir: .modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8
+  Entrypoint: scripts/data-generation/complex.R
+
+methods/card:
+  Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
+  Commit: f75aee804e32bc420e829a86e084fda9114264a8
+  Module dir: .modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8
+  Entrypoint: scripts/methods/CARD_run.R
+
+methods/spade:
+  Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
+  Commit: f75aee804e32bc420e829a86e084fda9114264a8
+  Module dir: .modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8
+  Entrypoint: scripts/methods/SPADE_run.R
+
+metrics/decon_metrics:
+  Repository: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
+  Commit: f75aee804e32bc420e829a86e084fda9114264a8
+  Module dir: .modules/RNA-seq-spatial-deconvolution-benchmarking/f75aee8
+  Entrypoint: scripts/metrics/metrics.R
+

@@ -34,39 +34,38 @@ stages:
         path: "SPE.rds"
     modules:
       - id: baseline
-        name: baseline tumour (6 cell types)
+        name: baseline tumour (4 cell types)
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 9b8662a
+          commit: f75aee8
           entrypoint: datagen_baseline
         parameters:
           - shuffle: ["FALSE"]
             seed: [1]
-            reference_file: ["/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/tumour_counts.rds"]
-
+            reference_file: ["/mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles"]
       - id: shuffled
         name: baseline tumour with shuffled spot positions
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 9b8662a
+          commit: f75aee8
           entrypoint: datagen_baseline          # same script as baseline
         parameters:
           - shuffle: ["TRUE"]
             seed: [1]                           # same seed as baseline
-            reference_file: ["/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/tumour_counts.rds"]
+            reference_file: ["/mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/tumour_counts.rds"]
 
       - id: complex
         name: complex tumour (9 cell types)
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 9b8662a
+          commit: f75aee8
           entrypoint: datagen_complex
         parameters:
           - seed: [1]
-            reference_file: ["/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/tumour_counts.rds"]
+            reference_file: ["/mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/tumour_counts.rds"]
 
   # ---------------------------------------------------------------------------
   # 2. Methods: deconvolution, sees only the SPE bundle (never the GT)
@@ -84,7 +83,7 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 9b8662a
+          commit: f75aee8
           entrypoint: card
         parameters:
           - seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -94,7 +93,7 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 9b8662a
+          commit: f75aee8
           entrypoint: spade
         parameters:
           - seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -118,7 +117,7 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 9b8662a
+          commit: f75aee8
           entrypoint: metrics
 
   # ---------------------------------------------------------------------------
@@ -153,5 +152,5 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 9b8662a
+          commit: f75aee8
           entrypoint: reporting

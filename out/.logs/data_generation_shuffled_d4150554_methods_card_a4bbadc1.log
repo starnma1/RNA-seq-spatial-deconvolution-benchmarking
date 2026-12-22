@@ -1,0 +1,5 @@
+=== Rule: data_generation_shuffled_d4150554_methods_card_a4bbadc1 ===
+Started: 2026-12-22T15:31:41+01:00
+---
+Warning message:
+replacing previous import ‘RcppML::nmf’ by ‘NMF::nmf’ when loading ‘CARD’ 
