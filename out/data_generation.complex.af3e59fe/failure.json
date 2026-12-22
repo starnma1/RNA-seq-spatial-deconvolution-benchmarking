@@ -1,1 +1,0 @@
-{"kind": "crashed", "reason": "exit code 1: ./scripts/data-generation/complex.R: error: long flag \"output\" is ambiguous", "exit_code": 1, "elapsed_s": 5, "timeout_s": null, "upstream": [], "log": ".logs/data_generation_complex_af3e59fe.log"}

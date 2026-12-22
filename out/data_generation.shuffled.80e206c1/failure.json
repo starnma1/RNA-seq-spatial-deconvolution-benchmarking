@@ -1,1 +1,0 @@
-{"kind": "crashed", "reason": "exit code 1: ./scripts/data-generation/baseline.R: error: long flag \"output\" is ambiguous", "exit_code": 1, "elapsed_s": 5, "timeout_s": null, "upstream": [], "log": ".logs/data_generation_shuffled_80e206c1.log"}

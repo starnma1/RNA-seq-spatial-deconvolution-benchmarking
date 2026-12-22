@@ -67,20 +67,17 @@ cfg <- list(
 )
 
 # Define necessary paras
-cell_types <- c(
-  "Cancer Epithelial", "Normal Epithelial", "CAFs",
-  "T-cells", "Myeloid", "Endothelial"
-)
+cell_types <- c("Cancer Epithelial", "CAFs", "T-cells", "Endothelial")
 
-# Rows = zones, Columns = cell types
+# Columns: Cancer Epithelial, CAFs, T-cells, Endothelial
 zone_means <- rbind(
-  normal_epi  = c(0.00, 0.86, 0.04, 0.05, 0.03, 0.02),
-  stroma_bg   = c(0.00, 0.02, 0.58, 0.14, 0.12, 0.14),
-  peritumoral = c(0.18, 0.02, 0.34, 0.20, 0.16, 0.10),
-  tumor_core  = c(0.76, 0.00, 0.10, 0.05, 0.06, 0.03)
+  normal_epi  = c(0.00, 0.72, 0.10, 0.18),
+  stroma_bg   = c(0.00, 0.66, 0.16, 0.18),
+  peritumoral = c(0.20, 0.44, 0.24, 0.12),
+  tumor_core  = c(0.80, 0.11, 0.06, 0.03)
 )
-
 colnames(zone_means) <- cell_types
+
 
 # Every zone must be a proper composition (no negatives, sums to 1)
 stopifnot(all(zone_means >= 0), all(abs(rowSums(zone_means) - 1) < 1e-8))
