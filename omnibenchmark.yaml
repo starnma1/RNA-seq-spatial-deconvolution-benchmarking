@@ -1,9 +1,9 @@
 # Module config for the whole repo: every module in benchmark.yaml points to this
 # repo and picks its script with `entrypoint: <key>` (key from this list).
 entrypoints:
-  get_ref:          scripts/data-generation/get_ref.R
-  datagen_baseline: scripts/data-generation/baseline.R
-  datagen_complex:  scripts/data-generation/complex.R
+  get_ref:          scripts/data_generation/get_ref.R
+  datagen_baseline: scripts/data_generation/baseline.R
+  datagen_complex:  scripts/data_generation/complex.R
   card:             scripts/methods/CARD_run.R
   spade:            scripts/methods/SPADE_run.R
   metrics:          scripts/metrics/metrics.R

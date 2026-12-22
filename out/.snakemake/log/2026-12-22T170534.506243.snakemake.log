@@ -438,3 +438,17 @@ localrule data_generation_baseline_62e4e14e_methods_spade_23580935:
     reason: Missing output files: data_generation.baseline.62e4e14e/methods.spade.23580935/proportions.rds; Input files updated by another job: data_generation.baseline.62e4e14e/SPE.rds
     resources: tmpdir=/tmp, cores=2
 Select jobs to execute...
+[Tue Dec 22 18:00:56 2026]
+Finished jobid: 38 (Rule: data_generation_baseline_62e4e14e_methods_spade_be43eef1)
+26 of 43 steps (60%) done
+Execute 1 jobs...
+[Tue Dec 22 18:00:56 2026]
+localrule data_generation_baseline_62e4e14e_methods_spade_484bcb24:
+    input: data_generation.baseline.62e4e14e/SPE.rds
+    output: data_generation.baseline.62e4e14e/methods.spade.484bcb24/proportions.rds
+    log: .logs/data_generation_baseline_62e4e14e_methods_spade_484bcb24.log
+    jobid: 41
+    benchmark: data_generation.baseline.62e4e14e/methods.spade.484bcb24/performance.txt
+    reason: Missing output files: data_generation.baseline.62e4e14e/methods.spade.484bcb24/proportions.rds; Input files updated by another job: data_generation.baseline.62e4e14e/SPE.rds
+    resources: tmpdir=/tmp, cores=2
+Select jobs to execute...
