@@ -1,211 +1,148 @@
 # =============================================================================
 # reporting.R
-# Inputs:  --metrics_files (comma-separated metrics .rds paths)
-#          --gt_files      (comma-separated ground truth .rds paths)
-#          --pred_files    (comma-separated prediction .rds paths, seed = 1)
-#          --output_dir    (output directory for figures and summary table)
-# Outputs: fig_runtime.png, fig_global_mae.png, fig_celltype_mae.png,
-#          fig_spot_jsd.png, fig_proportions_<dataset>.png (x3),
-#          summary_metrics.csv
+# Summarises all method runs into one table and several figures.
+#
+# Arguments (passed by omnibenchmark):
+#   --from-files <lineage.json>   list of all gathered metrics.rds files
+#   --output <id>=<path>          one per output declared in benchmark.yaml
 # =============================================================================
 
-# 1. Setup & parsing ---------------------------------------------------------
 suppressPackageStartupMessages({
-  library(optparse)
+  library(jsonlite)
   library(ggplot2)
   library(patchwork)
 })
 
-# Parse comma-separated file lists and output directory
-opt <- parse_args(OptionParser(option_list = list(
-  make_option("--metrics_files", type = "character", help = "Comma-separated metrics .rds files"),
-  make_option("--gt_files",      type = "character", help = "Comma-separated ground truth .rds files"),
-  make_option("--pred_files",    type = "character", help = "Comma-separated seed-1 prediction .rds files"),
-  make_option("--output_dir",    type = "character", default = "output/report", help = "Output directory")
+# 1. Arguments ----------------------------------------------------------------
+args       <- commandArgs(trailingOnly = TRUE)
+from_files <- args[which(args == "--from-files") + 1]
+kv         <- args[which(args == "--output") + 1]
+outputs    <- setNames(sub("^[^=]*=", "", kv), sub("=.*", "", kv))
+
+# 2. Find the input files -----------------------------------------------------
+manifest      <- fromJSON(from_files, simplifyVector = FALSE)
+metrics_files <- vapply(manifest$members,
+                        function(m) m$files[["metrics.detail"]], character(1))
+
+# ob nests output folders by lineage: <data>/<method>/<metrics>/metrics.rds
+method_dirs <- dirname(dirname(metrics_files))
+pred_files  <- file.path(method_dirs, "proportions.rds")
+gt_files    <- file.path(dirname(method_dirs), "GT.rds")
+stopifnot(length(metrics_files) > 0, file.exists(pred_files, gt_files))
+
+# 3. Collect the numbers ------------------------------------------------------
+metrics <- lapply(metrics_files, readRDS)
+
+scalar_df <- do.call(rbind, lapply(metrics, function(m) data.frame(
+  dataset = m$dataset, method = m$method, seed = m$seed,
+  runtime = m$runtime_sec, global_mae = m$global_mae
 )))
 
-split_paths <- function(x) trimws(strsplit(x, ",", fixed = TRUE)[[1]])
+celltype_df <- do.call(rbind, lapply(metrics, function(m) data.frame(
+  dataset = m$dataset, method = m$method, seed = m$seed,
+  cell_type = names(m$celltype_mae), mae = unname(m$celltype_mae)
+)))
 
-metrics_paths <- split_paths(opt$metrics_files)
-gt_paths      <- split_paths(opt$gt_files)
-pred_paths    <- split_paths(opt$pred_files)
-
-dir.create(opt$output_dir, recursive = TRUE, showWarnings = FALSE)
-
-# 2. Load inputs --------------------------------------------------------------
-metrics_list <- lapply(metrics_paths, readRDS)
-
-# Index ground-truth objects by dataset name
-gt_list <- lapply(gt_paths, readRDS)
-names(gt_list) <- vapply(gt_list, function(g) as.character(g$dataset), character(1))
-
-# Index seed-1 predictions by "dataset:method"
-pred_list <- lapply(pred_paths, readRDS)
-names(pred_list) <- vapply(
-  pred_list,
-  function(p) paste(p$dataset, p$method, sep = ":"),
-  character(1)
-)
-
-# Helper to extract coordinates matrix/data.frame from GT object
-get_coords <- function(gt) {
-  coords <- if (!is.null(gt$coords)) gt$coords else attr(gt, "coords")
-  df <- as.data.frame(coords)
-  if (ncol(df) < 2) stop("GT coordinates object must have at least 2 columns.")
-  colnames(df)[1:2] <- c("x", "y")
-  rn <- rownames(coords)
-  if (is.null(rn)) stop("GT coordinates object is missing rownames.")
-  df$spot <- rn
-  df
+if (anyNA(scalar_df$global_mae)) {
+  warning("Some runs have NA global MAE (spots without estimate)")
 }
 
-# 3. Aggregate scalar & cell-type metrics -------------------------------------
-scalar_df <- do.call(rbind, lapply(metrics_list, function(m) {
-  data.frame(
-    dataset    = as.character(m$dataset),
-    method     = as.character(m$method),
-    seed       = as.integer(m$seed),
-    runtime    = as.numeric(m$runtime_sec),
-    global_mae = as.numeric(m$global_mae),
-    stringsAsFactors = FALSE
+# 4. Summary table: mean and SD over seeds ------------------------------------
+summary_df <- do.call(rbind, lapply(
+  split(scalar_df, list(scalar_df$dataset, scalar_df$method), drop = TRUE),
+  function(d) data.frame(
+    dataset         = d$dataset[1],
+    method          = d$method[1],
+    n_seeds         = nrow(d),
+    runtime_mean    = mean(d$runtime),
+    runtime_sd      = sd(d$runtime),
+    global_mae_mean = mean(d$global_mae),
+    global_mae_sd   = sd(d$global_mae)
   )
-}))
+))
+write.csv(summary_df, outputs[["reporting.summary"]], row.names = FALSE)
 
-celltype_df <- do.call(rbind, lapply(metrics_list, function(m) {
-  data.frame(
-    dataset   = as.character(m$dataset),
-    method    = as.character(m$method),
-    seed      = as.integer(m$seed),
-    cell_type = names(m$celltype_mae),
-    mae       = as.numeric(m$celltype_mae),
-    stringsAsFactors = FALSE
-  )
-}))
+# 5. Boxplots -----------------------------------------------------------------
+boxplot_by_method <- function(df, x, y, ylab) {
+  ggplot(df, aes(x = .data[[x]], y = .data[[y]], fill = method)) +
+    geom_boxplot(outlier.shape = NA, position = position_dodge(width = 0.75)) +
+    geom_point(position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.75),
+               size = 1.3, alpha = 0.7) +
+    labs(x = NULL, y = ylab, fill = "Method") +
+    theme_bw()
+}
 
-# 10-seed summary table (mean and SD) for scalar metrics
-summary_df <- aggregate(
-  cbind(runtime, global_mae) ~ dataset + method,
-  data = scalar_df,
-  FUN  = function(x) c(mean = mean(x), sd = sd(x))
-)
-summary_out <- data.frame(
-  dataset         = summary_df$dataset,
-  method          = summary_df$method,
-  runtime_mean    = summary_df$runtime[, "mean"],
-  runtime_sd      = summary_df$runtime[, "sd"],
-  global_mae_mean = summary_df$global_mae[, "mean"],
-  global_mae_sd   = summary_df$global_mae[, "sd"],
-  stringsAsFactors = FALSE
-)
-write.csv(summary_out, file.path(opt$output_dir, "summary_metrics.csv"), row.names = FALSE)
+p <- boxplot_by_method(scalar_df, "dataset", "runtime", "Runtime (s, log scale)") +
+  scale_y_log10()
+ggsave(outputs[["reporting.runtime_plot"]], p, width = 7, height = 4.5, dpi = 300)
 
-# 4. Scalar & cell-type plots -------------------------------------------------
-# Runtime (log-transformed) vs. dataset, grouped by method
-p_runtime <- ggplot(scalar_df, aes(x = dataset, y = log10(runtime), fill = method)) +
-  geom_boxplot(outlier.shape = NA, position = position_dodge(width = 0.75)) +
-  geom_jitter(position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.75),
-              size = 1.5, alpha = 0.7) +
-  labs(y = "log10(runtime, sec)", x = NULL, fill = "Method") +
-  theme_bw()
-ggsave(file.path(opt$output_dir, "fig_runtime.png"), p_runtime, width = 7, height = 4.5, dpi = 300)
+p <- boxplot_by_method(scalar_df, "dataset", "global_mae", "Global MAE")
+ggsave(outputs[["reporting.global_mae_plot"]], p, width = 7, height = 4.5, dpi = 300)
 
-# Global MAE vs. dataset, grouped by method
-p_global_mae <- ggplot(scalar_df, aes(x = dataset, y = global_mae, fill = method)) +
-  geom_boxplot(outlier.shape = NA, position = position_dodge(width = 0.75)) +
-  geom_jitter(position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.75),
-              size = 1.5, alpha = 0.7) +
-  labs(y = "Global MAE", x = NULL, fill = "Method") +
-  theme_bw()
-ggsave(file.path(opt$output_dir, "fig_global_mae.png"), p_global_mae, width = 7, height = 4.5, dpi = 300)
-
-# Cell-type MAE vs. cell type, grouped by method and faceted by dataset
-p_celltype_mae <- ggplot(celltype_df, aes(x = cell_type, y = mae, fill = method)) +
-  geom_boxplot(outlier.shape = NA, position = position_dodge(width = 0.75)) +
-  geom_jitter(position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.75),
-              size = 1.2, alpha = 0.65) +
+p <- boxplot_by_method(celltype_df, "cell_type", "mae", "Cell-type MAE") +
   facet_wrap(~ dataset, scales = "free_x") +
-  labs(y = "Cell-type MAE", x = NULL, fill = "Method") +
-  theme_bw() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
-ggsave(file.path(opt$output_dir, "fig_celltype_mae.png"), p_celltype_mae, width = 12, height = 4.5, dpi = 300)
+ggsave(outputs[["reporting.celltype_mae_plot"]], p, width = 12, height = 4.5, dpi = 300)
 
-# 5. Spot-level JSD grid (3 datasets x 2 methods, seed = 1) -----------------
-jsd_panels <- list()
-datasets <- names(gt_list)
+# 6. Spatial maps (seed 1 only) -----------------------------------------------
 methods  <- c("CARD", "SPADE")
+datasets <- intersect(c("baseline", "shuffled", "complex"), scalar_df$dataset)
 
-for (ds in datasets) {
-  coords <- get_coords(gt_list[[ds]])
-  for (m_name in methods) {
-    # Match metrics entry for this dataset, method, and seed 1
-    match_idx <- which(vapply(metrics_list, function(x) {
-      identical(as.character(x$dataset), ds) &&
-        identical(as.character(x$method), m_name) &&
-        identical(as.integer(x$seed), 1L)
-    }, logical(1)))
-
-    if (length(match_idx) == 0) {
-      stop(sprintf("Missing metrics entry for dataset=%s, method=%s, seed=1", ds, m_name))
-    }
-
-    jsd_vec <- metrics_list[[match_idx[1]]]$spot_jsd
-    df <- coords
-    df$jsd <- as.numeric(jsd_vec[df$spot])
-
-    jsd_panels[[length(jsd_panels) + 1]] <- ggplot(df, aes(x = x, y = y, fill = jsd)) +
-      geom_tile() +
-      coord_equal() +
-      labs(title = paste(ds, m_name, sep = " - "), fill = "JSD") +
-      theme_void() +
-      theme(plot.title = element_text(size = 9, hjust = 0.5))
-  }
+# position of the seed-1 run of one dataset and method
+seed1 <- function(ds, method) {
+  i <- which(scalar_df$dataset == ds & scalar_df$method == method & scalar_df$seed == 1)
+  stopifnot(length(i) == 1)
+  i
 }
 
-p_jsd <- wrap_plots(jsd_panels, nrow = length(datasets), ncol = length(methods))
-ggsave(file.path(opt$output_dir, "fig_spot_jsd.png"), p_jsd, width = 7, height = 9, dpi = 300)
+# one map; 'limits' is shared between panels so that colors are comparable
+spot_map <- function(coords, values, title, legend, limits) {
+  df <- data.frame(x = coords[, 1], y = coords[, 2], value = values)
+  ggplot(df, aes(x, y, fill = value)) +
+    geom_tile() +
+    coord_equal() +
+    scale_fill_viridis_c(limits = limits) +
+    labs(title = title, fill = legend) +
+    theme_void() +
+    theme(plot.title = element_text(size = 9, hjust = 0.5))
+}
 
-# 6. GT vs. prediction spatial grids (1 figure per dataset) -----------------
+# 6a. JSD per spot: one row per dataset, one column per method
+jsd_runs <- expand.grid(method = methods, dataset = datasets, stringsAsFactors = FALSE)
+jsd_runs$i <- mapply(seed1, jsd_runs$dataset, jsd_runs$method)
+jsd_max <- max(unlist(lapply(metrics[jsd_runs$i], `[[`, "spot_jsd")), na.rm = TRUE)
+
+panels <- lapply(seq_len(nrow(jsd_runs)), function(k) {
+  i      <- jsd_runs$i[k]
+  coords <- readRDS(gt_files[i])$coords
+  spot_map(coords, metrics[[i]]$spot_jsd[rownames(coords)],
+           paste(jsd_runs$dataset[k], jsd_runs$method[k], sep = " - "),
+           "JSD", c(0, jsd_max))
+})
+p <- wrap_plots(panels, ncol = length(methods)) + plot_layout(guides = "collect")
+ggsave(outputs[["reporting.spot_jsd_plot"]], p, width = 7, height = 9, dpi = 300)
+
+# 6b. Proportions: rows = truth, CARD, SPADE; one column per cell type
 for (ds in datasets) {
-  gt     <- gt_list[[ds]]
-  coords <- get_coords(gt)
-  P_gt   <- as.matrix(gt$P)
-  cts    <- colnames(P_gt)
+  gt    <- readRDS(gt_files[seed1(ds, methods[1])])
+  spots <- rownames(gt$P)
+  types <- colnames(gt$P)
 
-  rows <- list(GT = P_gt)
-  for (m_name in methods) {
-    key <- paste(ds, m_name, sep = ":")
-    if (is.null(pred_list[[key]])) {
-      stop(sprintf("Missing prediction entry for key=%s", key))
-    }
-    P_hat <- as.matrix(pred_list[[key]]$proportions)
-    missing_rows <- setdiff(rownames(P_gt), rownames(P_hat))
-    missing_cols <- setdiff(cts, colnames(P_hat))
-    if (length(missing_rows) > 0 || length(missing_cols) > 0) {
-      stop(sprintf(
-        "Prediction dimensions mismatch for %s (missing rows: %d, missing cols: %d)",
-        key, length(missing_rows), length(missing_cols)
-      ))
-    }
-    rows[[m_name]] <- P_hat[rownames(P_gt), cts, drop = FALSE]
+  props <- list(GT = gt$P)
+  for (m in methods) {
+    pred <- readRDS(pred_files[seed1(ds, m)])$proportions
+    props[[m]] <- pred[spots, types]
   }
 
-  # Build panels in row-major order: 3 rows (GT, CARD, SPADE) x nb_celltypes cols
   panels <- list()
-  for (row_name in c("GT", "CARD", "SPADE")) {
-    mat <- rows[[row_name]]
-    for (ct in cts) {
-      df <- coords
-      df$prop <- as.numeric(mat[df$spot, ct])
-      panels[[length(panels) + 1]] <- ggplot(df, aes(x = x, y = y, fill = prop)) +
-        geom_tile() +
-        coord_equal() +
-        labs(title = paste(row_name, ct, sep = ": "), fill = "Prop") +
-        theme_void() +
-        theme(plot.title = element_text(size = 8, hjust = 0.5))
+  for (row in names(props)) {
+    for (ct in types) {
+      panels <- c(panels, list(spot_map(gt$coords, props[[row]][spots, ct],
+                                        paste(row, ct, sep = ": "),
+                                        "Proportion", c(0, 1))))
     }
   }
-
-  p_grid <- wrap_plots(panels, nrow = 3, ncol = length(cts))
-  out_file <- file.path(opt$output_dir, paste0("fig_proportions_", ds, ".png"))
-  ggsave(out_file, p_grid, width = 2.6 * length(cts), height = 7.5, dpi = 300)
+  p <- wrap_plots(panels, ncol = length(types)) + plot_layout(guides = "collect")
+  ggsave(outputs[[paste0("reporting.proportions_", ds)]], p,
+         width = 2.6 * length(types), height = 7.5, dpi = 300)
 }
