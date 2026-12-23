@@ -163,7 +163,8 @@ stages:
     gather:
       from: metrics.detail
     outputs:
-      - id: reporting.summary
+      - id: reporting.data
+        path: "reporting_data.rds"
         path: "summary_metrics.csv"
       - id: reporting.runtime_plot
         path: "fig_runtime.png"
@@ -187,3 +188,5 @@ stages:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
           commit: 1a1e05a
           entrypoint: reporting
+
+          

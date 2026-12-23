@@ -1,6 +1,6 @@
 # =============================================================================
 # reporting.R
-# Summarises all method runs into one table and several figures.
+# Summarises all method runs into figures and one file with the plot data.
 #
 # Arguments (passed by omnibenchmark):
 #   --from-files <lineage.json>   list of all gathered metrics.rds files
@@ -43,11 +43,16 @@ celltype_df <- do.call(rbind, lapply(metrics, function(m) data.frame(
   cell_type = names(m$celltype_mae), mae = unname(m$celltype_mae)
 )))
 
+# fixed dataset order for the table and all plots
+dataset_order       <- c("baseline", "shuffled", "complex")
+scalar_df$dataset   <- factor(scalar_df$dataset, levels = dataset_order)
+celltype_df$dataset <- factor(celltype_df$dataset, levels = dataset_order)
+
 if (anyNA(scalar_df$global_mae)) {
   warning("Some runs have NA global MAE (spots without estimate)")
 }
 
-# 4. Summary table: mean and SD over seeds ------------------------------------
+# 4. Summary: mean and SD over seeds ------------------------------------------
 summary_df <- do.call(rbind, lapply(
   split(scalar_df, list(scalar_df$dataset, scalar_df$method), drop = TRUE),
   function(d) data.frame(
@@ -60,7 +65,6 @@ summary_df <- do.call(rbind, lapply(
     global_mae_sd   = sd(d$global_mae)
   )
 ))
-write.csv(summary_df, outputs[["reporting.summary"]], row.names = FALSE)
 
 # 5. Boxplots -----------------------------------------------------------------
 boxplot_by_method <- function(df, x, y, ylab) {
@@ -112,6 +116,14 @@ jsd_runs <- expand.grid(method = methods, dataset = datasets, stringsAsFactors =
 jsd_runs$i <- mapply(seed1, jsd_runs$dataset, jsd_runs$method)
 jsd_max <- max(unlist(lapply(metrics[jsd_runs$i], `[[`, "spot_jsd")), na.rm = TRUE)
 
+jsd_data <- do.call(rbind, lapply(seq_len(nrow(jsd_runs)), function(k) {
+  i      <- jsd_runs$i[k]
+  coords <- readRDS(gt_files[i])$coords
+  data.frame(dataset = jsd_runs$dataset[k], method = jsd_runs$method[k],
+             spot = rownames(coords), x = coords[, 1], y = coords[, 2],
+             jsd = unname(metrics[[i]]$spot_jsd[rownames(coords)]))
+}))
+
 panels <- lapply(seq_len(nrow(jsd_runs)), function(k) {
   i      <- jsd_runs$i[k]
   coords <- readRDS(gt_files[i])$coords
@@ -123,6 +135,7 @@ p <- wrap_plots(panels, ncol = length(methods)) + plot_layout(guides = "collect"
 ggsave(outputs[["reporting.spot_jsd_plot"]], p, width = 7, height = 9, dpi = 300)
 
 # 6b. Proportions: rows = truth, CARD, SPADE; one column per cell type
+prop_data <- list()
 for (ds in datasets) {
   gt    <- readRDS(gt_files[seed1(ds, methods[1])])
   spots <- rownames(gt$P)
@@ -132,6 +145,15 @@ for (ds in datasets) {
   for (m in methods) {
     pred <- readRDS(pred_files[seed1(ds, m)])$proportions
     props[[m]] <- pred[spots, types]
+  }
+
+  for (row in names(props)) {
+    prop_data[[paste(ds, row)]] <- data.frame(
+      dataset = ds, method = row, spot = spots,
+      x = gt$coords[spots, 1], y = gt$coords[spots, 2],
+      cell_type = rep(types, each = length(spots)),
+      proportion = as.vector(props[[row]][spots, types]), row.names = NULL
+    )
   }
 
   panels <- list()
@@ -146,3 +168,12 @@ for (ds in datasets) {
   ggsave(outputs[[paste0("reporting.proportions_", ds)]], p,
          width = 2.6 * length(types), height = 7.5, dpi = 300)
 }
+
+# 7. Save the data behind all figures -----------------------------------------
+saveRDS(list(
+  per_run      = scalar_df,    # runtime, global MAE: every seed
+  per_celltype = celltype_df,  # cell-type MAE: every seed
+  summary      = summary_df,   # means and SDs over seeds
+  spot_jsd     = jsd_data,     # JSD maps (seed 1)
+  spot_props   = do.call(rbind, c(prop_data, make.row.names = FALSE))  # proportion maps (seed 1)
+), outputs[["reporting.data"]])
