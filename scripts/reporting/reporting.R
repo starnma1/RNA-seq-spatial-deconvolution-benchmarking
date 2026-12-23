@@ -21,7 +21,7 @@ opt <- parse_args(OptionParser(option_list = list(
   make_option("--metrics_files", type = "character", help = "Comma-separated metrics .rds files"),
   make_option("--gt_files",      type = "character", help = "Comma-separated ground truth .rds files"),
   make_option("--pred_files",    type = "character", help = "Comma-separated seed-1 prediction .rds files"),
-  make_option("--out_dir",       type = "character", default = "output/report", help = "Output directory")
+  make_option("--output_dir",    type = "character", default = "output/report", help = "Output directory")
 )))
 
 split_paths <- function(x) trimws(strsplit(x, ",", fixed = TRUE)[[1]])
