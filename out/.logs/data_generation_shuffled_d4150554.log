@@ -1,6 +1,0 @@
-=== Rule: data_generation_shuffled_d4150554 ===
-Started: 2026-12-22T12:24:09+01:00
----
-Warning messages:
-1: logical expected, got “/mnt/c/STA426/RNA-seq-spatial-deconvolution-benchmarking/out/data_generation.shuffled.d4150554” 
-2: logical expected, got “shuffled” 
