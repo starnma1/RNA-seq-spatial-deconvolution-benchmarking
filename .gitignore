@@ -8,8 +8,6 @@
 # Large Data files to Ignore
 *.rds
 
-# metrics outputs can easily be generated
-*.tsv 
 
 #For omni 
 out/*

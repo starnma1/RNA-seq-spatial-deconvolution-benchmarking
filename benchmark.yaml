@@ -6,71 +6,104 @@ benchmarker: "Mateusz Starnawksi and Timo Payer"
 version: "1.0"
 api_version: "0.8.0"
 
-# host = use the environment that is active when you call `ob run`
-# (conda activate sta426 first). The conda backend would build a fresh env from
-# the .yml and skip install_deps.R, so CARD/SPADE/presto/MuSiC would be missing.
+# -----------------------------------------------------------------------------
+# Pipeline overview
+#   0. get_ref          download the scRNA-seq reference from Zenodo
+#   1. data_generation  simulate spots + ground truth (3 scenarios)
+#   2. methods          deconvolve each scenario (CARD, SPADE; 10 seeds each)
+#   3. metrics          compare each result with the ground truth
+#   4. reporting        summarise all metrics into one table and figures
+# -----------------------------------------------------------------------------
+
+# Software: "host" runs every module in the environment available when `ob run`
+# is called, so set up and activate sta426 first (see environments/).
+# The conda backend is not used: building from the .yml alone would skip
+# install_deps.R, leaving CARD/SPADE/presto/MuSiC missing.
 software_backend: host
 software_environments:
   r_env:
     name: conda env for R/BioC + CARD + SPADE (+ python/SpaGCN for SPADE)
     conda: environments/sta426_environment.yml
 
-# All modules live in ONE repo. Each module picks its script via `entrypoint`
-# (keys defined in omnibenchmark.yaml at the repo root).
-# Commit = the commit that contains omnibenchmark.yaml and the final scripts:
-#   git rev-parse HEAD
-# Every module uses the same url + commit.
+# Code: all modules live in ONE repository. `entrypoint` selects the script
+# (keys are defined in omnibenchmark.yaml at the repository root).
+# All modules use the same commit; after changing a script, commit, push and
+# update the hash in every module.
 
 stages:
 
   # ---------------------------------------------------------------------------
-  # 1. Data generation: simulated spots + ground truth, no inputs
+  # 0. Reference data: processed counts derived from GEO GSE176078
+  #    no inputs; the script verifies the download by MD5 checksum
+  # ---------------------------------------------------------------------------
+  - id: get_ref
+    outputs:
+      - id: ref.counts
+        path: "tumour_counts.rds"
+    modules:
+      - id: zenodo_ref
+        name: download GSE176078-derived reference
+        software_environment: r_env
+        repository:
+          url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
+          commit: 9c69c85
+          entrypoint: get_ref
+
+  # ---------------------------------------------------------------------------
+  # 1. Data generation: simulated spots and their true cell-type proportions
+  #    input:   ref.counts
+  #    outputs: data.gt  (ground truth, used only by metrics)
+  #             data.spe (spot data + reference cells, used by the methods)
   # ---------------------------------------------------------------------------
   - id: data_generation
+    inputs:
+      - ref.counts
     outputs:
       - id: data.gt
         path: "GT.rds"
       - id: data.spe
         path: "SPE.rds"
     modules:
+      # reference scenario
       - id: baseline
-        name: baseline tumour (6 cell types)
+        name: baseline tumour (4 cell types)
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 5de3107
+          commit: 9c69c85
           entrypoint: datagen_baseline
         parameters:
           - shuffle: ["FALSE"]
             seed: [1]
-            reference_file: ["/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/tumour_counts.rds"]
 
+      # missing spatial structure: baseline with permuted spot positions
       - id: shuffled
         name: baseline tumour with shuffled spot positions
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 5de3107
+          commit: 9c69c85
           entrypoint: datagen_baseline          # same script as baseline
         parameters:
           - shuffle: ["TRUE"]
             seed: [1]                           # same seed as baseline
-            reference_file: ["/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/tumour_counts.rds"]
 
+      # higher tissue complexity: more cell types
       - id: complex
         name: complex tumour (9 cell types)
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 5de3107
+          commit: 9c69c85
           entrypoint: datagen_complex
         parameters:
           - seed: [1]
-            reference_file: ["/Users/matistarnawski/Desktop/ETH/Semester_1/STA426/RNA-seq-spatial-deconvolution-benchmarking/data/ref_transcriptomic_profiles/tumour_counts.rds"]
 
   # ---------------------------------------------------------------------------
-  # 2. Methods: deconvolution, sees only the SPE bundle (never the GT)
-  #    script receives: --data.spe <path>  --output methods.proportions=<path>
+  # 2. Methods: estimate cell-type proportions per spot
+  #    input:  data.spe (the ground truth is never passed to a method)
+  #    output: methods.proportions
+  #    seeds vary the method run only, not the simulated data
   # ---------------------------------------------------------------------------
   - id: methods
     inputs:
@@ -84,7 +117,7 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 5de3107
+          commit: 9c69c85
           entrypoint: card
         parameters:
           - seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -94,16 +127,16 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 5de3107
+          commit: 9c69c85
           entrypoint: spade
         parameters:
           - seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-            n_domains: [4]
+            n_domains: [4]                      # number of SpaGCN spatial domains
 
   # ---------------------------------------------------------------------------
   # 3. Metrics: one job per method result
-  #    script receives: --data.gt <path>  --methods.proportions <path>
-  #                     --output metrics.detail=<path>
+  #    inputs: data.gt, methods.proportions
+  #    output: metrics.detail
   # ---------------------------------------------------------------------------
   - id: metrics
     inputs:
@@ -118,21 +151,20 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 5de3107
+          commit: 9c69c85
           entrypoint: metrics
 
   # ---------------------------------------------------------------------------
-  # 4. Reporting: one job over all metrics files
-  #    script receives: --from-files <lineage.json> (paths of all metrics files)
-  #    -> reporting.R must read that file instead of comma-separated lists.
-  #    Until then run with: ob run benchmark.yaml --until metrics
+  # 4. Reporting: a single job that gathers all metrics.detail files
+  #    TODO: verify that reporting.R reads the file list passed via --from-files;
+  #    until then run with: ob run benchmark.yaml --until metrics
   # ---------------------------------------------------------------------------
   - id: reporting
     gather:
       from: metrics.detail
     outputs:
-      - id: reporting.summary
-        path: "summary_metrics.csv"
+      - id: reporting.data
+        path: "reporting_data.rds"
       - id: reporting.runtime_plot
         path: "fig_runtime.png"
       - id: reporting.global_mae_plot
@@ -153,5 +185,7 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 5de3107
+          commit: 9c69c85
           entrypoint: reporting
+
+          
