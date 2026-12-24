@@ -187,5 +187,3 @@ stages:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
           commit: 9c69c85
           entrypoint: reporting
-
-          
