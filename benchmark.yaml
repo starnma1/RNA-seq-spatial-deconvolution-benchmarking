@@ -165,7 +165,6 @@ stages:
     outputs:
       - id: reporting.data
         path: "reporting_data.rds"
-        path: "summary_metrics.csv"
       - id: reporting.runtime_plot
         path: "fig_runtime.png"
       - id: reporting.global_mae_plot
