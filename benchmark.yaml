@@ -166,13 +166,15 @@ stages:
       - id: reporting.data
         path: "reporting_data.rds"
       - id: reporting.runtime_plot
-        path: "fig_runtime.png"
-      - id: reporting.global_mae_plot
-        path: "fig_global_mae.png"
-      - id: reporting.celltype_mae_plot
-        path: "fig_celltype_mae.png"
-      - id: reporting.spot_jsd_plot
-        path: "fig_spot_jsd.png"
+        path: "fig_runtime_log10_wilcoxon.png"
+      - id: reporting.spot_jsd_boxplot
+        path: "fig_spot_jsd_wilcoxon.png"
+      - id: reporting.abundance_sensitivity_plot
+        path: "fig_abundance_sensitivity_spearman.png"
+      - id: reporting.spatial_sensitivity_plot
+        path: "fig_spatial_sensitivity_delta_jsd.png"
+      - id: reporting.spot_jsd_maps_plot
+        path: "fig_spot_jsd_maps.png"
       - id: reporting.proportions_baseline
         path: "fig_proportions_baseline.png"
       - id: reporting.proportions_shuffled
@@ -185,5 +187,5 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 1ca8a74
+          commit: <NEW_REPORTING_COMMIT>
           entrypoint: reporting
