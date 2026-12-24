@@ -185,5 +185,5 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 9c69c85
+          commit: 1ca8a74
           entrypoint: reporting
