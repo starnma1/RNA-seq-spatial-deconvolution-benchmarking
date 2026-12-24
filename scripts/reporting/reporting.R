@@ -32,21 +32,41 @@ stopifnot(length(metrics_files) > 0, file.exists(pred_files, gt_files))
 
 # 3. Collect the numbers ------------------------------------------------------
 metrics <- lapply(metrics_files, readRDS)
+gts     <- lapply(gt_files, readRDS)
 
+# Mean spot_jsd is in bits (base-2 JSD, bounded in [0, 1] regardless of cell-type
+# count), putting baseline, shuffled, and complex on a comparable scale.
 scalar_df <- do.call(rbind, lapply(metrics, function(m) data.frame(
-  dataset = m$dataset, method = m$method, seed = m$seed,
-  runtime = m$runtime_sec, global_mae = m$global_mae
+  dataset    = m$dataset,
+  method     = toupper(m$method),
+  seed       = as.integer(m$seed),
+  runtime    = as.numeric(m$runtime_sec),
+  global_mae = as.numeric(m$global_mae),
+  mean_jsd   = mean(as.numeric(m$spot_jsd), na.rm = TRUE),
+  stringsAsFactors = FALSE
 )))
 
-celltype_df <- do.call(rbind, lapply(metrics, function(m) data.frame(
-  dataset = m$dataset, method = m$method, seed = m$seed,
-  cell_type = names(m$celltype_mae), mae = unname(m$celltype_mae)
-)))
+celltype_df <- do.call(rbind, lapply(seq_along(metrics), function(i) {
+  m          <- metrics[[i]]
+  true_abund <- colMeans(as.matrix(gts[[i]]$P))
+  cts        <- names(m$celltype_mae)
+  data.frame(
+    dataset    = m$dataset,
+    method     = toupper(m$method),
+    seed       = as.integer(m$seed),
+    cell_type  = cts,
+    mae        = as.numeric(m$celltype_mae[cts]),
+    true_abund = as.numeric(true_abund[cts]),
+    stringsAsFactors = FALSE
+  )
+}))
 
-# fixed dataset order for the table and all plots
 dataset_order       <- c("baseline", "shuffled", "complex")
+method_order        <- c("CARD", "SPADE")
 scalar_df$dataset   <- factor(scalar_df$dataset, levels = dataset_order)
+scalar_df$method    <- factor(scalar_df$method,  levels = method_order)
 celltype_df$dataset <- factor(celltype_df$dataset, levels = dataset_order)
+celltype_df$method  <- factor(celltype_df$method,  levels = method_order)
 
 if (anyNA(scalar_df$global_mae)) {
   warning("Some runs have NA global MAE (spots without estimate)")
@@ -62,11 +82,51 @@ summary_df <- do.call(rbind, lapply(
     runtime_mean    = mean(d$runtime),
     runtime_sd      = sd(d$runtime),
     global_mae_mean = mean(d$global_mae),
-    global_mae_sd   = sd(d$global_mae)
+    global_mae_sd   = sd(d$global_mae),
+    mean_jsd_mean   = mean(d$mean_jsd),
+    mean_jsd_sd     = sd(d$mean_jsd)
   )
 ))
 
-# 5. Boxplots -----------------------------------------------------------------
+# Helpers for formatting p-values and paired Wilcoxon brackets above boxes
+fmt_p <- function(p) {
+  if (is.na(p)) return("p = NA")
+  if (p < 0.001) "p < 0.001" else sprintf("p = %.3f", p)
+}
+
+paired_wilcox_df <- function(df, y_col, use_log10 = FALSE) {
+  datasets_present <- intersect(dataset_order, as.character(unique(df$dataset)))
+  out <- lapply(datasets_present, function(ds) {
+    sub_df <- df[as.character(df$dataset) == ds, ]
+    vals   <- if (use_log10) log10(sub_df[[y_col]]) else sub_df[[y_col]]
+    card_v <- vals[as.character(sub_df$method) == "CARD"]
+    spade_v <- vals[as.character(sub_df$method) == "SPADE"]
+    seeds_c <- sub_df$seed[as.character(sub_df$method) == "CARD"]
+    seeds_s <- sub_df$seed[as.character(sub_df$method) == "SPADE"]
+    common  <- intersect(seeds_c, seeds_s)
+    pval    <- if (length(common) >= 2) {
+      suppressWarnings(wilcox.test(
+        vals[as.character(sub_df$method) == "CARD"][match(common, seeds_c)],
+        vals[as.character(sub_df$method) == "SPADE"][match(common, seeds_s)],
+        paired = TRUE
+      )$p.value)
+    } else {
+      NA_real_
+    }
+    rng <- diff(range(vals, na.rm = TRUE))
+    y_top <- max(vals, na.rm = TRUE)
+    data.frame(
+      dataset   = factor(ds, levels = dataset_order),
+      y_bracket = y_top + 0.08 * rng,
+      y_label   = y_top + 0.15 * rng,
+      label     = fmt_p(pval),
+      p_value   = pval,
+      stringsAsFactors = FALSE
+    )
+  })
+  do.call(rbind, out)
+}
+
 boxplot_by_method <- function(df, x, y, ylab) {
   ggplot(df, aes(x = .data[[x]], y = .data[[y]], fill = method)) +
     geom_boxplot(outlier.shape = NA, position = position_dodge(width = 0.75)) +
@@ -76,30 +136,196 @@ boxplot_by_method <- function(df, x, y, ylab) {
     theme_bw()
 }
 
-p <- boxplot_by_method(scalar_df, "dataset", "runtime", "Runtime (s, log scale)") +
-  scale_y_log10()
-ggsave(outputs[["reporting.runtime_plot"]], p, width = 7, height = 4.5, dpi = 300)
+add_paired_brackets <- function(p, stats_df) {
+  p +
+    geom_segment(
+      data = stats_df,
+      aes(x = as.numeric(dataset) - 0.19, xend = as.numeric(dataset) + 0.19,
+          y = y_bracket, yend = y_bracket),
+      inherit.aes = FALSE, linewidth = 0.4
+    ) +
+    geom_text(
+      data = stats_df,
+      aes(x = as.numeric(dataset), y = y_label, label = label),
+      inherit.aes = FALSE, size = 3.2, fontface = "bold"
+    )
+}
 
-p <- boxplot_by_method(scalar_df, "dataset", "global_mae", "Global MAE")
-ggsave(outputs[["reporting.global_mae_plot"]], p, width = 7, height = 4.5, dpi = 300)
+# 5. Parts 1-4: Complexity, Global Accuracy, Abundance, Spatial Sensitivity ---
 
-p <- boxplot_by_method(celltype_df, "cell_type", "mae", "Cell-type MAE") +
-  facet_wrap(~ dataset, scales = "free_x") +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
-ggsave(outputs[["reporting.celltype_mae_plot"]], p, width = 12, height = 4.5, dpi = 300)
+# Part 1: Computational complexity (log10 runtime + paired Wilcoxon brackets)
+p1_stats <- paired_wilcox_df(scalar_df, "runtime", use_log10 = TRUE)
+p_runtime <- add_paired_brackets(
+  boxplot_by_method(scalar_df, "dataset", "runtime", "Runtime (s, log scale)") +
+    scale_y_log10(),
+  p1_stats
+)
+if (!is.null(outputs[["reporting.runtime_plot"]])) {
+  ggsave(outputs[["reporting.runtime_plot"]], p_runtime, width = 7.5, height = 4.8, dpi = 300)
+}
 
-# 6. Spatial maps (seed 1 only) -----------------------------------------------
+# Part 2: Global accuracy (mean spot_jsd in bits + paired Wilcoxon brackets)
+p2_stats <- paired_wilcox_df(scalar_df, "mean_jsd", use_log10 = FALSE)
+p_jsd_box <- add_paired_brackets(
+  boxplot_by_method(scalar_df, "dataset", "mean_jsd", "Mean spot JSD (bits)") +
+    coord_cartesian(ylim = c(0, NA)),
+  p2_stats
+)
+if (!is.null(outputs[["reporting.global_mae_plot"]])) {
+  ggsave(outputs[["reporting.global_mae_plot"]], p_jsd_box, width = 7.5, height = 4.8, dpi = 300)
+}
+
+# Part 3: Abundance sensitivity (seed-aggregated cell-type MAE vs true abundance)
+ct_agg <- aggregate(cbind(mae, true_abund) ~ dataset + method + cell_type,
+                    data = celltype_df, FUN = mean)
+ct_base    <- subset(ct_agg, dataset == "baseline")
+ct_complex <- subset(ct_agg, dataset == "complex")
+
+spearman_df <- do.call(rbind, lapply(method_order, function(m) {
+  sub_m <- subset(ct_complex, method == m)
+  tst   <- suppressWarnings(cor.test(sub_m$true_abund, sub_m$mae, method = "spearman"))
+  data.frame(
+    method = factor(m, levels = method_order),
+    rho    = unname(tst$estimate),
+    p_val  = tst$p.value,
+    label  = sprintf("%s: rho = %.2f, %s", m, unname(tst$estimate), fmt_p(tst$p.value)),
+    x_pos  = max(ct_complex$true_abund, na.rm = TRUE) * 0.98,
+    y_pos  = max(ct_complex$mae, na.rm = TRUE) * if (m == "CARD") 0.98 else 0.89,
+    stringsAsFactors = FALSE
+  )
+}))
+
+p3_base <- ggplot(ct_base, aes(x = true_abund, y = mae, color = method)) +
+  geom_point(size = 2.6, alpha = 0.9) +
+  labs(title = "Baseline (n = 4 cell types)", x = "Mean true abundance", y = "Mean cell-type MAE") +
+  theme_bw()
+
+p3_complex <- ggplot(ct_complex, aes(x = true_abund, y = mae, color = method)) +
+  geom_point(size = 2.6, alpha = 0.9) +
+  geom_smooth(method = "lm", se = FALSE, linetype = "dashed", linewidth = 0.7) +
+  geom_text(
+    data = spearman_df,
+    aes(x = x_pos, y = y_pos, label = label, color = method),
+    inherit.aes = FALSE, hjust = 1, size = 3.2, fontface = "bold", show.legend = FALSE
+  ) +
+  labs(title = "Complex (n = 9 cell types)", x = "Mean true abundance", y = NULL) +
+  theme_bw()
+
+p_abundance <- (p3_base | p3_complex) + plot_layout(guides = "collect") &
+  theme(legend.position = "bottom")
+if (!is.null(outputs[["reporting.celltype_mae_plot"]])) {
+  ggsave(outputs[["reporting.celltype_mae_plot"]], p_abundance, width = 11, height = 4.8, dpi = 300)
+}
+
+# Part 4: Spatial sensitivity (delta JSD = shuffled - baseline, seed 1)
 methods  <- c("CARD", "SPADE")
-datasets <- intersect(c("baseline", "shuffled", "complex"), scalar_df$dataset)
+datasets <- intersect(dataset_order, as.character(unique(scalar_df$dataset)))
 
-# position of the seed-1 run of one dataset and method
 seed1 <- function(ds, method) {
-  i <- which(scalar_df$dataset == ds & scalar_df$method == method & scalar_df$seed == 1)
+  i <- which(as.character(scalar_df$dataset) == ds &
+               as.character(scalar_df$method) == method &
+               scalar_df$seed == 1L)
   stopifnot(length(i) == 1)
   i
 }
 
-# one map; 'limits' is shared between panels so that colors are comparable
+# Seed-level delta JSD across all seeds present in both baseline and shuffled
+seeds_both <- sort(intersect(
+  unique(scalar_df$seed[as.character(scalar_df$dataset) == "baseline"]),
+  unique(scalar_df$seed[as.character(scalar_df$dataset) == "shuffled"])
+))
+
+delta_seed_df <- do.call(rbind, lapply(method_order, function(m) {
+  do.call(rbind, lapply(seeds_both, function(s) {
+    i_base <- which(as.character(scalar_df$dataset) == "baseline" &
+                      as.character(scalar_df$method) == m & scalar_df$seed == s)
+    i_shuf <- which(as.character(scalar_df$dataset) == "shuffled" &
+                      as.character(scalar_df$method) == m & scalar_df$seed == s)
+    if (length(i_base) != 1 || length(i_shuf) != 1) return(NULL)
+    spots <- names(metrics[[i_base]]$spot_jsd)
+    d_jsd <- as.numeric(metrics[[i_shuf]]$spot_jsd[spots]) -
+             as.numeric(metrics[[i_base]]$spot_jsd[spots])
+    data.frame(
+      method         = factor(m, levels = method_order),
+      seed           = s,
+      mean_delta_jsd = mean(d_jsd, na.rm = TRUE),
+      stringsAsFactors = FALSE
+    )
+  }))
+}))
+
+# Primary test: one-sided Wilcoxon vs 0 (H1: median > 0) per method
+p4_vs0 <- do.call(rbind, lapply(method_order, function(m) {
+  vals <- delta_seed_df$mean_delta_jsd[as.character(delta_seed_df$method) == m]
+  pval <- suppressWarnings(wilcox.test(vals, mu = 0, alternative = "greater")$p.value)
+  rng  <- diff(range(delta_seed_df$mean_delta_jsd, na.rm = TRUE))
+  data.frame(
+    method = factor(m, levels = method_order),
+    p_val  = pval,
+    label  = paste0("vs 0: ", fmt_p(pval)),
+    y_pos  = max(vals, na.rm = TRUE) + 0.06 * rng,
+    stringsAsFactors = FALSE
+  )
+}))
+
+# Secondary test: two-sided paired Wilcoxon (CARD vs SPADE by seed)
+d_card  <- delta_seed_df$mean_delta_jsd[match(seeds_both, delta_seed_df$seed[delta_seed_df$method == "CARD"])]
+d_spade <- delta_seed_df$mean_delta_jsd[match(seeds_both, delta_seed_df$seed[delta_seed_df$method == "SPADE"])]
+p4_pair <- suppressWarnings(wilcox.test(d_card, d_spade, paired = TRUE)$p.value)
+p4_rng  <- diff(range(delta_seed_df$mean_delta_jsd, na.rm = TRUE))
+
+p_delta_box <- ggplot(delta_seed_df, aes(x = method, y = mean_delta_jsd, fill = method)) +
+  geom_boxplot(outlier.shape = NA, width = 0.55) +
+  geom_jitter(width = 0.12, size = 1.6, alpha = 0.8) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey40") +
+  geom_text(data = p4_vs0, aes(x = method, y = y_pos, label = label),
+            inherit.aes = FALSE, size = 3.1) +
+  geom_segment(aes(x = 1, xend = 2,
+                   y = max(mean_delta_jsd, na.rm = TRUE) + 0.16 * p4_rng,
+                   yend = max(mean_delta_jsd, na.rm = TRUE) + 0.16 * p4_rng),
+               inherit.aes = FALSE, linewidth = 0.4) +
+  annotate("text", x = 1.5,
+           y = max(delta_seed_df$mean_delta_jsd, na.rm = TRUE) + 0.22 * p4_rng,
+           label = paste0("CARD vs SPADE: ", fmt_p(p4_pair)),
+           size = 3.2, fontface = "bold") +
+  labs(x = NULL, y = "Mean delta JSD (shuffled - baseline, bits)", fill = "Method") +
+  theme_bw()
+
+# Seed-1 spatial delta-JSD maps (CARD vs SPADE)
+delta_map_df <- do.call(rbind, lapply(method_order, function(m) {
+  i_base <- seed1("baseline", m)
+  i_shuf <- seed1("shuffled", m)
+  coords <- gts[[i_base]]$coords
+  spots  <- rownames(coords)
+  d_jsd  <- as.numeric(metrics[[i_shuf]]$spot_jsd[spots]) -
+            as.numeric(metrics[[i_base]]$spot_jsd[spots])
+  data.frame(
+    method = factor(m, levels = method_order),
+    spot   = spots,
+    x      = coords[, 1],
+    y      = coords[, 2],
+    delta_jsd = d_jsd,
+    stringsAsFactors = FALSE
+  )
+}))
+d_lim <- max(abs(delta_map_df$delta_jsd), na.rm = TRUE)
+
+p_delta_map <- ggplot(delta_map_df, aes(x, y, fill = delta_jsd)) +
+  geom_tile() +
+  coord_equal() +
+  facet_wrap(~ method, ncol = 2) +
+  scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b",
+                       midpoint = 0, limits = c(-d_lim, d_lim), name = "Delta JSD") +
+  theme_void() +
+  theme(strip.text = element_text(face = "bold"))
+
+if (!is.null(outputs[["reporting.delta_jsd_plot"]])) {
+  ggsave(outputs[["reporting.delta_jsd_plot"]],
+         (p_delta_box | p_delta_map) + plot_layout(widths = c(1, 1.8)),
+         width = 11.5, height = 4.8, dpi = 300)
+}
+
+# 6. Part 5: Spatial maps (seed 1 only, kept in original structure) ----------
 spot_map <- function(coords, values, title, legend, limits) {
   df <- data.frame(x = coords[, 1], y = coords[, 2], value = values)
   ggplot(df, aes(x, y, fill = value)) +
@@ -118,7 +344,7 @@ jsd_max <- max(unlist(lapply(metrics[jsd_runs$i], `[[`, "spot_jsd")), na.rm = TR
 
 jsd_data <- do.call(rbind, lapply(seq_len(nrow(jsd_runs)), function(k) {
   i      <- jsd_runs$i[k]
-  coords <- readRDS(gt_files[i])$coords
+  coords <- gts[[i]]$coords
   data.frame(dataset = jsd_runs$dataset[k], method = jsd_runs$method[k],
              spot = rownames(coords), x = coords[, 1], y = coords[, 2],
              jsd = unname(metrics[[i]]$spot_jsd[rownames(coords)]))
@@ -126,7 +352,7 @@ jsd_data <- do.call(rbind, lapply(seq_len(nrow(jsd_runs)), function(k) {
 
 panels <- lapply(seq_len(nrow(jsd_runs)), function(k) {
   i      <- jsd_runs$i[k]
-  coords <- readRDS(gt_files[i])$coords
+  coords <- gts[[i]]$coords
   spot_map(coords, metrics[[i]]$spot_jsd[rownames(coords)],
            paste(jsd_runs$dataset[k], jsd_runs$method[k], sep = " - "),
            "JSD", c(0, jsd_max))
@@ -137,7 +363,7 @@ ggsave(outputs[["reporting.spot_jsd_plot"]], p, width = 7, height = 9, dpi = 300
 # 6b. Proportions: rows = truth, CARD, SPADE; one column per cell type
 prop_data <- list()
 for (ds in datasets) {
-  gt    <- readRDS(gt_files[seed1(ds, methods[1])])
+  gt    <- gts[[seed1(ds, methods[1])]]
   spots <- rownames(gt$P)
   types <- colnames(gt$P)
 
@@ -171,9 +397,13 @@ for (ds in datasets) {
 
 # 7. Save the data behind all figures -----------------------------------------
 saveRDS(list(
-  per_run      = scalar_df,    # runtime, global MAE: every seed
-  per_celltype = celltype_df,  # cell-type MAE: every seed
-  summary      = summary_df,   # means and SDs over seeds
-  spot_jsd     = jsd_data,     # JSD maps (seed 1)
-  spot_props   = do.call(rbind, c(prop_data, make.row.names = FALSE))  # proportion maps (seed 1)
+  per_run        = scalar_df,
+  per_celltype   = celltype_df,
+  summary        = summary_df,
+  abundance_agg  = ct_agg,
+  spearman_stats = spearman_df,
+  delta_seed     = delta_seed_df,
+  delta_map      = delta_map_df,
+  spot_jsd       = jsd_data,
+  spot_props     = do.call(rbind, c(prop_data, make.row.names = FALSE))
 ), outputs[["reporting.data"]])

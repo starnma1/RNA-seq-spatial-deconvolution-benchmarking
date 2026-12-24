@@ -70,7 +70,7 @@ Numerous methods have been developed to address these challenges.
 
 {{< pagebreak >}}
 
-## AI Decleration
+## AI Declaration
 
 The tools Claude (Anthropic Opus 5.5) and Gemini (Google XX) were used for the following:
 
