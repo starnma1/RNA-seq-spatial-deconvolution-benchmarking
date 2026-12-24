@@ -1,0 +1,89 @@
+---
+title: "Does Space Help?"
+subtitle: "Benchmarking Spatially Aware Cell-Type Deconvolution (CARD vs. SPADE) Across Tissue Complexity and Spatial Structure"
+author:
+  - name: Mateusz Starnawski
+    affiliations: ETH Zürich
+  - name: Timo Payer
+    affiliations: ETH Zürich
+date: today
+abstract: |
+  In this report, we summarise our benchmark of two spatially informed cell-type
+  deconvolution methods and how their results differ across varying spatial
+  contexts. We ran both methods on synthetic data with a known ground truth,
+  which allows their strengths and limitations to be assessed objectively.
+keywords: [spatial transcriptomics, deconvolution, benchmarking, CARD, SPADE]
+bibliography: references.bib
+
+format:
+  pdf:
+    documentclass: scrartcl      # clean article layout
+    papersize: a4
+    fontsize: 11pt
+    geometry: margin=2.5cm
+    number-sections: true        # numbered sections like a paper
+    colorlinks: true             # clickable references and links
+    fig-width: 6.5
+    fig-height: 4
+    keep-tex: false              # delete the intermediate .tex after rendering
+  html:
+    toc: true
+    number-sections: true
+    embed-resources: true        # single self-contained .html file
+
+execute:
+  echo: false                    # run code, never show it
+  warning: false
+  message: false
+
+editor: visual
+---
+
+## Introduction
+
+Advances in sequencing technologies, from Sanger sequencing to next-generation, single-cell, and long-read approaches, have transformed the questions researchers can ask in biology. Each generation of methods has revealed a new layer of information, deepening our understanding of fields such as oncology and molecular pathology. In recent years, spatial transcriptomic technologies have emerged which have made it possible to measure gene expression whilst maintaining spatial context within the tissue. This addresses a fundamental limitation in the previous technologies such as scRNA-sequencing which lose this information during tissue dissection. Furthermore, it is well understood that spatial context is essential for understanding tissue function. The position of a cell determines which neighboring cells it can interact with and receive signals from, and thereby shapes both its own identity and that of its neighbours. For example, in tumor micro-environments the spatial arrangement of cancer, immune and stromal cells have shown to be strong indicators of patient prognosis and treatment effectiveness [@li_spatial_2025].
+
+Spatial transcriptomics technologies fall into two categories: imaging-based and sequencing-based. Imaging-based methods (e.g. MERFISH, Xenium) achieve single-cell resolution, but only for a predefined panel of genes. In contrast, sequencing-based technologies (e.g. 10x Visium) capture the entire transcriptome, but at lower resolution, as each spot contains several cells. In other words, current technologies face a trade-off between resolution and gene coverage. Although no technology is, strictly speaking, better, their uses differ depending on the questions asked. When exploring complex, heterogeneous tissues such as tumours, broader coverage of the transcriptome is generally preferred, as it is often unclear in advance which genes a predefined panel should include. Choosing sequencing-based over imaging-based technology comes at a cost. Although each spot is only 55 µm in diameter or even smaller, it typically captures several cells, often of different types. In other words, the signal obtained from a single spot is convoluted and cannot be traced back to individual cells. To interpret such data, the cell-type composition of each spot must therefore be inferred computationally, a task known as cell-type deconvolution.
+
+At its core, cell-type deconvolution is a linear algebra problem. The expression profile of a spot is modeled as a weighted sum of reference expression profiles for each cell type. The expression profiles are typically derived from annotated scRNA-seq data and the weights correspond to the cell-type proportions to be estimated. In practice, however, the problem is far from trivial. This is because count data are often sparse and noisy. Furthermore, these issues are compounded by the fact that the reference expression data often come from different donors and may have been generated with a different sequencing technology.
+
+Numerous methods have been developed to address these challenges.
+
+- The gap
+
+- Our Study
+
+- Questions and Hypotheses
+
+## Methodology
+
+## Results
+
+## Discussion and Conclusions
+
+{{< pagebreak >}}
+
+## Work Cited
+
+::: {#refs}
+:::
+
+{{< pagebreak >}}
+
+## AI Decleration
+
+The tools Claude (Anthropic Opus 5.5) and Gemini (Google XX) were used for the following:
+
+- Wrote the Python script for SpaGCN spatial-domain detection used by SPADE.
+
+- Wrote install_deps.R for GitHub-only packages that could not be installed via conda for Omnibenchmark.
+
+- Aided in debugging SPADE and CARD running scripts, notably identifying that SPADE's internal model.matrix() breaks on cell type names with hyphens or spaces, thus used internal cell ID's.
+
+- Assisted in configuring the final benchmark yaml file, mainly with defining how to integrate one remote repo with correct entry points.
+
+- AI was used as a form of "grammarly" or structure corrector for the text of the report, all ideas are authors own however spelling, structure and readability were improved with claude.
+
+## Statement of Responsibility
+
+All code was reviewed and ran by the authors. Additionally, all conclusions and result interpretations are the authors own.

@@ -1,0 +1,86 @@
+---
+title: "Does Space Help?"
+subtitle: "Benchmarking Spatially Aware Cell-Type Deconvolution (CARD vs. SPADE) Across Tissue Complexity and Spatial Structure using Omnibenchmark"
+author:
+  - name: Mateusz Starnawski
+    affiliations: ETH Zürich
+  - name: Timo Payer
+    affiliations: ETH Zürich
+date: today
+abstract: |
+  In this report, ....
+keywords: [spatial transcriptomics, deconvolution, benchmarking, CARD, SPADE]
+bibliography: references.bib
+
+format:
+  pdf:
+    documentclass: scrartcl      # clean article layout
+    papersize: a4
+    fontsize: 11pt
+    geometry: margin=2.5cm
+    number-sections: true        # numbered sections like a paper
+    colorlinks: true             # clickable references and links
+    fig-width: 6.5
+    fig-height: 4
+    keep-tex: false              # delete the intermediate .tex after rendering
+  html:
+    toc: true
+    number-sections: true
+    embed-resources: true        # single self-contained .html file
+
+execute:
+  echo: false                    # run code, never show it
+  warning: false
+  message: false
+
+editor: visual
+---
+
+## Introduction
+
+Advances in sequencing technologies, from Sanger sequencing to next-generation, single-cell, and long-read approaches, have transformed the questions researchers can ask in biology. Each generation of methods has revealed a new layer of information, deepening our understanding of fields such as oncology and molecular pathology. In recent years, spatial transcriptomic technologies have emerged which have made it possible to measure gene expression whilst maintaining spatial context within the tissue. This addresses a fundamental limitation in the previous technologies such as scRNA-sequencing which lose this information during tissue dissection. Furthermore, it is well understood that spatial context is essential for understanding tissue function. The position of a cell determines which neighboring cells it can interact with and receive signals from, and thereby shapes both its own identity and that of its neighbors. For example, in tumor micro-environments the spatial arrangement of cancer, immune and stromal cells have shown to be strong indicators of patient prognosis and treatment effectiveness [@li_spatial_2025].
+
+Spatial transcriptomics technologies fall into two categories: imaging-based and sequencing-based. Imaging-based methods (e.g. MERFISH, Xenium) achieve single-cell resolution, but only for a predefined panel of genes. In contrast, sequencing-based technologies (e.g. 10x Visium) capture the entire transcriptome, but at lower resolution, as each spot contains several cells. In other words, current technologies face a trade-off between resolution and gene coverage. Although no technology is, strictly speaking, better, their uses differ depending on the questions asked. When exploring complex, heterogeneous tissues such as tumours, broader coverage of the transcriptome is generally preferred, as it is often unclear in advance which genes a predefined panel should include. Choosing sequencing-based over imaging-based technology comes at a cost. Although each spot is only 55 µm in diameter or even smaller, it typically captures several cells, often of different types. In other words, the signal obtained from a single spot is convoluted and cannot be traced back to individual cells. To interpret such data, the cell-type composition of each spot must therefore be inferred computationally, a task known as cell-type deconvolution.
+
+At its core, cell-type deconvolution is a linear algebra problem. The expression profile of a spot is modelled as a weighted sum of reference expression profiles for each cell type, where the reference profiles are typically derived from annotated scRNA-seq data and the weights correspond to the cell-type proportions to be estimated. In practice, however, solving this problem is far from trivial, and the methods developed over the past decade can be read as successive attempts to address its difficulties.
+
+### Previous Approaches and Pitfalls
+
+Early deconvolution methods were designed to estimate cell-type proportions from bulk RNA-seq data. CIBERSORT [@newman_robust_2015] estimates cell-type proportions using support vector regression against a fixed signature matrix of marker genes. Whilst it is robust to gene expression noise within samples, it relies on a predefined signature matrix, which may not be available for novel experiments. MuSiC [@wang_bulk_2019] instead uses a single-cell reference from a multi-subject cohort and weighted genes by how consistently they are expressed across individuals and cell types. Compared to earlier approaches, it addressed the inherent biological variability across donors. Both methods are non-spatial and treat a sample as a mixture of cells without information about where the cells are located. Spatial transcriptomics shifted this problem from a whole sample being a mixture to a single spot being a mixture. Spots contain far fewer cells than a bulk sample, so their counts are sparse and noisy. Additionally, the reference is often generated with a different technology than the spatial data, introducing an additional layer of technical variability. RCTD [@cable_robust_2022] addresses both issues by modelling the observed counts with a Poisson distribution and corrects for differences across sequencing technologies for the reference and spatial data. cell2location [@kleshchevnikov_cell2location_2022] takes a Bayesian approach, modelling counts with a negative binomial distribution and estimating absolute cell abundances rather than proportions. Both highly performing methods in several benchmarks; however, neither uses the spatial information in the data to inform its estimates. Discarding this information is a major limitation, since in real tissue neighboring spots tend to contain similar cell types, therefore, such spatial correlation could aid the models in resolving spots whose signal alone is ambiguous.
+
+### Approach, Questions and Hypotheses'
+
+In this report, we introduce a benchmark of two spatially aware cell-type deconvolution methods for spatial transcriptomic data, CARD \[\@ma_spatially_2022\] and SPADE \[\@lu_spade:\_2024\]. Thus far, both methods have been evaluated mainly by their own authors, on data where their spatial assumptions hold and conditions are somewhat idealized. We aim to determine to what extent such spatially informed methods improve spot-level cell-type deconvolution, and how much information their spatial components truly contribute. To achieve this, we built a benchmark that assesses the methods along two axes: tissue complexity and spatial structure. To ensure a controlled benchmark, we simulated synthetic data from an annotated breast cancer scRNA-seq dataset \[\@wu_single-cell_2021\], which allows us to compare our results against a known ground truth. First, we asked how well either method performs on a baseline heterogeneous tumour sample, resembling a realistic clinical application. Secondly, we asked how the accuracy of the estimated cell-type proportions changes when additional cell types are added. Lastly, we investigated to what extent either method relies on spatial context, by comparing its performance on the original data with a version in which the spot coordinates were randomly shuffled.
+
+## Methodology
+
+## Results
+
+## Discussion and Conclusions
+
+{{< pagebreak >}}
+
+## Work Cited
+
+::: {#refs}
+:::
+
+{{< pagebreak >}}
+
+## AI Decleration
+
+The tools Claude (Anthropic Opus 5.5) and Gemini (Google XX) were used for the following:
+
+- Wrote the Python script for SpaGCN spatial-domain detection used by SPADE.
+
+- Wrote install_deps.R for GitHub-only packages that could not be installed via conda for Omnibenchmark.
+
+- Aided in debugging SPADE and CARD running scripts, notably identifying that SPADE's internal model.matrix() breaks on cell type names with hyphens or spaces, thus used internal cell ID's.
+
+- Assisted in configuring the final benchmark yaml file, mainly with defining how to integrate one remote repo with correct entry points.
+
+- AI was used as a form of "grammarly" or structure corrector for the text of the report, all ideas are authors own however spelling, structure and readability were improved with claude.
+
+## Statement of Responsibility
+
+All code was reviewed and ran by the authors. Additionally, all conclusions and result interpretations are the authors own.
