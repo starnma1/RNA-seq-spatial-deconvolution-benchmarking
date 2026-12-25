@@ -127,7 +127,8 @@ paired_wilcox_df <- function(df, y_col, use_log10 = FALSE) {
     y_top <- max(vals, na.rm = TRUE)
     data.frame(
       dataset   = factor(ds, levels = dataset_order),
-      y_label   = y_top + 0.08 * rng,
+      y_label   = if (use_log10) 10^(y_top + 0.08 * rng) else y_top + 0.08 * rng,
+      y_log10   = y_top + 0.08 * rng,
       label     = fmt_p(pval),
       p_value   = pval,
       stringsAsFactors = FALSE
@@ -145,8 +146,10 @@ boxplot_by_method <- function(df, x, y, xlab, ylab, title) {
     theme_bw()
 }
 
-add_wilcox_labels <- function(p, stats_df) {
-  header_y <- max(stats_df$y_label, na.rm = TRUE) * 1.04
+add_wilcox_labels_log10 <- function(p, df, y_col, stats_df) {
+  log_vals <- log10(df[[y_col]][is.finite(df[[y_col]]) & df[[y_col]] > 0])
+  y_min    <- 10^(min(log_vals) - 0.08 * diff(range(log_vals)))
+  y_max    <- 10^(max(c(log_vals, stats_df$y_log10)) + 0.18 * diff(range(log_vals)))
   p +
     annotate("text", x = -Inf, y = Inf, label = "Wilcoxon",
              hjust = -0.15, vjust = 1.6, size = 3.1, fontface = "italic", color = "grey25") +
@@ -155,19 +158,32 @@ add_wilcox_labels <- function(p, stats_df) {
       aes(x = as.numeric(dataset), y = y_label, label = label),
       inherit.aes = FALSE, size = 3.1, vjust = 0
     ) +
-    coord_cartesian(ylim = c(NA, header_y))
+    coord_cartesian(ylim = c(y_min, y_max))
+}
+
+add_wilcox_labels_linear <- function(p, stats_df, y_floor = 0) {
+  y_max <- max(stats_df$y_label, na.rm = TRUE) * 1.18
+  p +
+    annotate("text", x = -Inf, y = Inf, label = "Wilcoxon",
+             hjust = -0.15, vjust = 1.6, size = 3.1, fontface = "italic", color = "grey25") +
+    geom_text(
+      data = stats_df,
+      aes(x = as.numeric(dataset), y = y_label, label = label),
+      inherit.aes = FALSE, size = 3.1, vjust = 0
+    ) +
+    coord_cartesian(ylim = c(y_floor, y_max))
 }
 
 # 5. Parts 1-4: Complexity, Global Accuracy, Abundance, Spatial Sensitivity ---
 
 # Part 1: Computational complexity (log10 runtime + paired Wilcoxon p-values)
 p1_stats  <- paired_wilcox_df(scalar_df, "runtime", use_log10 = TRUE)
-p_runtime <- add_wilcox_labels(
+p_runtime <- add_wilcox_labels_log10(
   boxplot_by_method(
     scalar_df, "dataset", "runtime",
     xlab = "Data", ylab = "Runtime (log10(s))", title = "Computational Requirements"
   ) + scale_y_log10(),
-  p1_stats
+  scalar_df, "runtime", p1_stats
 )
 if (!is.null(outputs[["reporting.runtime_plot"]])) {
   ggsave(outputs[["reporting.runtime_plot"]], p_runtime, width = 7.5, height = 4.8, dpi = 300)
@@ -175,13 +191,13 @@ if (!is.null(outputs[["reporting.runtime_plot"]])) {
 
 # Part 2: Global accuracy (mean spot_jsd in bits + paired Wilcoxon p-values)
 p2_stats  <- paired_wilcox_df(scalar_df, "mean_jsd", use_log10 = FALSE)
-p_jsd_box <- add_wilcox_labels(
+p_jsd_box <- add_wilcox_labels_linear(
   boxplot_by_method(
     scalar_df, "dataset", "mean_jsd",
-    xlab = "Data", ylab = "Mean Spot-Level JSD (bits)", title = "Global Deconvolution Accuracy"
+    xlab = "Data", ylab = "Mean Spot-Level JSD (bits)", title = "Global Deconvolution Error"
   ),
-  p2_stats
-) + coord_cartesian(ylim = c(0, max(p2_stats$y_label, na.rm = TRUE) * 1.08))
+  p2_stats, y_floor = 0
+)
 if (!is.null(outputs[["reporting.spot_jsd_boxplot"]])) {
   ggsave(outputs[["reporting.spot_jsd_boxplot"]], p_jsd_box, width = 7.5, height = 4.8, dpi = 300)
 }
@@ -271,15 +287,20 @@ delta_seed_df <- do.call(rbind, lapply(method_order, function(m) {
 p4_vs0 <- do.call(rbind, lapply(method_order, function(m) {
   vals <- delta_seed_df$mean_delta_jsd[as.character(delta_seed_df$method) == m]
   pval <- suppressWarnings(wilcox.test(vals, mu = 0, alternative = "greater")$p.value)
-  rng  <- diff(range(delta_seed_df$mean_delta_jsd, na.rm = TRUE))
   data.frame(
     method = factor(m, levels = method_order),
     p_val  = pval,
     label  = paste0("Wilcoxon vs 0\n", fmt_p(pval)),
-    y_pos  = max(vals, na.rm = TRUE) + 0.06 * rng,
+    y_pos  = NA_real_,
     stringsAsFactors = FALSE
   )
 }))
+rng_delta <- diff(range(delta_seed_df$mean_delta_jsd, na.rm = TRUE))
+card_max  <- max(delta_seed_df$mean_delta_jsd[delta_seed_df$method == "CARD"], na.rm = TRUE)
+shared_y  <- card_max + 0.06 * rng_delta
+p4_vs0$y_pos <- shared_y
+y_min_delta <- min(c(delta_seed_df$mean_delta_jsd, 0), na.rm = TRUE) - 0.06 * rng_delta
+y_max_delta <- max(c(delta_seed_df$mean_delta_jsd, shared_y), na.rm = TRUE) + 0.16 * rng_delta
 
 p_delta_box <- ggplot(delta_seed_df, aes(x = method, y = mean_delta_jsd, fill = method)) +
   geom_boxplot(outlier.shape = NA, width = 0.55) +
@@ -287,6 +308,7 @@ p_delta_box <- ggplot(delta_seed_df, aes(x = method, y = mean_delta_jsd, fill = 
   geom_hline(yintercept = 0, linetype = "dashed", color = "grey40") +
   geom_text(data = p4_vs0, aes(x = method, y = y_pos, label = label),
             inherit.aes = FALSE, size = 3.0, vjust = 0) +
+  coord_cartesian(ylim = c(y_min_delta, y_max_delta)) +
   labs(x = "Method", y = "Mean Spot-Level \u0394JSD (bits)", fill = "Method") +
   theme_bw()
 
@@ -313,7 +335,7 @@ p_delta_map <- ggplot(delta_map_df, aes(x, y, fill = delta_jsd)) +
   geom_tile() +
   coord_equal() +
   facet_wrap(~ method, ncol = 2) +
-  scale_fill_viridis_c(option = "plasma", limits = c(-d_lim, d_lim), name = "\u0394JSD (bits)") +
+  scale_fill_viridis_c(option = "cividis", limits = c(-d_lim, d_lim), name = "\u0394JSD (bits)") +
   theme_void() +
   theme(strip.text = element_text(face = "bold"))
 
