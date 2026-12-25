@@ -42,7 +42,7 @@ Advances in sequencing technologies, from Sanger sequencing to next-generation, 
 
 Spatial transcriptomics technologies fall into two categories: imaging-based and sequencing-based. Imaging-based methods (e.g. MERFISH, Xenium) achieve single-cell resolution, but only for a predefined panel of genes. In contrast, sequencing-based technologies (e.g. 10x Visium) capture the entire transcriptome, but at lower resolution, as each spot contains several cells. In other words, current technologies face a trade-off between resolution and gene coverage. Although no technology is, strictly speaking, better, their uses differ depending on the questions asked. When exploring complex, heterogeneous tissues such as tumours, broader coverage of the transcriptome is generally preferred, as it is often unclear in advance which genes a predefined panel should include. Choosing sequencing-based over imaging-based technology comes at a cost. Although each spot is only 55 µm in diameter or even smaller, it typically captures several cells, often of different types. In other words, the signal obtained from a single spot is convoluted and cannot be traced back to individual cells. To interpret such data, the cell-type composition of each spot must therefore be inferred computationally, a task known as cell-type deconvolution.
 
-At its core, cell-type deconvolution is a linear algebra problem. The expression profile of a spot is modelled as a weighted sum of reference expression profiles for each cell type, where the reference profiles are typically derived from annotated scRNA-seq data and the weights correspond to the cell-type proportions to be estimated. In practice, however, solving this problem is far from trivial, and the methods developed over the past decade can be read as successive attempts to address its difficulties.
+At its core, cell-type deconvolution is a linear algebra problem. The expression profile of a spot is modeled as a weighted sum of reference expression profiles for each cell type, where the reference profiles are typically derived from annotated scRNA-seq data and the weights correspond to the cell-type proportions to be estimated. In practice, however, solving this problem is far from trivial, and the methods developed over the past decade can be read as successive attempts to address its difficulties.
 
 ### Previous Approaches and Pitfalls
 
@@ -54,11 +54,22 @@ In this report, we introduce a benchmark of two spatially aware cell-type deconv
 
 ## Methodology
 
+### Performance Assessments
+
+The deconvolution abilities of CARD and SPADE were benchmarked based on five main aspects.\
+First, and independent of deconvolution quuality, the computational requirements of the methods were compared. Due to limited resources and project scope, computational cost was here constrained to runtime. The Omnibenchmark was run on one single technical setup, so the recorded runtimes are specific to these resources. A Microsoft Surface Pro 9 with an Intel Core i7-1265U CPU model (providing 10 cores and 12 threads) and 16GB RAM, posed the architectural basis. The pipeline was run in Ubuntu CLI (version 24.04.1 LTS) within WSL (version 2.6.3.0). The WSL setup had access to all 12 logical processors, whereas the default amount of WSL-available RAM (7GB) needed to be augmented to 11GB. To avoid competition of jobs intended to run sequentially, the Omnibenchmark was run with 1 core was used. The remaining four facets focused on deconvolution performance.\
+Second, a global assessment of deconvolution accuracy was used to gain a generic impression of the most dominant patterns in the main results. Initially, global MAE across all spots and all cell types, per data and per method was intended to serve as an efficient and interpretable metric. Inspection of the obtained results and reflection of the design however revealed a bias from unequal number of cell types between the two "light" and the complex datasets, and each spot being a relative composition (i.e., summing to 1). In contrast, Mean Spot-Level JSD (Jensen-Shannon-Divergence) proved to be robust against these data properties. It was computed as the mean of the two KL-divergences between the spot's proportion vectors (ground truth and predicted), and the mean vector thereof. The JS-divergences were analyzed both on the individual spot level (for infering relevance of spatial information, see below) and collapsed to one global mean a generic performance assessment.\
+Third, the deconvolution accuracy was evaluated with respect to cell type abundance to verify whether the methods detected rare cell types equally well as abundant ones. Since the baseline and shuffled dataset contained the same information apart from spatial mapping, the analysis could be broken down to simple and complex cell type composition. A significant trend of mean cell-type-level MAE - which represented a simple, yet valid metric here - across cell type abundance would indicate differential deconvolution accuracy across abundance. While the results of the simple data setup were used purely for exploration, since four cell types and thus eight datapoints (one for each method) were too few for robust statistical testing, the trend was quantified for the results on the complex dataset by Spearman Correlation.\
+Fourth, the contribution of spatial information to deconvolution performance was evaluated. The complex dataset was not used for this parat, as the impact of spatial information was proposed be largely equal across varying tissue complexity. A qualitative impression was provided by combining the previously mentioned spot-level JS-divergences with the spatial mapping matrix to show the error within spatial context. Quantitatively, the difference in Mean Spot-Level JSD between the shuffled and baseline datasets (\$\\delta\\ JSD) was expected to differ significantly from zero if CARD and SPADE used spatial tissue organization for predicting proportions. \
+Fifth
+
 ## Results
 
 ## Discussion and Conclusions
 
 {{< pagebreak >}}
+
+*performance wrt cell type abundance. This question may become particularly relevant in early-stage tumor detection*
 
 ## Work Cited
 
@@ -81,7 +92,7 @@ The tools Claude (Anthropic Opus 5.5) and Gemini (Google gemini-helium) were use
 
 - Aided in debugging SPADE and CARD running scripts, notably identifying that SPADE's internal model.matrix() breaks on cell type names with hyphens or spaces, thus used internal cell ID's.
 
-- Wrote the fundamental architecture of the reporting script, most crucially handling the aggregation of data from 10 seeds within the ob pipeline.
+- Wrote the major part of reporting script, most importantly handling the aggregation of data from 10 seeds within the ob pipeline.
 
 - Assisted in configuring the final benchmark yaml file, mainly with defining how to integrate one remote repo with correct entry points.
 
