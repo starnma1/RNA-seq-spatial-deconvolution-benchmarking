@@ -27,8 +27,6 @@ software_environments:
 
 # Code: all modules live in ONE repository. `entrypoint` selects the script
 # (keys are defined in omnibenchmark.yaml at the repository root).
-# All modules use the same commit; after changing a script, commit, push and
-# update the hash in every module.
 
 stages:
 
@@ -187,5 +185,5 @@ stages:
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
-          commit: 844c491
+          commit: def2ae5
           entrypoint: reporting
