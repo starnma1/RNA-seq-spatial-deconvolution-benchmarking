@@ -100,7 +100,7 @@ summary_df <- do.call(rbind, lapply(
   )
 ))
 
-# Helpers for formatting p-values and paired Wilcoxon brackets above boxes
+# Helpers for formatting p-values and paired Wilcoxon labels above boxes
 fmt_p <- function(p) {
   if (is.na(p)) return("p = NA")
   if (p < 0.001) "p < 0.001" else sprintf("p = %.3f", p)
@@ -126,61 +126,62 @@ paired_wilcox_df <- function(df, y_col, use_log10 = FALSE) {
     rng   <- diff(range(vals, na.rm = TRUE))
     y_top <- max(vals, na.rm = TRUE)
     data.frame(
-      dataset          = factor(ds, levels = dataset_order),
-      y_bracket        = y_top + 0.08 * rng,
-      y_label          = y_top + 0.15 * rng,
-      label            = fmt_p(pval),
-      p_value          = pval,
+      dataset   = factor(ds, levels = dataset_order),
+      y_label   = y_top + 0.08 * rng,
+      label     = fmt_p(pval),
+      p_value   = pval,
       stringsAsFactors = FALSE
     )
   })
   do.call(rbind, out)
 }
 
-boxplot_by_method <- function(df, x, y, ylab) {
+boxplot_by_method <- function(df, x, y, xlab, ylab, title) {
   ggplot(df, aes(x = .data[[x]], y = .data[[y]], fill = method)) +
     geom_boxplot(outlier.shape = NA, position = position_dodge(width = 0.75)) +
     geom_point(position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.75),
                size = 1.3, alpha = 0.7) +
-    labs(x = NULL, y = ylab, fill = "Method") +
+    labs(title = title, x = xlab, y = ylab, fill = "Method") +
     theme_bw()
 }
 
-add_paired_brackets <- function(p, stats_df) {
+add_wilcox_labels <- function(p, stats_df) {
+  header_y <- max(stats_df$y_label, na.rm = TRUE) * 1.04
   p +
-    geom_segment(
-      data = stats_df,
-      aes(x = as.numeric(dataset) - 0.19, xend = as.numeric(dataset) + 0.19,
-          y = y_bracket, yend = y_bracket),
-      inherit.aes = FALSE, linewidth = 0.4
-    ) +
+    annotate("text", x = -Inf, y = Inf, label = "Wilcoxon",
+             hjust = -0.15, vjust = 1.6, size = 3.1, fontface = "italic", color = "grey25") +
     geom_text(
       data = stats_df,
       aes(x = as.numeric(dataset), y = y_label, label = label),
-      inherit.aes = FALSE, size = 3.2, fontface = "bold"
-    )
+      inherit.aes = FALSE, size = 3.1, vjust = 0
+    ) +
+    coord_cartesian(ylim = c(NA, header_y))
 }
 
 # 5. Parts 1-4: Complexity, Global Accuracy, Abundance, Spatial Sensitivity ---
 
-# Part 1: Computational complexity (log10 runtime + paired Wilcoxon brackets)
+# Part 1: Computational complexity (log10 runtime + paired Wilcoxon p-values)
 p1_stats  <- paired_wilcox_df(scalar_df, "runtime", use_log10 = TRUE)
-p_runtime <- add_paired_brackets(
-  boxplot_by_method(scalar_df, "dataset", "runtime", "Runtime (s, log scale)") +
-    scale_y_log10(),
+p_runtime <- add_wilcox_labels(
+  boxplot_by_method(
+    scalar_df, "dataset", "runtime",
+    xlab = "Data", ylab = "Runtime (log10(s))", title = "Computational Requirements"
+  ) + scale_y_log10(),
   p1_stats
 )
 if (!is.null(outputs[["reporting.runtime_plot"]])) {
   ggsave(outputs[["reporting.runtime_plot"]], p_runtime, width = 7.5, height = 4.8, dpi = 300)
 }
 
-# Part 2: Global accuracy (mean spot_jsd in bits + paired Wilcoxon brackets)
+# Part 2: Global accuracy (mean spot_jsd in bits + paired Wilcoxon p-values)
 p2_stats  <- paired_wilcox_df(scalar_df, "mean_jsd", use_log10 = FALSE)
-p_jsd_box <- add_paired_brackets(
-  boxplot_by_method(scalar_df, "dataset", "mean_jsd", "Mean spot JSD (bits)") +
-    coord_cartesian(ylim = c(0, NA)),
+p_jsd_box <- add_wilcox_labels(
+  boxplot_by_method(
+    scalar_df, "dataset", "mean_jsd",
+    xlab = "Data", ylab = "Mean Spot-Level JSD (bits)", title = "Global Deconvolution Accuracy"
+  ),
   p2_stats
-)
+) + coord_cartesian(ylim = c(0, max(p2_stats$y_label, na.rm = TRUE) * 1.08))
 if (!is.null(outputs[["reporting.spot_jsd_boxplot"]])) {
   ggsave(outputs[["reporting.spot_jsd_boxplot"]], p_jsd_box, width = 7.5, height = 4.8, dpi = 300)
 }
@@ -195,40 +196,42 @@ spearman_df <- do.call(rbind, lapply(method_order, function(m) {
   sub_m <- subset(ct_complex, method == m)
   tst   <- suppressWarnings(cor.test(sub_m$true_abund, sub_m$mae, method = "spearman"))
   data.frame(
-    method           = factor(m, levels = method_order),
-    rho              = unname(tst$estimate),
-    p_val            = tst$p.value,
-    label            = sprintf("%s: rho = %.2f, %s", m, unname(tst$estimate), fmt_p(tst$p.value)),
-    x_pos            = max(ct_complex$true_abund, na.rm = TRUE) * 0.98,
-    y_pos            = max(ct_complex$mae, na.rm = TRUE) * if (m == "CARD") 0.98 else 0.89,
+    method = factor(m, levels = method_order),
+    rho    = unname(tst$estimate),
+    p_val  = tst$p.value,
+    label  = sprintf("%s: \u03c1 = %.2f, %s", m, unname(tst$estimate), fmt_p(tst$p.value)),
     stringsAsFactors = FALSE
   )
 }))
 
+spearman_header <- "Spearman correlation"
+spearman_lines  <- paste(c(spearman_header, spearman_df$label), collapse = "\n")
+
 p3_base <- ggplot(ct_base, aes(x = true_abund, y = mae, color = method)) +
   geom_point(size = 2.6, alpha = 0.9) +
-  labs(title = "Baseline (n = 4 cell types)", x = "Mean true abundance", y = "Mean cell-type MAE") +
+  labs(title = "Baseline (n = 4 cell types)", x = "Mean Abundance", y = "MAE", color = "Method") +
   theme_bw()
 
 p3_complex <- ggplot(ct_complex, aes(x = true_abund, y = mae, color = method)) +
   geom_point(size = 2.6, alpha = 0.9) +
   geom_smooth(method = "lm", se = FALSE, linetype = "dashed", linewidth = 0.7) +
-  geom_text(
-    data = spearman_df,
-    aes(x = x_pos, y = y_pos, label = label, color = method),
-    inherit.aes = FALSE, hjust = 1, size = 3.2, fontface = "bold", show.legend = FALSE
+  annotate(
+    "text", x = -Inf, y = Inf, label = spearman_lines,
+    hjust = -0.05, vjust = 1.15, size = 3.1, color = "grey15"
   ) +
-  labs(title = "Complex (n = 9 cell types)", x = "Mean true abundance", y = NULL) +
+  labs(title = "Complex (n = 9 cell types)", x = "Mean Abundance", y = NULL) +
+  guides(color = "none") +
   theme_bw()
 
-p_abundance <- (p3_base | p3_complex) + plot_layout(guides = "collect") &
+p_abundance <- ((p3_base | p3_complex) + plot_layout(guides = "collect")) &
+  plot_annotation(title = "Sensitivity to Cell Type Abundance") &
   theme(legend.position = "bottom")
 if (!is.null(outputs[["reporting.abundance_sensitivity_plot"]])) {
   ggsave(outputs[["reporting.abundance_sensitivity_plot"]], p_abundance,
-         width = 11, height = 4.8, dpi = 300)
+         width = 11, height = 5.1, dpi = 300)
 }
 
-# Part 4: Spatial sensitivity (delta JSD = shuffled - baseline, seed 1)
+# Part 4: Spatial sensitivity (delta JSD = shuffled - baseline)
 methods  <- c("CARD", "SPADE")
 datasets <- intersect(dataset_order, as.character(unique(scalar_df$dataset)))
 
@@ -256,9 +259,9 @@ delta_seed_df <- do.call(rbind, lapply(method_order, function(m) {
     d_jsd <- as.numeric(metrics[[i_shuf]]$spot_jsd[spots]) -
              as.numeric(metrics[[i_base]]$spot_jsd[spots])
     data.frame(
-      method           = factor(m, levels = method_order),
-      seed             = s,
-      mean_delta_jsd   = mean(d_jsd, na.rm = TRUE),
+      method         = factor(m, levels = method_order),
+      seed           = s,
+      mean_delta_jsd = mean(d_jsd, na.rm = TRUE),
       stringsAsFactors = FALSE
     )
   }))
@@ -270,35 +273,21 @@ p4_vs0 <- do.call(rbind, lapply(method_order, function(m) {
   pval <- suppressWarnings(wilcox.test(vals, mu = 0, alternative = "greater")$p.value)
   rng  <- diff(range(delta_seed_df$mean_delta_jsd, na.rm = TRUE))
   data.frame(
-    method           = factor(m, levels = method_order),
-    p_val            = pval,
-    label            = paste0("vs 0: ", fmt_p(pval)),
-    y_pos            = max(vals, na.rm = TRUE) + 0.06 * rng,
+    method = factor(m, levels = method_order),
+    p_val  = pval,
+    label  = paste0("Wilcoxon vs 0\n", fmt_p(pval)),
+    y_pos  = max(vals, na.rm = TRUE) + 0.06 * rng,
     stringsAsFactors = FALSE
   )
 }))
-
-# Secondary test: two-sided paired Wilcoxon (CARD vs SPADE by seed)
-d_card  <- delta_seed_df$mean_delta_jsd[match(seeds_both, delta_seed_df$seed[delta_seed_df$method == "CARD"])]
-d_spade <- delta_seed_df$mean_delta_jsd[match(seeds_both, delta_seed_df$seed[delta_seed_df$method == "SPADE"])]
-p4_pair <- suppressWarnings(wilcox.test(d_card, d_spade, paired = TRUE)$p.value)
-p4_rng  <- diff(range(delta_seed_df$mean_delta_jsd, na.rm = TRUE))
 
 p_delta_box <- ggplot(delta_seed_df, aes(x = method, y = mean_delta_jsd, fill = method)) +
   geom_boxplot(outlier.shape = NA, width = 0.55) +
   geom_jitter(width = 0.12, size = 1.6, alpha = 0.8) +
   geom_hline(yintercept = 0, linetype = "dashed", color = "grey40") +
   geom_text(data = p4_vs0, aes(x = method, y = y_pos, label = label),
-            inherit.aes = FALSE, size = 3.1) +
-  geom_segment(aes(x = 1, xend = 2,
-                   y = max(mean_delta_jsd, na.rm = TRUE) + 0.16 * p4_rng,
-                   yend = max(mean_delta_jsd, na.rm = TRUE) + 0.16 * p4_rng),
-               inherit.aes = FALSE, linewidth = 0.4) +
-  annotate("text", x = 1.5,
-           y = max(delta_seed_df$mean_delta_jsd, na.rm = TRUE) + 0.22 * p4_rng,
-           label = paste0("CARD vs SPADE: ", fmt_p(p4_pair)),
-           size = 3.2, fontface = "bold") +
-  labs(x = NULL, y = "Mean delta JSD (shuffled - baseline, bits)", fill = "Method") +
+            inherit.aes = FALSE, size = 3.0, vjust = 0) +
+  labs(x = "Method", y = "Mean Spot-Level \u0394JSD (bits)", fill = "Method") +
   theme_bw()
 
 # Seed-1 spatial delta-JSD maps (CARD vs SPADE)
@@ -310,11 +299,11 @@ delta_map_df <- do.call(rbind, lapply(method_order, function(m) {
   d_jsd  <- as.numeric(metrics[[i_shuf]]$spot_jsd[spots]) -
             as.numeric(metrics[[i_base]]$spot_jsd[spots])
   data.frame(
-    method           = factor(m, levels = method_order),
-    spot             = spots,
-    x                = coords[, 1],
-    y                = coords[, 2],
-    delta_jsd        = d_jsd,
+    method    = factor(m, levels = method_order),
+    spot      = spots,
+    x         = coords[, 1],
+    y         = coords[, 2],
+    delta_jsd = d_jsd,
     stringsAsFactors = FALSE
   )
 }))
@@ -324,15 +313,15 @@ p_delta_map <- ggplot(delta_map_df, aes(x, y, fill = delta_jsd)) +
   geom_tile() +
   coord_equal() +
   facet_wrap(~ method, ncol = 2) +
-  scale_fill_gradient2(low = "#2166ac", mid = "white", high = "#b2182b",
-                       midpoint = 0, limits = c(-d_lim, d_lim), name = "Delta JSD") +
+  scale_fill_viridis_c(option = "plasma", limits = c(-d_lim, d_lim), name = "\u0394JSD (bits)") +
   theme_void() +
   theme(strip.text = element_text(face = "bold"))
 
 if (!is.null(outputs[["reporting.spatial_sensitivity_plot"]])) {
   ggsave(outputs[["reporting.spatial_sensitivity_plot"]],
-         (p_delta_box | p_delta_map) + plot_layout(widths = c(1, 1.8)),
-         width = 11.5, height = 4.8, dpi = 300)
+         ((p_delta_box | p_delta_map) + plot_layout(widths = c(1, 1.8))) &
+           plot_annotation(title = "Sensitivity to Spatial Information"),
+         width = 11.5, height = 5.1, dpi = 300)
 }
 
 # 6. Part 5: Spatial maps (seed 1 only, kept in original structure) ----------
