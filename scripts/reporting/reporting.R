@@ -15,8 +15,15 @@ suppressPackageStartupMessages({
 
 # 1. Arguments ----------------------------------------------------------------
 args       <- commandArgs(trailingOnly = TRUE)
-from_files <- args[which(args == "--from-files") + 1]
-kv         <- args[which(args == "--output") + 1]
+from_idx   <- which(args == "--from-files") + 1L
+from_idx   <- from_idx[from_idx <= length(args)]
+stopifnot(length(from_idx) == 1L)
+from_files <- args[from_idx[1L]]
+
+out_idx    <- which(args == "--output") + 1L
+out_idx    <- out_idx[out_idx <= length(args)]
+kv         <- args[out_idx]
+stopifnot(length(kv) > 0L)
 outputs    <- setNames(sub("^[^=]*=", "", kv), sub("=.*", "", kv))
 
 # 2. Find the input files -----------------------------------------------------
@@ -28,7 +35,12 @@ metrics_files <- vapply(manifest$members,
 method_dirs <- dirname(dirname(metrics_files))
 pred_files  <- file.path(method_dirs, "proportions.rds")
 gt_files    <- file.path(dirname(method_dirs), "GT.rds")
-stopifnot(length(metrics_files) > 0, file.exists(pred_files, gt_files))
+stopifnot(
+  length(metrics_files) > 0L,
+  all(file.exists(metrics_files)),
+  all(file.exists(pred_files)),
+  all(file.exists(gt_files))
+)
 
 # 3. Collect the numbers ------------------------------------------------------
 metrics <- lapply(metrics_files, readRDS)
@@ -224,7 +236,7 @@ seed1 <- function(ds, method) {
   i <- which(as.character(scalar_df$dataset) == ds &
                as.character(scalar_df$method) == method &
                scalar_df$seed == 1L)
-  stopifnot(length(i) == 1)
+  stopifnot(length(i) == 1L)
   i
 }
 
@@ -239,7 +251,7 @@ delta_seed_df <- do.call(rbind, lapply(method_order, function(m) {
                       as.character(scalar_df$method) == m & scalar_df$seed == s)
     i_shuf <- which(as.character(scalar_df$dataset) == "shuffled" &
                       as.character(scalar_df$method) == m & scalar_df$seed == s)
-    if (length(i_base) != 1 || length(i_shuf) != 1) return(NULL)
+    if (length(i_base) != 1L || length(i_shuf) != 1L) return(NULL)
     spots <- names(metrics[[i_base]]$spot_jsd)
     d_jsd <- as.numeric(metrics[[i_shuf]]$spot_jsd[spots]) -
              as.numeric(metrics[[i_base]]$spot_jsd[spots])
@@ -398,6 +410,7 @@ for (ds in datasets) {
 }
 
 # 7. Save the data behind all figures -----------------------------------------
+stopifnot(!is.null(outputs[["reporting.data"]]))
 saveRDS(list(
   per_run        = scalar_df,
   per_celltype   = celltype_df,
