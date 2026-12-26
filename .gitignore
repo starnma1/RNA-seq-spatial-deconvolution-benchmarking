@@ -4,6 +4,8 @@
 .Rproj.user
 .RData
 .Rhistory
+.Rprofile
+STA426_project.Rproj
 
 # Large Data files to Ignore
 *.rds
