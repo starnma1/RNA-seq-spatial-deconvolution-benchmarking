@@ -22,6 +22,12 @@ format:
     colorlinks: true             # clickable references and links
     fig-width: 6.5
     fig-height: 4
+    fig-cap-location: bottom
+    include-in-header:
+      text: |
+        \setkomafont{caption}{\small}
+        \setkomafont{captionlabel}{\small\bfseries}
+        \setcapindent{0pt}
     keep-tex: false              # delete the intermediate .tex after rendering
   html:
     toc: true
@@ -34,7 +40,16 @@ execute:
   message: false
 
 editor: visual
+
+crossref:
+  fig-title: "Figure"
+  title-delim: "."
 ---
+
+```{r}
+#| include: false
+reticulate::use_condaenv("sta426", required = TRUE)
+```
 
 ## Introduction
 
@@ -50,9 +65,284 @@ Early deconvolution methods were designed to estimate cell-type proportions from
 
 ### Approach, Questions and Hypotheses'
 
-In this report, we introduce a benchmark of two spatially aware cell-type deconvolution methods for spatial transcriptomic data, CARD \[\@ma_spatially_2022\] and SPADE \[\@lu_spade:\_2024\]. Thus far, both methods have been evaluated mainly by their own authors, on data where their spatial assumptions hold and conditions are somewhat idealized. We aim to determine to what extent such spatially informed methods improve spot-level cell-type deconvolution, and how much information their spatial components truly contribute. To achieve this, we built a benchmark that assesses the methods along two axes: tissue complexity and spatial structure. To ensure a controlled benchmark, we simulated synthetic data from an annotated breast cancer scRNA-seq dataset \[\@wu_single-cell_2021\], which allows us to compare our results against a known ground truth. First, we asked how well either method performs on a baseline heterogeneous tumour sample, resembling a realistic clinical application. Secondly, we asked how the accuracy of the estimated cell-type proportions changes when additional cell types are added. Lastly, we investigated to what extent either method relies on spatial context, by comparing its performance on the original data with a version in which the spot coordinates were randomly shuffled.
+In this report, we introduce a benchmark of two spatially aware cell-type deconvolution methods for spatial transcriptomic data, CARD [@ma_spatially_2022] and SPADE [@lu_spade:_2024]. Thus far, both methods have been evaluated mainly by their own authors, on data where their spatial assumptions hold and conditions are somewhat idealized. We aim to determine to what extent such spatially informed methods improve spot-level cell-type deconvolution, and how much information their spatial components truly contribute. To achieve this, we built a benchmark that assesses the methods along two axes: tissue complexity and spatial structure. To ensure a controlled benchmark, we simulated synthetic data from an annotated breast cancer scRNA-seq dataset [@wu_single-cell_2021], which allows us to compare our results against a known ground truth. First, we asked how well either method performs on a baseline heterogeneous tumour sample, resembling a realistic clinical application. Secondly, we asked how the accuracy of the estimated cell-type proportions changes when additional cell types are added. Lastly, we investigated to what extent either method relies on spatial context, by comparing its performance on the original data with a version in which the spot coordinates were randomly shuffled.
+
+{{< pagebreak >}}
 
 ## Methodology
+
+```{python}
+#| label: fig-simulation
+#| results: hide
+#| fig-cap: "Overview of the benchmark design. (A) Patients from the Wu et al. (2021) breast cancer scRNA-seq dataset were randomly split into two halves: one half was used to build the simulated spots and their ground truth, and the other half served as the scRNA-seq reference for CARD and SPADE. (B) Simplified tissue layout. Spots were arranged on a 50 × 60 (rows x columns) grid divided into four tissue zones; each spot is coloured by its dominant zone. (C) Construction of a single spot. The spot's zone defines its expected cell-type composition, from which 5–15 cells are drawn at random. Their counts are summed to give the spot's expression profile, and the realised cell-type fractions form the ground truth (see Methods). (D–F) True cancer epithelial proportion per spot in the baseline (D), complex (E) and shuffled (F) datasets."
+#| 
+#| 
+#| fig-width: 7.2
+#| fig-height: 5.6
+
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.colors import ListedColormap
+from matplotlib.patches import Patch, Circle, FancyBboxPatch
+
+rng = np.random.default_rng(1)   # random number generator with a fixed seed
+plt.rcParams.update({"font.size": 7.5, "axes.titlesize": 8.5})
+
+## 1. Parameters (copied from baseline.R / complex.R) ---------------------------
+
+n_rows = 50          # y = depth
+n_cols = 60          # x = lateral
+epi_depth = 6        # mean depth of the epithelium band
+smooth = 0.8         # width of the zone transitions
+tumor_cx = 34        # tumour centre x
+tumor_cy = 25        # tumour centre y
+tumor_r0 = 9.5       # base tumour radius
+
+# Zone compositions: one row per zone (normal_epi, stroma_bg, peritumoral, tumor_core)
+# Baseline columns: Cancer Epithelial, CAFs, T-cells, Endothelial
+zone_means_base = np.array([
+    [0.00, 0.72, 0.10, 0.18],
+    [0.00, 0.66, 0.16, 0.18],
+    [0.20, 0.44, 0.24, 0.12],
+    [0.80, 0.11, 0.06, 0.03]])
+
+# Complex columns: Endo, CAFs, PVL, B, T, Myeloid, Normal Epi, Plasma, Cancer Epi
+zone_means_cplx = np.array([
+    [0.02, 0.03, 0.02, 0.02, 0.04, 0.03, 0.82, 0.02, 0.00],
+    [0.12, 0.46, 0.13, 0.05, 0.11, 0.11, 0.02, 0.00, 0.00],
+    [0.09, 0.22, 0.08, 0.08, 0.12, 0.14, 0.03, 0.06, 0.18],
+    [0.02, 0.08, 0.02, 0.02, 0.04, 0.05, 0.00, 0.01, 0.76]])
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+## 2. Zone weights for every spot (same maths as build_design in baseline.R) -----
+
+weights = np.zeros((n_rows, n_cols, 4))   # 4 zone weights per spot
+
+for y in range(1, n_rows + 1):
+    for x in range(1, n_cols + 1):
+        # wavy edge of the epithelium band
+        epi_y = epi_depth + 1.2 * np.sin(2 * np.pi * x / 9) + 0.6 * np.sin(2 * np.pi * x / 23 + 1)
+
+        # distance to the tumour centre, relative to a lumpy radius
+        dx = x - tumor_cx
+        dy = (y - tumor_cy) / 1.15
+        theta = np.arctan2(dy, dx)
+        radius = tumor_r0 * (1 + 0.22 * np.sin(3 * theta + 0.6)
+                               + 0.14 * np.cos(5 * theta - 1.1)
+                               + 0.08 * np.sin(7 * theta + 2.0))
+        d = np.sqrt(dx ** 2 + dy ** 2) / radius     # < 1 inside the tumour
+
+        w = np.array([
+            sigmoid((epi_y - y) / smooth),                 # normal epithelium
+            0.25,                                          # stroma (background)
+            np.exp(-0.5 * ((d - 1.16) / 0.20) ** 2),       # peritumoral ring
+            sigmoid((1 - d) / (0.25 * smooth))])           # tumour core
+
+        weights[y - 1, x - 1] = w / w.sum()                # make them sum to 1
+
+## 3. Ground truth per spot: sample 5-15 cells, keep the fractions ---------------
+
+def simulate_gt(zone_means, cell_type):
+    """Fraction of one cell type in every spot."""
+    fraction = np.zeros((n_rows, n_cols))
+    for y in range(n_rows):
+        for x in range(n_cols):
+            expected = weights[y, x] @ zone_means          # expected proportions
+            n_cells = rng.integers(5, 16)                  # 5 to 15 cells
+            counts = rng.multinomial(n_cells, expected / expected.sum())
+            fraction[y, x] = counts[cell_type] / n_cells
+    return fraction
+
+cancer_base = simulate_gt(zone_means_base, cell_type=0)   # Cancer Epi = column 0
+cancer_cplx = simulate_gt(zone_means_cplx, cell_type=8)   # Cancer Epi = column 8
+
+# Shuffled: same spots as baseline, positions randomly permuted
+cancer_shuf = rng.permutation(cancer_base.flatten()).reshape(n_rows, n_cols)
+
+# Dominant zone per spot (for panel B)
+zones = weights.argmax(axis=2)
+
+## 4. Colours and small drawing helpers ------------------------------------------
+
+zone_names  = ["Normal epithelium", "Stroma", "Peritumoral", "Tumour core"]
+zone_colors = ["#F1D7A0", "#C9DDC1", "#E59A84", "#8C3B4A"]
+
+ct_names  = ["Cancer epi.", "CAFs", "T-cells", "Endothelial"]
+ct_colors = ["#8C3B4A", "#6A9C89", "#3D5A80", "#E9A23B"]
+
+spot_color = "#C8553D"    # everything about the spot donors
+ref_color  = "#3D7A5F"    # everything about the reference donors
+grey = "#555555"
+
+def box(ax, x, y, w, h, text, color, bold=False):
+    """Rounded box with centred text. (x, y) is the centre."""
+    ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h,
+                                boxstyle="round,pad=0.01,rounding_size=0.04",
+                                fc=color, ec="none", alpha=0.15))
+    ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h,
+                                boxstyle="round,pad=0.01,rounding_size=0.04",
+                                fc="none", ec=color, lw=1))
+    ax.text(x, y, text, ha="center", va="center", fontweight="bold" if bold else "normal")
+
+def arrow(ax, start, end, text=""):
+    """Grey arrow from start to end, with optional text next to it."""
+    ax.annotate("", xy=end, xytext=start,
+                arrowprops=dict(arrowstyle="-|>", color=grey, lw=1, mutation_scale=8))
+    if text:
+        mid_x = (start[0] + end[0]) / 2
+        mid_y = (start[1] + end[1]) / 2
+        ax.text(mid_x + 0.04, mid_y, text, va="center", fontsize=6.5, color=grey, style="italic")
+
+def stacked_bar(ax, x, y, w, h, fractions, label):
+    """Horizontal bar split into cell-type colours."""
+    left = x
+    for f, c in zip(fractions, ct_colors):
+        ax.add_patch(plt.Rectangle((left, y), w * f, h, fc=c, ec="white", lw=0.5))
+        left += w * f
+    ax.text(x - 0.03, y + h / 2, label, ha="right", va="center", fontsize=6.5)
+
+def drawing_panel(ax, title):
+    """Empty panel with coordinates 0-1, for boxes and arrows."""
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.set_aspect("equal")
+    ax.set_anchor("N")
+    ax.axis("off")
+    ax.set_title(title, loc="left", fontweight="bold")
+
+## 5. Figure layout --------------------------------------------------------------
+
+fig = plt.figure(figsize=(7.2, 5.6))
+fig.subplots_adjust(left=0.03, right=0.97, top=0.95, bottom=0.16)
+outer = fig.add_gridspec(2, 1, height_ratios=[1.1, 1], hspace=0.32)
+top = outer[0].subgridspec(1, 3, wspace=0.22)
+bottom = outer[1].subgridspec(1, 3, wspace=0.12)
+
+# ---- A: data source and donor split
+a = fig.add_subplot(top[0])
+drawing_panel(a, "A  Data and donor split")
+
+box(a, 0.5, 0.86, 0.86, 0.16, "Wu et al. (2021)\nbreast cancer scRNA-seq", grey)
+
+# a row of 8 'patients'; left half builds spots, right half is the reference
+for i in range(8):
+    color = spot_color if i < 4 else ref_color
+    a.add_patch(Circle((0.12 + i * 0.108, 0.60), 0.035, fc=color, ec="white"))
+a.text(0.5, 0.69, "patients (random split)", ha="center", fontsize=6.5, color=grey)
+
+arrow(a, (0.28, 0.54), (0.25, 0.38))
+arrow(a, (0.72, 0.54), (0.75, 0.38))
+box(a, 0.24, 0.25, 0.44, 0.2, "Spot donors\n→ build spots", spot_color)
+box(a, 0.76, 0.25, 0.44, 0.2, "Reference\ndonors → ref.\nfor CARD/SPADE", ref_color)
+a.text(0.5, 0.04, "≥ 50 cells per type on each side", ha="center", fontsize=6.5, color=grey)
+
+# ---- B: tissue layout
+b = fig.add_subplot(top[1])
+b.imshow(zones, cmap=ListedColormap(zone_colors), vmin=0, vmax=3, origin="lower")
+b.set_title("B  Tissue layout", loc="left", fontweight="bold")
+b.set_xticks([])
+b.set_yticks([])
+b.set_xlabel("50 × 60 spots", fontsize=6.5, color=grey)
+b.set_anchor("N")
+legend_items = [Patch(color=c, label=n) for c, n in zip(zone_colors, zone_names)]
+b.legend(handles=legend_items, loc="upper center", bbox_to_anchor=(0.5, -0.12),
+         ncol=2, frameon=False, fontsize=6.5, handlelength=1, columnspacing=1)
+
+# ---- C: building one spot (example: a peritumoral spot)
+c = fig.add_subplot(top[2])
+drawing_panel(c, "C  Building one spot")
+
+# 1. expected proportions of the zone
+stacked_bar(c, 0.38, 0.84, 0.58, 0.07, zone_means_base[2], "expected\nmix")
+
+# 2. the spot: 10 sampled cells
+arrow(c, (0.67, 0.81), (0.67, 0.68), "draw 5–15 cells")
+c.add_patch(Circle((0.67, 0.54), 0.12, fc="#F5F5F5", ec=grey, lw=0.8))
+cells = [0, 0, 1, 1, 1, 1, 2, 2, 3, 3]          # cell types of the 10 cells
+for k, ct in enumerate(cells):
+    angle = 2 * np.pi * k / len(cells)
+    r = 0.065 if k % 2 else 0.08
+    c.add_patch(Circle((0.67 + r * np.cos(angle), 0.54 + r * np.sin(angle)), 0.021,
+                       fc=ct_colors[ct], ec="white", lw=0.4))
+c.text(0.49, 0.54, "real cells\nfrom spot\ndonors", ha="right", va="center", fontsize=6.5, color=grey)
+
+# 3. outputs: summed counts and realised fractions
+arrow(c, (0.67, 0.41), (0.67, 0.29), "sum counts")
+c.text(0.35, 0.17, "spot\nexpression", ha="right", va="center", fontsize=6.5)
+genes = [0.6, 1.4, 0.3, 0.9, 1.8, 0.5, 1.1, 0.4, 1.6, 0.7, 1.2, 0.3, 0.8, 1.0, 0.5]
+for g, value in enumerate(genes):
+    c.add_patch(plt.Rectangle((0.38 + g * 0.039, 0.13), 0.028, 0.06 * value, fc=grey, ec="none"))
+stacked_bar(c, 0.38, 0.02, 0.58, 0.07, [0.2, 0.4, 0.2, 0.2], "ground\ntruth")
+
+# cell-type legend for C
+ct_items = [Patch(color=col, label=n) for col, n in zip(ct_colors, ct_names)]
+c.legend(handles=ct_items, loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=2,
+         frameon=False, fontsize=6.5, handlelength=1, columnspacing=1)
+
+# ---- D, E, F: the three datasets
+maps   = [cancer_base, cancer_cplx, cancer_shuf]
+titles = ["D  Baseline", "E  Complex", "F  Shuffled"]
+notes  = ["4 cell types", "9 cell types, same layout", "baseline, coordinates permuted"]
+
+for i in range(3):
+    m = fig.add_subplot(bottom[i])
+    im = m.imshow(maps[i], cmap="viridis", vmin=0, vmax=1, origin="lower")
+    m.set_title(titles[i], loc="left", fontweight="bold")
+    m.set_xlabel(notes[i], fontsize=6.5, color=grey)
+    m.set_xticks([])
+    m.set_yticks([])
+    m.set_anchor("N")
+
+cbar_ax = fig.add_axes([0.35, 0.085, 0.3, 0.012])
+cbar = fig.colorbar(im, cax=cbar_ax, orientation="horizontal", ticks=[0, 0.5, 1])
+cbar.set_label("True cancer epithelial proportion per spot", fontsize=7, color=grey)
+
+plt.show()
+```
+
+- Reference data
+
+  - what cell types
+
+  - why this dataset
+
+  - how did they obtain it
+
+- Patient level split
+
+  - how we did this
+
+  - rationale
+
+- Ground Truth tissue design
+
+  - how we did this
+
+  - rationale
+
+- Spot simulation
+
+  - how we did this
+
+  - A figure showing the realized ground truth
+
+- Explain Deconvolution methods
+
+  - everything about CARD
+
+  - everything about SPADE
+
+- Evaluation metrics
+
+  - just explain all of them
+
+- Omnibenchmark
+
+  - how we did the whole thing
+
+{{< pagebreak >}}
 
 ## Results
 
@@ -80,6 +370,10 @@ The tools Claude (Anthropic Opus 5.5) and Gemini (Google XX) were used for the f
 - Assisted in configuring the final benchmark yaml file, mainly with defining how to integrate one remote repo with correct entry points.
 
 - AI was used as a form of "grammarly" or structure corrector for the text of the report, all ideas are authors own however spelling, structure and readability were improved with claude.
+
+- AI created figure 1 after providing it with the specifics, which included the code for creating both baseline and complex tissue to know how we decided on the ground truth specs.
+
+- AI helped define the yaml specs for the entire document.
 
 ## Statement of Responsibility
 
