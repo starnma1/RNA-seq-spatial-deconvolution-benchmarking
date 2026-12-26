@@ -1,9 +1,11 @@
-# Simulated data with known ground truth: complex tumor (9 major cell types)
+# Simulated data with known ground truth: baseline tumor (major cell types)
 #
 # Input : reference SCE
 # Output: data/GT/<condition>_GT.rds and data/SPE/<condition>_SPE.rds
 #
-# Same multi-lobed geometry as baseline, but with 9 cell types instead of 6.
+# --shuffle TRUE builds the exact same baseline (same seed), then randomly permutes
+# the spot coordinates: expression + GT stay attached to each spot, only positions
+# move.
 
 
 # Load libraries
@@ -30,20 +32,23 @@ cli_args <- if (length(i_out)) raw_args[-c(i_out, i_out + 1)] else raw_args
 out_path <- function(id, fallback) if (!is.na(ob_out[id])) unname(ob_out[id]) else fallback
 
 opt <- parse_args(OptionParser(option_list = list(
-  make_option("--reference_file", default = "data/ref_transcriptomic_profiles/tumour_counts.rds", help = "reference file (SCE) location"),
+  make_option("--ref.counts", default = "data/ref_transcriptomic_profiles/tumour_counts.rds", help = "reference SCE (.rds)"),
   make_option("--output_dir_GT", default = "data/GT/", help = "write Ground Truth path here"),
   make_option("--output_dir_SPE", default = "data/SPE/", help = "write SPE path here"),
   make_option("--output_dir", default = NA, help = "omnibenchmark: write GT + SPE both here (overrides the two above)"),
-  make_option("--name", default = "complex", help = "what the file will be named"),
+  make_option("--name", default = NA, help = "what the file will be named (default: baseline, or shuffled with --shuffle TRUE)"),
+  make_option("--shuffle", default = FALSE, type = "logical", help = "For shuffled data TRUE"),
   make_option("--seed", default = 1, type = "integer", help = "give random seed")
 )), args = cli_args)
 
-# Under omnibenchmark: fixed dataset name (used as label downstream)
-if (length(ob_out)) opt$name <- "complex"
+# No name given: baseline, or shuffled when --shuffle TRUE (so a shuffled run never overwrites baseline)
+if (is.na(opt$name)) opt$name <- if (isTRUE(opt$shuffle)) "shuffled" else "baseline"
+# Under omnibenchmark: fixed dataset names (used as labels downstream)
+if (length(ob_out)) opt$name <- if (isTRUE(opt$shuffle)) "shuffled" else "baseline"
 
 # Set the configurations
 cfg <- list(
-  condition  = opt$name,  # complex str
+  condition  = opt$name,  # Baseline or shuffled str
   n_rows     = 50,        # y-dim of grid (depth)
   n_cols     = 60,        # x-dim of grid (lateral)
   epi_depth  = 6,         # mean epidermis depth (rows)
@@ -51,32 +56,28 @@ cfg <- list(
   tumor_cx   = 34,        # tumor center x (lateral)
   tumor_cy   = 25,        # tumor center y (depth)
   tumor_r0   = 9.5,       # base tumor radius
-  ref_file   = opt$reference_file,
+  ref_file   = opt$ref.counts, # file storing reference transcriptomic profiles
   label_col  = "celltype_major",   # colData column with cell type names
   sample_col = "patient",         # colData column used to split samples (spots vs. reference)
   min_cells  = 50,                 # min. cells per cell type on each side of the split
   gt_dir     = if (is.na(opt$output_dir)) opt$output_dir_GT  else opt$output_dir,
   spe_dir    = if (is.na(opt$output_dir)) opt$output_dir_SPE else opt$output_dir,
-  seed       = opt$seed
+  seed       = opt$seed,
+  shuffle    = isTRUE(opt$shuffle)
 )
 
 # Define necessary paras
-cell_types <- c(
-  "Endothelial", "CAFs", "PVL",
-  "B-cells", "T-cells", "Myeloid",
-  "Normal Epithelial", "Plasmablasts", "Cancer Epithelial"
-)
+cell_types <- c("Cancer Epithelial", "CAFs", "T-cells", "Endothelial")
 
-# Rows = zones, Columns = cell types
+# Columns: Cancer Epithelial, CAFs, T-cells, Endothelial
 zone_means <- rbind(
-  # Endo,  CAFs,  PVL,   B,     T,     Myel,  NormEpi, Plasma, CancEpi
-  normal_epi  = c(0.02, 0.03, 0.02, 0.02, 0.04, 0.03,  0.82,   0.02,   0.00),
-  stroma_bg   = c(0.12, 0.46, 0.13, 0.05, 0.11, 0.11,  0.02,   0.00,   0.00),
-  peritumoral = c(0.09, 0.22, 0.08, 0.08, 0.12, 0.14,  0.03,   0.06,   0.18),
-  tumor_core  = c(0.02, 0.08, 0.02, 0.02, 0.04, 0.05,  0.00,   0.01,   0.76)
+  normal_epi  = c(0.00, 0.72, 0.10, 0.18),
+  stroma_bg   = c(0.00, 0.66, 0.16, 0.18),
+  peritumoral = c(0.20, 0.44, 0.24, 0.12),
+  tumor_core  = c(0.80, 0.11, 0.06, 0.03)
 )
-
 colnames(zone_means) <- cell_types
+
 
 # Every zone must be a proper composition (no negatives, sums to 1)
 stopifnot(all(zone_means >= 0), all(abs(rowSums(zone_means) - 1) < 1e-8))
@@ -226,6 +227,15 @@ dimnames(Y) <- list(rownames(sce), spot_id)
 rownames(coords) <- spot_id
 coords_mat <- as.matrix(coords)
 
+# Optional: shuffle spot positions (destroys spatial structure, keeps everything else)
+# Done last, so everything above is identical with or without --shuffle
+permutation <- NULL
+if (cfg$shuffle) {
+  permutation <- sample(seq_len(n_spots))
+  coords_mat  <- coords_mat[permutation, , drop = FALSE]
+  rownames(coords_mat) <- spot_id
+}
+
 spe <- SpatialExperiment(
   assays = list(counts = Y),
   spatialCoords = coords_mat
@@ -252,6 +262,7 @@ gt_bundle <- list(
   zone_means   = zone_means,        # zone-level cell-type composition profiles
   n_cells      = setNames(n_cells, spot_id),
   sample_split = sample_split,    # which samples built the spots / the reference
+  permutation  = permutation,     # NULL, or the coordinate permutation if shuffled
   cell_types   = cell_types,
   cfg          = cfg
 )
