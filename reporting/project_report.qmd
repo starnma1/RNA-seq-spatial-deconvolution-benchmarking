@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ---
 title: "Does Space Help?"
 subtitle: "Benchmarking Spatially Aware Cell-Type Deconvolution (CARD vs. SPADE) Across Tissue Complexity and Spatial Structure using Omnibenchmark"
