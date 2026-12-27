@@ -51,6 +51,12 @@ editor: visual
 ```{r}
 #| include: false
 reticulate::use_condaenv("sta426", required = TRUE)
+
+
+suppressPackageStartupMessages({
+  library(tidyverse)
+  library(SingleCellExperiment)
+})
 ```
 
 # Introduction
@@ -73,16 +79,58 @@ In this report, we introduce a benchmark of two spatially aware cell-type deconv
 
 # Methodology
 
-## Data
+## Data {#sec-data}
 
-## Pipeline Overview
+```{r}
+#| label: data-exploration
+#| include: false
+#| cache: true
+
+wd <- "../"
+
+# Load reference dataset
+dd <- readRDS(paste0(wd, "data/ref_transcriptomic_profiles/tumour_counts.rds"))
+
+# Patients, cells, genes
+n_patients <- length(unique(dd$patient))
+n_cells    <- format(ncol(dd), big.mark = ",")
+n_genes    <- format(nrow(dd), big.mark = ",")
+
+# Cell types
+complex_cell_types    <- unique(dd$celltype_major)
+baseline_cell_types   <- c("Cancer Epithelial", "CAFs", "T-cells", "Endothelial")
+extra_cell_types      <- setdiff(complex_cell_types, baseline_cell_types)
+n_cell_types          <- length(complex_cell_types)
+n_baseline_cell_types <- length(baseline_cell_types)
+
+# Patient split (stored by the data generation scripts)
+gt_b <- readRDS(paste0(wd, "data/GT/baseline_GT.rds"))
+gt_c <- readRDS(paste0(wd, "data/GT/complex_GT.rds"))
+n_spot_patients <- length(gt_b$sample_split$spots)
+n_ref_patients  <- length(gt_b$sample_split$reference)
+
+# Remove big objects from cache
+rm(dd, gt_b, gt_c)
+```
+
+
+The data is a human breast cancer single cell RNA-seq atlas published by @wu_single-cell_2021 (GEO: GSE176078). The obtained dataset contains `r n_cells` cells and `r n_genes` features from `r n_patients` patients, provided as raw counts before filtering or normalization. Cells are annotated into `r n_cell_types` major cell types: `r knitr::combine_words(complex_cell_types)`. The minor cell type annotation was also included in the original dataset, however was not utilised in the benchmarking.
+
+To mimic a realistic setting, in which the reference and the tissue originate from different individuals, as is often the case in spatial transcriptomic experiments, patients were randomly split into two halves: `r n_spot_patients` patients served as spot donors, whose cells were used to construct the simulated spots and their ground truth (see @sec-simulation), and `r n_ref_patients` patients served as reference donors, whose cells formed the single-cell reference for CARD and SPADE. Each cell type was required to be represented by at least 50 cells on both sides of the split, and the same patient split was used for all datasets. 
+
+
+## Simulation of Spatial Data {#sec-simulation}
+
+Real spatial transcriptomics data lack known cell-type proportions per spot. To evaluate cell-type deconvolution methods, we therefore simulated spot-level data from the spot-donor subset of the breast cancer scRNA-seq dataset, which provides a known ground truth (@fig-simulation A). Spots were arranged on a grid of 50 rows × 60 columns (3,000 spots), designed to resemble a simplified breast tumour biopsy. The tissue layout contained four zones: normal epithelium, stroma, the peritumoral rim and the tumour core (@fig-simulation B). Each zone was assigned a fixed, manually defined expected cell-type composition (@tbl-zones-complex, @tbl-zones-baseline). For example, the tumour core consists mainly of cancer epithelial cells, whereas the stroma contains mainly CAFs. Each spot was given a weight for each zone, describing how strongly it belongs to that zone. These weights change smoothly across the tissue, so the further a spot lies from the tumour core, the less it belongs to it. A spot at the border of the tumour core might, for example, belong 60% to the tumour core and 40% to the peritumoral rim. The spot's expected cell-type composition was then obtained by blending the zone compositions according to these weights. Using this expected composition, we drew 5–15 cells per spot, sampled a real cell of each drawn type from the spot donors and summed their counts to obtain the spot's expression profile. The realised cell-type fractions of these cells formed the ground truth (@fig-simulation C). 
+
+Using this procedure, we generated three datasets: baseline, complex and shuffled. The baseline dataset contained only r n_baseline_cell_types major cell types of the tumor micro-environment (`r knitr::combine_words(baseline_cell_types)`). The complex dataset was generated on the same layout but included additional cell types (`r knitr::combine_words(extra_cell_types)`), with zone compositions defined for all r n_cell_types cell types (see Appendix). The shuffled dataset is identical to the baseline dataset, except that the spot coordinates were randomly permuted after dataset generation to remove any spatial structure. In other words, each spot in the shuffled dataset keeps its expression profile and ground truth, but no longer has any relationship with its neighbors. All datasets were generated with a fixed random seed, and the resulting ground-truth proportions of cancer epithelial cells are shown in @fig-simulation D–F.
+
 
 ```{python}
 #| label: fig-simulation
+#| fig-pos: "t"
 #| results: hide
 #| fig-cap: "Overview of the benchmark design. (A) Patients from the Wu et al. (2021) breast cancer scRNA-seq dataset were randomly split into two halves: one half was used to build the simulated spots and their ground truth, and the other half served as the scRNA-seq reference for CARD and SPADE. (B) Simplified tissue layout. Spots were arranged on a 50 × 60 grid divided into four tissue zones; each spot is coloured by its dominant zone. (C) Construction of a single spot. The spot's zone defines its expected cell-type composition, from which 5–15 cells are drawn at random. Their counts are summed to give the spot's expression profile, and the realised cell-type fractions form the ground truth (see Methods). (D–F) True cancer epithelial proportion per spot in the baseline (D), complex (E) and shuffled (F) datasets."
-#| fig-width: 5
-#| fig-height: 3
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -306,35 +354,36 @@ cbar.set_label("True cancer epithelial proportion per spot", fontsize=7, color=g
 plt.show()
 ```
 
-
-## Ground Truth Simulation and Patient Split
-
 ## Deconvolution Methods
+
+As mentioned in @sec-data, the breast cancer scRNA-seq dataset was split to spot donors used for creating the ground truth (see @sec-simulation) and the reference donors used in the deconvolution. To reduce computational cost, at most 500 cells of each cell type were randomly sampled from the reference donors in each run.
 
 ### SPADE
 
+The first method we benchmarked is SPAtial DEconvolution (SPADE), published by @lu_spade:_2024. This spatially aware cell-type deconvolution method works in three steps. First, SPADE identifies spatial domains within the tissue using the graph convolutional network SpaGCN, which groups spots based on their own expression together with that of their spatial neighbors. In our benchmarking, we set the number of domains to be equal to the number of zones we defined in the ground truth (4 domains). Second, it determines which cell types are likely present in each spatial domain. To achieve this, it uses cell-type marker genes, which we identified in the reference with Seurat's FindAllMarkers, and fits a sparse (lasso) regression of the domain's spots on the reference profiles. To keep runtime low, we capped the number of marker genes per cell type at 50. Cell types that contribute little to explaining the domain's expression are dropped, whereas cell types which explain the expression well are kept. Lastly, for each spot, SPADE estimates the mix of the retained cell types' reference profiles that best matches the spot's expression, constrained so that the proportions are non-negative and sum to one. All other parameters were left at their defaults.
+
 ### CARD
 
+The second method we benchmarked is Conditional AutoRegressive-based Deconvolution (CARD), published by @ma_spatially_2022. Unlike SPADE, CARD neither identifies spatial domains nor restricts the cell types per spot; instead, it integrates spatial context through a conditional autoregressive (CAR) model. In essence, CARD builds an average expression profile for each cell type from the reference and estimates the mix of these profiles that best matches each spot's expression. To improve these estimates, CARD assumes that a spot's cell-type proportions are more similar to those of nearby spots than to those of distant ones, and nudges the estimates accordingly. Importantly, the strength of this spatial dependence is learned from the data. If neighbouring spots have similar compositions, CARD relies strongly on them when estimating proportions, whereas if there is little spatial structure, as in the shuffled dataset, the spatial adjustment becomes weaker. CARD was run with its default settings: genes with fewer than 100 counts and spots with fewer than 5 counts were removed, all reference cell types were included, and the donor of each reference cell was provided, which CARD uses to account for variation between donors when building the cell-type profiles.
 
 ## Performance Assessments
 
-The deconvolution performances of CARD and SPADE were benchmarked based on five main aspects.\
-
-First, and independent of deconvolution quuality, the computational requirements of the methods were compared. Due to limited resource availability and project scope, computational cost was constrained to runtime. The Omnibenchmark was run on one single technical setup, so the recorded runtimes are specific to it and may vary with different resources. A Microsoft Surface Pro 9 with an Intel Core i7-1265U CPU model (providing 10 cores and 12 threads) and 16GB RAM, posed the architectural basis. The pipeline was run in Ubuntu CLI (version 24.04.1 LTS) within WSL (version 2.6.3.0), which had access to all 12 logical processors. However, the default amount of WSL-available RAM (7GB) needed to be augmented to 11GB. To avoid competition of jobs intended to run sequentially, the pipeline was run with 1 core. \
-
-Second, deconvolution accuracy was quantified into one global mean error score (MAE) for each dataset and method. Initially, global MAE averaged over cell types and spatial information, was intended to serve as a simple and interpretable metric. Inspection of the obtained results and reflection of the design however revealed a bias from unequal number of cell types between the baseline and the complex datasets, and each spot being a relative composition (i.e., summing to 1). Being robust to these data properties, commonly used in the field [@chen_benchmarking_2025], Mean Spot-Level Jensen-Shannon-Divergence (JSD) was chosen as alternative quantity. It was computed as the mean of the two asymmetric KL-Divergences between a spot's proportion vectors (ground truth and predicted), and the mean vector thereof. The JS-divergences were analyzed both on the individual spot level (for infering impact of spatial information on accuracy, see below) and collapsed to one global mean per dataset and method for a generic performance assessment.\
+The deconvolution performances of CARD and SPADE were benchmarked based on five main aspects. First, and independent of deconvolution quality, the computational requirements of the methods were compared. Due to limited resource availability and project scope, computational cost was constrained to runtime. Second, deconvolution accuracy was quantified into one global mean error score (MAE) for each dataset and method. Initially, global MAE averaged over cell types and spatial information, was intended to serve as a simple and interpretable metric. Inspection of the obtained results and reflection of the design however revealed a bias from unequal number of cell types between the baseline and the complex datasets, and each spot being a relative composition (i.e., summing to 1). Therefore, Mean Spot-level Jensen-Shannon-Divergence (JSD) was chosen as an alternative quantity, as it is robust against these data properties and is commonly used in the field [@chen_benchmarking_2025]. It was computed as the mean of the two asymmetric KL-Divergences between a spot's proportion vectors (ground truth and predicted), and the mean vector thereof. The JS-divergences were analyzed both on the individual spot level (for inferring impact of spatial information on accuracy, see below) and collapsed to one global mean per dataset and method for a generic performance assessment.
 
 Third, the accuracy was evaluated with respect to two specific dimensions: cell type abundance and tissue structure. Distributing the error to the individual cell types and incorporating their abundances into the analysis allowed insight into whether the methods detected rare cell types equally well as abundant ones. Since the baseline and shuffled datasets were identical apart from spatial mapping, one of them was sufficient for this analysis. A significant trend of mean cell-type-level MAE - which was a valid metric here, as the trends were analyzed within simple and complex cell type repertoire, but not between the two - across cell type abundance would indicate dependence of deconvolution accuracy on cell type abundance. Besides qualitative evaluation in scatterplots of error vs abundance, Spearman correlation was tested statistically in the complex setup which yielded enough data for fairly robust inference. Next, the spot's JSD were mapped to their locations in the tissue structure. Notable patterns in the resulting heatmaps would imply that the methods failed more in deconvolving certain tissue structures than other ones.
 
-Fourth, the role of spatial information was evaluated. The analysis was restrained to the simple and shuffled dataset, as the impact of spatial information was proposed be largely equal across varying tissue complexity. A qualitative impression was provided by combining the Spot-Level JS-Divergences with the spatial mapping matrix to show the error within spatial context by means of one heatmap per method. Quantitatively, the difference in Mean Spot-Level JSD between the shuffled and baseline datasets, $\Delta$ JSD, was expected to differ significantly from zero if CARD and SPADE were indeed spatially-aware deconvolution methods.\
+Fourth, the role of spatial information was evaluated. The analysis was restrained to the simple and shuffled dataset, as the impact of spatial information was proposed be largely equal across varying tissue complexity. A qualitative impression was provided by combining the Spot-Level JS-Divergences with the spatial mapping matrix to show the error within spatial context by means of one heatmap per method. Quantitatively, the difference in Mean Spot-Level JSD between the shuffled and baseline datasets, $\Delta$ JSD, was expected to differ significantly from zero if CARD and SPADE were indeed spatially-aware deconvolution methods.
 
-Fifth, heatmaps of the cell type proportions in spatial format concluded the analysis by intuitively (though qualitatively) highlighting differences between ground truths, method accuracies and specifically their variations with tissue complexity and availability of spatial information.\
+Fifth, heatmaps of the cell type proportions in spatial format concluded the analysis by intuitively (though qualitatively) highlighting differences between ground truths, method accuracies and specifically their variations with tissue complexity and availability of spatial information.
 
 Due to the relatively small amount of data, most crucially the number or technical replicates, and potential deviation from normality, statistical testing was performed by means of wilcoxon ranked sum tests.
 
 
 ## Implementation and Reproducibility
 
+The benchmark was implemented in a reproducible pipeline using Omnibenchmark (version 0.8.3)[@mallona_building_2024]. Omnibenchmark is a framework that defines a benchmark in a single YAML file which build a snake-make continuous workflow consisting of stages and executable modules. Our pipeline consisted of four stages: data generation, deconvolution, metrics and reporting. In the data generation stage, the baseline, complex and shuffled datasets were built (see @sec-simulation) on a fixed seed. In the deconvolution stage, CARD and SPADE were ran on each dataset for 10 random seeds resulting in 60 deconvolution's in total. Since we downsampled to 500 cells per cell type before building the reference dataset used for deconvolution, each run is slightly different allowing us to compute confidence intervals. The metrics stage compared each of the estimated proportion with the ground truth, and the reporting stage aggrageted these results to produce summary figures and outputs. All modules are stored in a single public GitHub repository ([https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git]) with varying entrypoints defined in the omnibenchmark.yaml file. The single-cell reference dataset was retrieved from Zenodo within the pipeline.
+
+All modules were run within one conda environment found on the GitHub repository, which specifies the dependencies for R (version 4.6.2) and python (version 3.9) to run this benchmark. Packages availabe only on GitHub (CARD and SPADE among others), were installed by a secondary installation script. The Omnibenchmark was run on one single technical setup, so the recorded runtimes are specific to it and may vary with different resources. A Microsoft Surface Pro 9 with an Intel Core i7-1265U CPU model (providing 10 cores and 12 threads) and 16GB RAM, posed the architectural basis. The pipeline was run in Ubuntu CLI (version 24.04.1 LTS) within WSL (version 2.6.3.0), which had access to all 12 logical processors. However, the default amount of WSL-available RAM (7GB) needed to be augmented to 11GB. To avoid competition of jobs intended to run sequentially, the pipeline was run with 1 core.
 
 # Results
 
@@ -434,3 +483,40 @@ The tools Claude (Anthropic Opus 5.5) and Gemini (Google gemini-helium) were use
 # Statement of Responsibility
 
 All code was reviewed and ran by the authors. Additionally, all conclusions and result interpretations are the authors own.
+
+{{< pagebreak >}}
+
+# Appendix
+
+```{r}
+#| label: tbl-zones-baseline
+#| tbl-cap: "Expected cell-type composition for each zone Baseline Dataset"
+
+zones_baseline <- tibble(
+  `Cell type`   = c("Cancer Epithelial", "CAFs", "T-cells", "Endothelial"),
+  `Normal epi.` = c(0.00, 0.72, 0.10, 0.18),
+  Stroma        = c(0.00, 0.66, 0.16, 0.18),
+  Peritumoral   = c(0.20, 0.44, 0.24, 0.12),
+  Core          = c(0.80, 0.11, 0.06, 0.03)
+)
+knitr::kable(zones_baseline, digits = 2, align = "lcccc")
+```
+
+
+```{r}
+#| label: tbl-zones-complex
+#| tbl-cap: "Expected cell-type composition for each zone Complex Dataset"
+
+
+zones_complex <- tibble(
+  `Cell type`   = c("Cancer Epithelial", "CAFs", "T-cells", "Endothelial",
+                    "PVL", "B-cells", "Myeloid", "Normal Epithelial", "Plasmablasts"),
+  `Normal epi.` = c(0.00, 0.03, 0.04, 0.02, 0.02, 0.02, 0.03, 0.82, 0.02),
+  Stroma        = c(0.00, 0.46, 0.11, 0.12, 0.13, 0.05, 0.11, 0.02, 0.00),
+  Peritumoral   = c(0.18, 0.22, 0.12, 0.09, 0.08, 0.08, 0.14, 0.03, 0.06),
+  Core          = c(0.76, 0.08, 0.04, 0.02, 0.02, 0.02, 0.05, 0.00, 0.01)
+)
+
+knitr::kable(zones_complex,  digits = 2, align = "lcccc")
+```
+
