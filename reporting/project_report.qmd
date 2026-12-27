@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 ---
 title: "Does Space Help?"
 subtitle: "Benchmarking Spatially Aware Cell-Type Deconvolution (CARD vs. SPADE) Across Tissue Complexity and Spatial Structure using Omnibenchmark"
@@ -15,36 +14,38 @@ bibliography: references.bib
 
 format:
   pdf:
-    documentclass: scrartcl      # clean article layout
+    documentclass: scrartcl
     papersize: a4
     fontsize: 11pt
     geometry: margin=2.5cm
-    number-sections: true        # numbered sections like a paper
-    colorlinks: true             # clickable references and links
+    number-sections: true
+    colorlinks: true
     fig-width: 6.5
     fig-height: 4
+    keep-tex: false
     fig-cap-location: bottom
     include-in-header:
       text: |
         \setkomafont{caption}{\small}
         \setkomafont{captionlabel}{\small\bfseries}
         \setcapindent{0pt}
-    keep-tex: false              # delete the intermediate .tex after rendering
   html:
     toc: true
     number-sections: true
-    embed-resources: true        # single self-contained .html file
-
-execute:
-  echo: false                    # run code, never show it
-  warning: false
-  message: false
-
-editor: visual
+    embed-resources: true
 
 crossref:
   fig-title: "Figure"
   title-delim: "."
+  
+
+
+execute:
+  echo: false
+  warning: false
+  message: false
+
+editor: visual
 ---
 
 ```{r}
@@ -52,34 +53,36 @@ crossref:
 reticulate::use_condaenv("sta426", required = TRUE)
 ```
 
-## Introduction
+# Introduction
 
-Advances in sequencing technologies, from Sanger sequencing to next-generation, single-cell, and long-read approaches, have transformed the questions researchers can ask in biology. Each generation of methods has revealed a new layer of information, deepening our understanding of fields such as oncology and molecular pathology. In recent years, spatial transcriptomic technologies have emerged which have made it possible to measure gene expression whilst maintaining spatial context within the tissue. This addresses a fundamental limitation in the previous technologies such as scRNA-sequencing which lose this information during tissue dissection. Furthermore, it is well understood that spatial context is essential for understanding tissue function. The position of a cell determines which neighboring cells it can interact with and receive signals from, and thereby shapes both its own identity and that of its neighbors. For example, in tumor micro-environments the spatial arrangement of cancer, immune and stromal cells have shown to be strong indicators of patient prognosis and treatment effectiveness [@li_spatial_2025].
+Advances in sequencing technologies, from Sanger sequencing to next-generation, single-cell, and long-read approaches, have transformed the questions researchers can ask in biology. Each generation of methods has revealed a new layer of information, deepening our understanding of fields such as oncology and molecular pathology. In recent years, spatial transcriptomic technologies have emerged, which have made it possible to measure gene expression whilst maintaining spatial context within the tissue. This addresses a fundamental limitation in the previous technologies such as scRNA-sequencing which lose this information during tissue dissection. Furthermore, it is well understood that spatial context is essential for understanding tissue function. The position of a cell determines which neighboring cells it can interact with and receive signals from, and thereby shapes both its own identity and that of its neighbors. For example, in tumor micro-environments the spatial arrangement of cancer, immune and stromal cells have shown to be strong indicators of patient prognosis and treatment effectiveness [@li_spatial_2025].
 
 Spatial transcriptomics technologies fall into two categories: imaging-based and sequencing-based. Imaging-based methods (e.g. MERFISH, Xenium) achieve single-cell resolution, but only for a predefined panel of genes. In contrast, sequencing-based technologies (e.g. 10x Visium) capture the entire transcriptome, but at lower resolution, as each spot contains several cells. In other words, current technologies face a trade-off between resolution and gene coverage. Although no technology is, strictly speaking, better, their uses differ depending on the questions asked. When exploring complex, heterogeneous tissues such as tumours, broader coverage of the transcriptome is generally preferred, as it is often unclear in advance which genes a predefined panel should include. Choosing sequencing-based over imaging-based technology comes at a cost. Although each spot is only 55 µm in diameter or even smaller, it typically captures several cells, often of different types. In other words, the signal obtained from a single spot is convoluted and cannot be traced back to individual cells. To interpret such data, the cell-type composition of each spot must therefore be inferred computationally, a task known as cell-type deconvolution.
 
-At its core, cell-type deconvolution is a linear algebra problem. The expression profile of a spot is modelled as a weighted sum of reference expression profiles for each cell type, where the reference profiles are typically derived from annotated scRNA-seq data and the weights correspond to the cell-type proportions to be estimated. In practice, however, solving this problem is far from trivial, and the methods developed over the past decade can be read as successive attempts to address its difficulties.
+At its core, cell-type deconvolution is a linear algebra problem. The expression profile of a spot is modeled as a weighted sum of reference expression profiles for each cell type, where the reference profiles are typically derived from annotated scRNA-seq data and the weights correspond to the cell-type proportions to be estimated. In practice, however, solving this problem is far from trivial, and the methods developed over the past decade can be read as successive attempts to address its difficulties.
 
-### Previous Approaches and Pitfalls
+## Previous Approaches and Pitfalls
 
 Early deconvolution methods were designed to estimate cell-type proportions from bulk RNA-seq data. CIBERSORT [@newman_robust_2015] estimates cell-type proportions using support vector regression against a fixed signature matrix of marker genes. Whilst it is robust to gene expression noise within samples, it relies on a predefined signature matrix, which may not be available for novel experiments. MuSiC [@wang_bulk_2019] instead uses a single-cell reference from a multi-subject cohort and weighted genes by how consistently they are expressed across individuals and cell types. Compared to earlier approaches, it addressed the inherent biological variability across donors. Both methods are non-spatial and treat a sample as a mixture of cells without information about where the cells are located. Spatial transcriptomics shifted this problem from a whole sample being a mixture to a single spot being a mixture. Spots contain far fewer cells than a bulk sample, so their counts are sparse and noisy. Additionally, the reference is often generated with a different technology than the spatial data, introducing an additional layer of technical variability. RCTD [@cable_robust_2022] addresses both issues by modelling the observed counts with a Poisson distribution and corrects for differences across sequencing technologies for the reference and spatial data. cell2location [@kleshchevnikov_cell2location_2022] takes a Bayesian approach, modelling counts with a negative binomial distribution and estimating absolute cell abundances rather than proportions. Both highly performing methods in several benchmarks; however, neither uses the spatial information in the data to inform its estimates. Discarding this information is a major limitation, since in real tissue neighboring spots tend to contain similar cell types, therefore, such spatial correlation could aid the models in resolving spots whose signal alone is ambiguous.
 
-### Approach, Questions and Hypotheses'
+## Approach, Questions and Hypotheses'
 
-In this report, we introduce a benchmark of two spatially aware cell-type deconvolution methods for spatial transcriptomic data, CARD [@ma_spatially_2022] and SPADE [@lu_spade:_2024]. Thus far, both methods have been evaluated mainly by their own authors, on data where their spatial assumptions hold and conditions are somewhat idealized. We aim to determine to what extent such spatially informed methods improve spot-level cell-type deconvolution, and how much information their spatial components truly contribute. To achieve this, we built a benchmark that assesses the methods along two axes: tissue complexity and spatial structure. To ensure a controlled benchmark, we simulated synthetic data from an annotated breast cancer scRNA-seq dataset [@wu_single-cell_2021], which allows us to compare our results against a known ground truth. First, we asked how well either method performs on a baseline heterogeneous tumour sample, resembling a realistic clinical application. Secondly, we asked how the accuracy of the estimated cell-type proportions changes when additional cell types are added. Lastly, we investigated to what extent either method relies on spatial context, by comparing its performance on the original data with a version in which the spot coordinates were randomly shuffled.
+In this report, we introduce a benchmark of two spatially aware cell-type deconvolution methods for spatial transcriptomic data, CARD [@ma_spatially_2022] and SPADE [@lu_spade:_2024]. Thus far, both methods have been evaluated mainly by their own authors, on data where their spatial assumptions hold and conditions are somewhat idealized. We aim to determine to what extent such spatially informed methods improve spot-level cell-type deconvolution, and how much information their spatial components truly contribute. To achieve this, we built a benchmark that assesses the methods along two axes: tissue complexity and spatial structure. To ensure a controlled benchmark, we simulated synthetic data from an annotated breast cancer scRNA-seq dataset [@wu_single-cell_2021], which allows us to compare our results against a known ground truth. First, we asked how well either method performs on a baseline heterogeneous tumour sample, resembling a realistic clinical application. Secondly, we asked how the accuracy of the estimated cell-type proportions changes when additional cell types are added, whilst keeping the high-level tissue structure unaffected. Lastly, we investigated to what extent either method relies on spatial context, by comparing its performance on the original data with a version in which the spot coordinates were randomly shuffled.
 
 {{< pagebreak >}}
 
-## Methodology
+# Methodology
+
+## Data
+
+## Pipeline Overview
 
 ```{python}
 #| label: fig-simulation
 #| results: hide
-#| fig-cap: "Overview of the benchmark design. (A) Patients from the Wu et al. (2021) breast cancer scRNA-seq dataset were randomly split into two halves: one half was used to build the simulated spots and their ground truth, and the other half served as the scRNA-seq reference for CARD and SPADE. (B) Simplified tissue layout. Spots were arranged on a 50 × 60 (rows x columns) grid divided into four tissue zones; each spot is coloured by its dominant zone. (C) Construction of a single spot. The spot's zone defines its expected cell-type composition, from which 5–15 cells are drawn at random. Their counts are summed to give the spot's expression profile, and the realised cell-type fractions form the ground truth (see Methods). (D–F) True cancer epithelial proportion per spot in the baseline (D), complex (E) and shuffled (F) datasets."
-#| 
-#| 
-#| fig-width: 7.2
-#| fig-height: 5.6
+#| fig-cap: "Overview of the benchmark design. (A) Patients from the Wu et al. (2021) breast cancer scRNA-seq dataset were randomly split into two halves: one half was used to build the simulated spots and their ground truth, and the other half served as the scRNA-seq reference for CARD and SPADE. (B) Simplified tissue layout. Spots were arranged on a 50 × 60 grid divided into four tissue zones; each spot is coloured by its dominant zone. (C) Construction of a single spot. The spot's zone defines its expected cell-type composition, from which 5–15 cells are drawn at random. Their counts are summed to give the spot's expression profile, and the realised cell-type fractions form the ground truth (see Methods). (D–F) True cancer epithelial proportion per spot in the baseline (D), complex (E) and shuffled (F) datasets."
+#| fig-width: 5
+#| fig-height: 3
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -303,164 +306,112 @@ cbar.set_label("True cancer epithelial proportion per spot", fontsize=7, color=g
 plt.show()
 ```
 
-- Reference data
 
-  - what cell types
+## Ground Truth Simulation and Patient Split
 
-  - why this dataset
+## Deconvolution Methods
 
-  - how did they obtain it
+### SPADE
 
-- Patient level split
+### CARD
 
-  - how we did this
 
-  - rationale
+## Performance Assessments
 
-- Ground Truth tissue design
+The deconvolution performances of CARD and SPADE were benchmarked based on five main aspects.\
 
-  - how we did this
+First, and independent of deconvolution quuality, the computational requirements of the methods were compared. Due to limited resource availability and project scope, computational cost was constrained to runtime. The Omnibenchmark was run on one single technical setup, so the recorded runtimes are specific to it and may vary with different resources. A Microsoft Surface Pro 9 with an Intel Core i7-1265U CPU model (providing 10 cores and 12 threads) and 16GB RAM, posed the architectural basis. The pipeline was run in Ubuntu CLI (version 24.04.1 LTS) within WSL (version 2.6.3.0), which had access to all 12 logical processors. However, the default amount of WSL-available RAM (7GB) needed to be augmented to 11GB. To avoid competition of jobs intended to run sequentially, the pipeline was run with 1 core. \
 
-  - rationale
+Second, deconvolution accuracy was quantified into one global mean error score (MAE) for each dataset and method. Initially, global MAE averaged over cell types and spatial information, was intended to serve as a simple and interpretable metric. Inspection of the obtained results and reflection of the design however revealed a bias from unequal number of cell types between the baseline and the complex datasets, and each spot being a relative composition (i.e., summing to 1). Being robust to these data properties, commonly used in the field [@chen_benchmarking_2025], Mean Spot-Level Jensen-Shannon-Divergence (JSD) was chosen as alternative quantity. It was computed as the mean of the two asymmetric KL-Divergences between a spot's proportion vectors (ground truth and predicted), and the mean vector thereof. The JS-divergences were analyzed both on the individual spot level (for infering impact of spatial information on accuracy, see below) and collapsed to one global mean per dataset and method for a generic performance assessment.\
 
-- Spot simulation
+Third, the accuracy was evaluated with respect to two specific dimensions: cell type abundance and tissue structure. Distributing the error to the individual cell types and incorporating their abundances into the analysis allowed insight into whether the methods detected rare cell types equally well as abundant ones. Since the baseline and shuffled datasets were identical apart from spatial mapping, one of them was sufficient for this analysis. A significant trend of mean cell-type-level MAE - which was a valid metric here, as the trends were analyzed within simple and complex cell type repertoire, but not between the two - across cell type abundance would indicate dependence of deconvolution accuracy on cell type abundance. Besides qualitative evaluation in scatterplots of error vs abundance, Spearman correlation was tested statistically in the complex setup which yielded enough data for fairly robust inference. Next, the spot's JSD were mapped to their locations in the tissue structure. Notable patterns in the resulting heatmaps would imply that the methods failed more in deconvolving certain tissue structures than other ones.
 
-  - how we did this
+Fourth, the role of spatial information was evaluated. The analysis was restrained to the simple and shuffled dataset, as the impact of spatial information was proposed be largely equal across varying tissue complexity. A qualitative impression was provided by combining the Spot-Level JS-Divergences with the spatial mapping matrix to show the error within spatial context by means of one heatmap per method. Quantitatively, the difference in Mean Spot-Level JSD between the shuffled and baseline datasets, $\Delta$ JSD, was expected to differ significantly from zero if CARD and SPADE were indeed spatially-aware deconvolution methods.\
 
-  - A figure showing the realized ground truth
+Fifth, heatmaps of the cell type proportions in spatial format concluded the analysis by intuitively (though qualitatively) highlighting differences between ground truths, method accuracies and specifically their variations with tissue complexity and availability of spatial information.\
 
-- Explain Deconvolution methods
+Due to the relatively small amount of data, most crucially the number or technical replicates, and potential deviation from normality, statistical testing was performed by means of wilcoxon ranked sum tests.
 
-  - everything about CARD
 
-  - everything about SPADE
+## Implementation and Reproducibility
 
-- Evaluation metrics
 
-  - just explain all of them
+# Results
 
-- Omnibenchmark
+![CARD achieved clearly shorter runtimes across all three datasets](fig_runtime_log10_wilcoxon.png){#fig-runtime}
 
-  - how we did the whole thing
+@fig-runtime shows the temporal complexities of CARD and SPADE on the three datasets. Each box stores the ten recorded runtimes for each such combination in units log10-transformed seconds. It immediately becomes evident, that SPADE is computationally more demanding than CARD. The boxes convey clear patterns, and the difference between the methods stays fairly constant across all three datasets. In particular, the differences revealed to be statistically significant, as quantified by a p-value of 0.002 from all three wilcoxon rank sum tests.\
+
+Moreover, runtime seemed to be largely unaffected by disruption of spatial information, while increasing with data complexity in terms of cell type number. But since the project focused on benchmarking deconvolution methods, these patterns were neither statistically tested nor further investigated.
+
+In contrast to runtime, global deconvolution performance varied not only with method, but also with data.  
+
+![The overall deconvolution performances of the methods varied with data complexity](fig_spot_jsd_wilcoxon.png){#fig-globalerror}
+
+
+As visible in @fig-globalerror, CARD deconvolved more accurately at low data complexity (four cell types). The mean JSD between its spot-level proportion predictions and the true proportions was significantly smaller than the one mean JSD of SPADE's predictions. Although the wilcoxon rank sum tests on the error difference yielded clear results for both datasets, the effect size is difficult to interpret as such.\
+
+Interestingly, increasing the number of cell types from four to nine inverted the pattern. Both methods deconvolved worse, but CARD's JSD increased more than SPADE's JSD. Again, statistical testing proved the difference in performance to be significant, meaning that SPADE indeed posed to be a more accurate deconvolution method if data complexity increased.
+
+Projection of the error along two dimensions of interest, cell type abundance and location, provided new patterns which were hidden in @fig-globalerror.
+
+
+![deconvolution accuracy didn't depend significantly on cell type abundance ](fig_abundance_sensitivity_spearman.png){#fig-abundancesensitivity}
+
+Qualitatively, deconvolution error appeared to increase with cell type abundance, i.e. proportions of abundant cell types tended to be predicted more accurately than those of rare ones. The slope of correlation seemed constant across data complexity and method, though very unstable due to the small number of datapoints. Consequently, statistical testing was not performed on the low-complexity data (left panel in @fig-abundancesensitivity).\
+
+Quantitatively, the Spearman correlation coefficient was indeed positive for both methods ($\rho_{\text{CARD}}$=0.37, $\rho_{\text{SPADE}}$=0.62). Nevertheless, both rank correlations turned out to be not significantly different from 0 (p>0.05), meaning the there was no distinct projection of error onto cell type abundance. 
+
+The spot-level errors were next projected onto the spatial biopsy plate layout.
+
+![Both methods convolved all tissue structures equally accurately](fig_spot_jsd_maps.png){#fig-spatialerrordistribution}
+
+
+The heatmaps in @fig-spatialerrordistribution depict the resulting localization of the errors. The performances of both methods visually showed to be homogeneous throughout the tissue, and this homogeneity held for all three datasets. Although intuitively expected to follow a homogeneous distribution for the spatially shuffled dataset did the expansion of this property to the structured datasets (baseline and complex) prove that deconvolution was on average as accurate at the complex dermal-epidermal junction as in homogeneous dermal regions.
+
+Contribution of spatial information was inferred from mean $\Delta$ JSD, defined as the difference between the JSD on of each method on the shuffled data and the JSD on the baseline data.
+
+![Spatial Performance Assessment confirmed CARD and SPADE as spatially-aware deconvolution methods](fig_spatial_sensitivity_delta_jsd.png){#fig-spatialcontribution}
+
+
+As depicted by the boxplot in @fig-spatialcontribution, both methods scored a $\delta$ JSD significantly larger than 0, corresponding to a significantly lower deconvolution accuracy if spatial information was disrupted. Again, the effect size of spatial contribution should not be interpreted directly as it stands due to its nested calculation and transformation. Nevertheless, the heatmaps on the right highlight the qualitative endpoint that meaningful spatial information contributed more to SPADE's performance than to CARD's performance, where $\delta$ JSD was near zero throughout the entire tissue structure.
+ 
+Eventually, heatmaps of the native predicted proportions uncovered deconvolution performance with respect to location and cell type at the same time.
+
+![Cell type proportion predictions on the simple dataset](fig_proportions_baseline.png){#fig-propbaseline}
+
+![Cell type proportion predictions on the spatially shuffled dataset](fig_proportions_shuffled.png){#fig-propshuffled}
+
+![Cell type proportion predictions on the complex dataset](fig_proportions_complex.png){#fig-propcomplex}
+
+
+From @fig-propbaseline, @fig-propshuffled, @fig-propcomplex, it can be concluded that CARD and SPADE overall deconvolved the three synthetic tissues with high precision. The qualitative pattern of any ground truth heatmap, i.e. distribution of a single's cell type proportions, is remarkably well reconstructed by both methods. Still, a closer look reveals the fundamental trait of mathematical or computational models being simplified representations, which cannot capture the entire complexity of nature [@box_science_1976]. Both methods trended to over-predict proportions in some regions and under-predict them in other regions, in other words they constructed overly clear structures. This phenomenon can for example be observed in all predictions of CAF proportions. 
+
+# Discussion and Conclusions
 
 {{< pagebreak >}}
 
-## Results
+To summarize, this project aimed to benchmark CARD and SPADE for deconvolution of spatial transcriptomic data in the context of clinical oncology. For multi-faceted method comparisons, a total of three datasets were simulated, each with a particular contribution to the benchmark. The methods could then be characterized with respect to varying data complexity and spatial information integrity.
 
-## Discussion and Conclusions
+Overall, both methods deconvolved cell type proportions very well. While the synthetic data is certainly an oversimplified version of real-world spatial transcriptomic data, this global finding is coherent with the fact that CARD (2022) and SPADE (2024) are two major state-of-the-art deconvolution methods which drive the field of spatial transcriptomics at the very front. Nonetheless, their mutli-variate worsening with increased complexity or spatial information disruption showed that they can still be pushed to limits and that there is a lot of space for improvement in the domain.
+Deconvolution with SPADE revealed to consume by far more time than deconvolution with CARD. This difference could already become apparent when comparing the methodologies: while CARD uses autoregressive blablabla, SPADE bases on a multi-step process, of which the GCN-pipeline probably takes up the predominant part of runtime. Although CARD didn't only deconvolve faster, but also more accurately on simple data, SPADE's more sophisticated architecture proved to be beneficial for deconvolving more cell types in a tissue.  
 
-{{< pagebreak >}}
 
-## Work Cited
+*runtime: SPADE taking much longer becomes apparent when connecting back to the methodology (and its comparison to CARD's methodology)*
+
+*performance wrt cell type abundance. This question may become particularly relevant in early-stage tumor detection (rare cells need to be detected for early diagnosis!)*
+
+
+
+
+# Work Cited
 
 ::: {#refs}
 :::
 
 {{< pagebreak >}}
 
-## AI Decleration
-
-The tools Claude (Anthropic Opus 5.5) and Gemini (Google XX) were used for the following:
-
-- Wrote the Python script for SpaGCN spatial-domain detection used by SPADE.
-
-- Wrote install_deps.R for GitHub-only packages that could not be installed via conda for Omnibenchmark.
-
-- Aided in debugging SPADE and CARD running scripts, notably identifying that SPADE's internal model.matrix() breaks on cell type names with hyphens or spaces, thus used internal cell ID's.
-
-- Assisted in configuring the final benchmark yaml file, mainly with defining how to integrate one remote repo with correct entry points.
-
-- AI was used as a form of "grammarly" or structure corrector for the text of the report, all ideas are authors own however spelling, structure and readability were improved with claude.
-
-- AI created figure 1 after providing it with the specifics, which included the code for creating both baseline and complex tissue to know how we decided on the ground truth specs.
-
-- AI helped define the yaml specs for the entire document.
-
-## Statement of Responsibility
-
-All code was reviewed and ran by the authors. Additionally, all conclusions and result interpretations are the authors own.
-=======
----
-title: "Does Space Help?"
-subtitle: "Benchmarking Spatially Aware Cell-Type Deconvolution (CARD vs. SPADE) Across Tissue Complexity and Spatial Structure using Omnibenchmark"
-author:
-  - name: Mateusz Starnawski
-    affiliations: ETH Zürich
-  - name: Timo Payer
-    affiliations: ETH Zürich
-date: today
-abstract: |
-  In this report, ....
-keywords: [spatial transcriptomics, deconvolution, benchmarking, CARD, SPADE]
-bibliography: references.bib
-
-format:
-  pdf:
-    documentclass: scrartcl      # clean article layout
-    papersize: a4
-    fontsize: 11pt
-    geometry: margin=2.5cm
-    number-sections: true        # numbered sections like a paper
-    colorlinks: true             # clickable references and links
-    fig-width: 6.5
-    fig-height: 4
-    keep-tex: false              # delete the intermediate .tex after rendering
-  html:
-    toc: true
-    number-sections: true
-    embed-resources: true        # single self-contained .html file
-
-execute:
-  echo: false                    # run code, never show it
-  warning: false
-  message: false
-
-editor: visual
----
-
-## Introduction
-
-Advances in sequencing technologies, from Sanger sequencing to next-generation, single-cell, and long-read approaches, have transformed the questions researchers can ask in biology. Each generation of methods has revealed a new layer of information, deepening our understanding of fields such as oncology and molecular pathology. In recent years, spatial transcriptomic technologies have emerged, which have made it possible to measure gene expression whilst maintaining spatial context within the tissue. This addresses a fundamental limitation in the previous technologies such as scRNA-sequencing which lose this information during tissue dissection. Furthermore, it is well understood that spatial context is essential for understanding tissue function. The position of a cell determines which neighboring cells it can interact with and receive signals from, and thereby shapes both its own identity and that of its neighbors. For example, in tumor micro-environments the spatial arrangement of cancer, immune and stromal cells have shown to be strong indicators of patient prognosis and treatment effectiveness [@li_spatial_2025].
-
-Spatial transcriptomics technologies fall into two categories: imaging-based and sequencing-based. Imaging-based methods (e.g. MERFISH, Xenium) achieve single-cell resolution, but only for a predefined panel of genes. In contrast, sequencing-based technologies (e.g. 10x Visium) capture the entire transcriptome, but at lower resolution, as each spot contains several cells. In other words, current technologies face a trade-off between resolution and gene coverage. Although no technology is, strictly speaking, better, their uses differ depending on the questions asked. When exploring complex, heterogeneous tissues such as tumours, broader coverage of the transcriptome is generally preferred, as it is often unclear in advance which genes a predefined panel should include. Choosing sequencing-based over imaging-based technology comes at a cost. Although each spot is only 55 µm in diameter or even smaller, it typically captures several cells, often of different types. In other words, the signal obtained from a single spot is convoluted and cannot be traced back to individual cells. To interpret such data, the cell-type composition of each spot must therefore be inferred computationally, a task known as cell-type deconvolution.
-
-At its core, cell-type deconvolution is a linear algebra problem. The expression profile of a spot is modeled as a weighted sum of reference expression profiles for each cell type, where the reference profiles are typically derived from annotated scRNA-seq data and the weights correspond to the cell-type proportions to be estimated. In practice, however, solving this problem is far from trivial, and the methods developed over the past decade can be read as successive attempts to address its difficulties.
-
-### Previous Approaches and Pitfalls
-
-Early deconvolution methods were designed to estimate cell-type proportions from bulk RNA-seq data. CIBERSORT [@newman_robust_2015] estimates cell-type proportions using support vector regression against a fixed signature matrix of marker genes. Whilst it is robust to gene expression noise within samples, it relies on a predefined signature matrix, which may not be available for novel experiments. MuSiC [@wang_bulk_2019] instead uses a single-cell reference from a multi-subject cohort and weighted genes by how consistently they are expressed across individuals and cell types. Compared to earlier approaches, it addressed the inherent biological variability across donors. Both methods are non-spatial and treat a sample as a mixture of cells without information about where the cells are located. Spatial transcriptomics shifted this problem from a whole sample being a mixture to a single spot being a mixture. Spots contain far fewer cells than a bulk sample, so their counts are sparse and noisy. Additionally, the reference is often generated with a different technology than the spatial data, introducing an additional layer of technical variability. RCTD [@cable_robust_2022] addresses both issues by modelling the observed counts with a Poisson distribution and corrects for differences across sequencing technologies for the reference and spatial data. cell2location [@kleshchevnikov_cell2location_2022] takes a Bayesian approach, modelling counts with a negative binomial distribution and estimating absolute cell abundances rather than proportions. Both highly performing methods in several benchmarks; however, neither uses the spatial information in the data to inform its estimates. Discarding this information is a major limitation, since in real tissue neighboring spots tend to contain similar cell types, therefore, such spatial correlation could aid the models in resolving spots whose signal alone is ambiguous.
-
-### Approach, Questions and Hypotheses'
-
-In this report, we introduce a benchmark of two spatially aware cell-type deconvolution methods for spatial transcriptomic data, CARD \[\@ma_spatially_2022\] and SPADE \[\@lu_spade:\_2024\]. Thus far, both methods have been evaluated mainly by their own authors, on data where their spatial assumptions hold and conditions are somewhat idealized. We aim to determine to what extent such spatially informed methods improve spot-level cell-type deconvolution, and how much information their spatial components truly contribute. To achieve this, we built a benchmark that assesses the methods along two axes: tissue complexity and spatial structure. To ensure a controlled benchmark, we simulated synthetic data from an annotated breast cancer scRNA-seq dataset \[\@wu_single-cell_2021\], which allows us to compare our results against a known ground truth. First, we asked how well either method performs on a baseline heterogeneous tumour sample, resembling a realistic clinical application. Secondly, we asked how the accuracy of the estimated cell-type proportions changes when additional cell types are added, whilst keeping the high-level tissue structure unaffected. Lastly, we investigated to what extent either method relies on spatial context, by comparing its performance on the original data with a version in which the spot coordinates were randomly shuffled.
-
-## Methodology
-
-### Performance Assessments
-
-The deconvolution abilities of CARD and SPADE were benchmarked based on five main aspects.\
-First, and independent of deconvolution quuality, the computational requirements of the methods were compared. Due to limited resources and project scope, computational cost was here constrained to runtime. The Omnibenchmark was run on one single technical setup, so the recorded runtimes are specific to these resources. A Microsoft Surface Pro 9 with an Intel Core i7-1265U CPU model (providing 10 cores and 12 threads) and 16GB RAM, posed the architectural basis. The pipeline was run in Ubuntu CLI (version 24.04.1 LTS) within WSL (version 2.6.3.0). The WSL setup had access to all 12 logical processors, whereas the default amount of WSL-available RAM (7GB) needed to be augmented to 11GB. To avoid competition of jobs intended to run sequentially, the Omnibenchmark was run with 1 core was used. The remaining four facets focused on deconvolution performance.\
-Second, a global assessment of deconvolution accuracy was used to gain a generic impression of the most dominant patterns in the main results. Initially, global MAE across all spots and all cell types, per data and per method was intended to serve as an efficient and interpretable metric. Inspection of the obtained results and reflection of the design however revealed a bias from unequal number of cell types between the two "light" and the complex datasets, and each spot being a relative composition (i.e., summing to 1). In contrast, Mean Spot-Level JSD (Jensen-Shannon-Divergence) proved to be robust against these data properties. It was computed as the mean of the two KL-divergences between the spot's proportion vectors (ground truth and predicted), and the mean vector thereof. The JS-divergences were analyzed both on the individual spot level (for infering relevance of spatial information, see below) and collapsed to one global mean a generic performance assessment.\
-Third, the deconvolution accuracy was evaluated with respect to cell type abundance to verify whether the methods detected rare cell types equally well as abundant ones. Since the baseline and shuffled dataset contained the same information apart from spatial mapping, the analysis could be broken down to simple and complex cell type composition. A significant trend of mean cell-type-level MAE - which represented a simple, yet valid metric here - across cell type abundance would indicate differential deconvolution accuracy across abundance. While the results of the simple data setup were used purely for exploration, since four cell types and thus eight datapoints (one for each method) were too few for robust statistical testing, the trend was quantified for the results on the complex dataset by Spearman Correlation.\
-Fourth, the contribution of spatial information to deconvolution performance was evaluated. The complex dataset was not used for this parat, as the impact of spatial information was proposed be largely equal across varying tissue complexity. A qualitative impression was provided by combining the previously mentioned spot-level JS-divergences with the spatial mapping matrix to show the error within spatial context. Quantitatively, the difference in Mean Spot-Level JSD between the shuffled and baseline datasets (\$\\delta\\ JSD) was expected to differ significantly from zero if CARD and SPADE used spatial tissue organization for predicting proportions. \
-Fifth
-
-## Results
-
-## Discussion and Conclusions
-
-{{< pagebreak >}}
-
-*performance wrt cell type abundance. This question may become particularly relevant in early-stage tumor detection*
-
-## Work Cited
-
-::: {#refs}
-:::
-
-{{< pagebreak >}}
-
-## AI Decleration
+# AI Decleration
 
 The tools Claude (Anthropic Opus 5.5) and Gemini (Google gemini-helium) were used for the following:
 
@@ -480,7 +431,6 @@ The tools Claude (Anthropic Opus 5.5) and Gemini (Google gemini-helium) were use
 
 - AI was used as a form of "grammarly" or structure corrector for the text of the report, all ideas are authors own however spelling, structure and readability were improved with claude.
 
-## Statement of Responsibility
+# Statement of Responsibility
 
 All code was reviewed and ran by the authors. Additionally, all conclusions and result interpretations are the authors own.
->>>>>>> 2ac19a6fb81ddac69f87933887b9283682f36de7
