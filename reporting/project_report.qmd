@@ -56,6 +56,7 @@ reticulate::use_condaenv("sta426", required = TRUE)
 suppressPackageStartupMessages({
   library(tidyverse)
   library(SingleCellExperiment)
+  library(patchwork)
 })
 ```
 
@@ -388,8 +389,9 @@ Differences were statistically infered by paired Wilcoxon signed-rank tests for 
 Third, deconvolution predictions were evaluated with respect to cell type abundance. Distribution of the prediction errors onto the individual cell types and incorporation of their abundances exposed whether rare cell types would be detected worse, equally well or even better as abundant ones. The error for cell type $k$ was computed as:
 
 $$
-{\text{Mean MAE}}_{k} = \frac{1}{n} \sum_{i=1}^{n} \left( \frac{1}{S} \sum_{s=1}^{S} \left| p_{s,k} - \hat{p}_{s,k,i} \right| \right)
+\overline{\text{MAE}}_{k} = \frac{1}{n} \sum_{i=1}^{n} \left( \frac{1}{S} \sum_{s=1}^{S} \left| p_{s,k} - \hat{p}_{s,k,i} \right| \right)
 $$ {#eq-mean-mae}
+
 
 with $n$ being the number of seeds, $S$ the number of spots, $p_{s,k}$ the ground truth proportion of cell type $k$ in spot $s$, and $\hat{p}_{s,k,i}$ is the corresponding predicted proportion for seed $i$. To accomodate for potential non-normality and the small number of datapoints, Spearman's rank correlation was used to quantify the relationships.
 
@@ -411,41 +413,39 @@ All modules were run within one conda environment found on the GitHub repository
 
 # Results
 
+
+```{bash}
+mkdir -p reporting
+cp out/reporting.decon_reporting-*/reporting_data.rds reporting/
+```
+
+
 ```{r}
+#| label: reporting-preliminaries
 #| include: false
 
 
-library(ggplot2)
-library(patchwork)
+# read in reporting data
+d <- readRDS("reporting_data.rds")  
 
-d <- readRDS("../reporting_new/reporting_data.rds")   # path relative to the .qmd
-
+# define rule for communicating statistical results
 fmt_p <- function(p) ifelse(p < 0.001, "p < 0.001", sprintf("p = %.3f", p))
 ```
 
-![Temporal complexities of CARD and SPADE on the three datasets](fig_runtime_log10_wilcoxon.png){#fig-runtime}
 
-Each box stores the ten recorded runtimes for each such combination in units log10-transformed seconds. It immediately becomes evident, that SPADE is computationally more demanding than CARD. The boxes convey clear patterns, and the difference between the methods stays fairly constant across all three datasets. In particular, the differences revealed to be statistically significant, as quantified by a p-value of 0.002 from all three wilcoxon rank sum tests.\
 
-Moreover, runtime seemed to be largely unaffected by disruption of spatial information, while increasing with data complexity in terms of cell type number. But since the project focused on benchmarking deconvolution methods, these patterns were neither statistically tested nor further investigated.
-
-In contrast to runtime, global deconvolution performance varied not only with method, but also with data.
-
-![The overall deconvolution performances of the methods varied with data complexity](fig_spot_jsd_wilcoxon.png){#fig-globalerror}
-
-As visible in @fig-globalerror, CARD deconvolved more accurately at low data complexity (four cell types). The mean JSD between its spot-level proportion predictions and the true proportions was significantly smaller than the one mean JSD of SPADE's predictions. Although the wilcoxon rank sum tests on the error difference yielded clear results for both datasets, the effect size is difficult to interpret as such.\
-
-Interestingly, increasing the number of cell types from four to nine inverted the pattern. Both methods deconvolved worse, but CARD's JSD increased more than SPADE's JSD. Again, statistical testing proved the difference in performance to be significant, meaning that SPADE indeed posed to be a more accurate deconvolution method if data complexity increased.
-
-Projection of the error along two dimensions of interest, cell type abundance and location, provided new patterns which were hidden in @fig-globalerror.
-
-```{r fig-runtime-accuracy}
+```{r}
+#| label: fig-runtime-accuracy
 #| echo: false
 #| fig-width: 11
-#| fig-height: 4.5
-#| fig-cap: "Runtime (left) and mean spot-level JSD (right) across 10 method seeds. P-values compare CARD and SPADE: two-sided Wilcoxon rank-sum test across seeds (runtime) and two-sided Wilcoxon signed-rank test across spots, with JSD averaged over seeds (JSD)."
+#| fig-height: 5
+#| fig-cap: "Left: Log10-transformed runtime in seconds for each method on each dataset. Boxes show distribution across all ten seeds, and are complemented by metrics from individual runs as jittered points. P-values result from unpaired Wilcoxon rank-sum tests for runtime differences between CARD vs SPADE. Right: Average Spot-level JSD of each method's predictions from its corresponding ground truth proportions. Distribution differences between CARD and SPADE were quantified by paired Wilcoxon signed-rank tests for each dataset."
 
-# boxplot per dataset and method, one point per seed, p-value on top
+
+# generic function for
+# - visualizing boxplot per dataset and method
+# - overlaying datapoints (individual metric values) of all seeds as jitter
+# - showing statistical testing results (p-values from wilcoxon tests)
 method_boxplot <- function(y, test, ylab, title) {
   p_df <- subset(d$tests, comparison == test)
   ggplot(d$per_run, aes(dataset, .data[[y]], fill = method)) +
@@ -458,31 +458,37 @@ method_boxplot <- function(y, test, ylab, title) {
     theme_bw()
 }
 
-p_runtime <- method_boxplot("runtime", "runtime", "Runtime (s, log10 scale)",
+# runtime plot (left)
+p_runtime <- method_boxplot("runtime", "runtime", "Runtime (log10(s))",
                             "Computational Requirements") +
   scale_y_log10(expand = expansion(mult = c(0.05, 0.15)))
 
-p_jsd <- method_boxplot("mean_jsd", "jsd", "Mean Spot-Level JSD (bits)",
+# global error plot (right)
+p_jsd <- method_boxplot("mean_jsd", "jsd", expression(paste(bar("JSD"), " (bits)")),
                         "Global Deconvolution Error") +
   scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.15)))
 
+# merge plots into one figure
 (p_runtime | p_jsd) + plot_layout(guides = "collect") &
   theme(legend.position = "bottom")
 ```
 
-![deconvolution accuracy didn't depend significantly on cell type abundance](fig_abundance_sensitivity_spearman.png){#fig-abundancesensitivity}
 
-Qualitatively, deconvolution error appeared to increase with cell type abundance, i.e. proportions of abundant cell types tended to be predicted more accurately than those of rare ones. The slope of correlation seemed constant across data complexity and method, though very unstable due to the small number of datapoints. Consequently, statistical testing was not performed on the low-complexity data (left panel in @fig-abundancesensitivity).\
-
-Quantitatively, the Spearman correlation coefficient was indeed positive for both methods ($\rho_{\text{CARD}}$=0.37, $\rho_{\text{SPADE}}$=0.62). Nevertheless, both rank correlations turned out to be not significantly different from 0 (p\>0.05), meaning the there was no distinct projection of error onto cell type abundance.
+The results of the first two performance assessments are shown in @fig-runtime-accuracy. Looking at the left panel, it becomes evident that variation across runs within the same method and dataset - and also simply within the same method - was relatively small, while differences between the methods turned out to be enormous. CARD achieved clearly shorter runtimes on all three datasets, yielding significant testing results and large effect size even on the transformed scale. Disruption of spatial information hardly affected runtime, but cell type number caused an increase. The right panel establishes that data complexity strongly impacted deconvolution accuracy. Addition of cell types remarkably increased error within both methods. This change of input data interstingly also inverted the pattern of relative performances: CARD excelled on baseline and shuffled data, whereas SPADE performed better on complex data.
 
 
-```{r fig-abundance}
+Projection of the error along two dimensions of interest, cell type abundance and spatial structure, provided new patterns which were hidden in @fig-runtime-accuracy.
+
+
+```{r}
+#| label: fig-abundance
 #| echo: false
 #| fig-width: 11
 #| fig-height: 5
-#| fig-cap: "Cell type MAE (averaged over seeds) against mean true abundance. Dashed lines are linear fits; the statistics are Spearman correlations."
+#| fig-cap: "Contribution of cell type abundance to deconvolution accuracy. MAE of each cell-type, averaged across seeds, against its abundance averaged across spots. Left panel shows results on baseline, right panel results on complex dataset. Due to small sample size bias, numerical correlation for each method was only computed on the complex setup. Dashed lines are exploratory linear fits, Statistics are Spearman correlations."
 
+# generic function for scatterplot of cell type MAE vs its abundance
+# will be used for baseline and complex 
 abundance_plot <- function(ds, title) {
   ggplot(subset(d$abundance_agg, dataset == ds),
          aes(true_abund, mae, colour = method)) +
@@ -491,33 +497,41 @@ abundance_plot <- function(ds, title) {
     theme_bw()
 }
 
+# fetch spearman correlation testing results (only performed for complex, since baseline even fewer cell types and thus even noisier)
 s <- d$spearman_stats
-p_complex <- abundance_plot("complex", "Complex (n = 9 cell types)") +
-  geom_smooth(method = "lm", formula = y ~ x, se = FALSE,
-              linetype = "dashed", linewidth = 0.7) +
+
+# visualize scatterplot + correlation coefficients for complex cell type setup
+p_complex <- abundance_plot("complex", "Complex") +
+  geom_smooth(method = "lm", formula = y ~ x, se = TRUE, alpha = 0.12,
+              linetype = "dashed", linewidth = 0.8) +
   annotate("text", x = -Inf, y = Inf, hjust = -0.05, size = 3.1,
            vjust = c(1.5, 3, 4.5),
            colour = c("grey15", scales::hue_pal()(2)),
            label = c("Spearman correlation",
                      sprintf("%s: \u03c1 = %.2f, %s", s$method, s$rho, fmt_p(s$p_val)))) +
-  scale_y_continuous(expand = expansion(mult = c(0.05, 0.2))) +   # room for text
-  labs(y = NULL)
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.2))) +
+  labs(y = NULL) +
+  guides(colour = "none")
 
-(abundance_plot("baseline", "Baseline (n = 4 cell types)") | p_complex) +
+# visualize scatterplot for baseline (and thus shuffled) cell type setup and combine with complex one
+(abundance_plot("baseline", "Baseline") | p_complex) +
   plot_layout(guides = "collect") &
   theme(legend.position = "bottom")
 ```
 
+The positive trends for both methods in both panels implied an increase in prediction error with cell type abundance. In other words, more abundant cell types appeared to be deconvolved less accurately than rare ones. The positive spearman correlation coefficients for both methods on the complex setup ($\rho_{\text{CARD}}$=0.37, $\rho_{\text{SPADE}}$=0.62) underlined the impression. Nevertheless, the relations turned out to not differ significantly 0 in both cases, meaning error couldn't be ambiguously projected onto cell type abundance. It has to be noted that even the complex dataset yielded very few datapoints and that MAE scores of rare cell types might be zero-inflated 
 
-Contribution of spatial information was inferred from mean $\Delta$ JSD, defined as the difference between the JSD on of each method on the shuffled data and the JSD on the baseline data.
 
 
-```{r fig-spatial}
+
+```{r}
+#| label: fig-spatial
 #| echo: false
 #| fig-width: 11.5
-#| fig-height: 4.5
-#| fig-cap: "Effect of shuffling spot coordinates. Left: mean ΔJSD per seed, with p-values of one-sided Wilcoxon signed-rank tests across spots (H1: JSD is higher after shuffling; JSD averaged over seeds). Right: ΔJSD per spot for seed 1, shown at the original coordinates."
+#| fig-height: 7.2
+#| fig-cap: "Contribution of spatial information to deconvolution accuracy. Left: Distribution of average ΔJSD across all seeds for each method. P-values stem from one-sided Wilcoxon signed-rank tests (H1: ΔJSD > 0) Positive and statistically significant ΔJSD values indicate association spatial information disruption and worse deconvolution performance. Top right: ΔJSD per spot for first seed prediction of each method. Bottom right: ground truth Cancer Epithelial cell type proportions of baseline dataset."
 
+# boxplot of average deltaJSD
 p_box <- ggplot(d$delta_seed, aes(method, mean_delta_jsd, fill = method)) +
   geom_boxplot(outlier.shape = NA, width = 0.55) +
   geom_jitter(width = 0.12, size = 1.6, alpha = 0.8) +
@@ -530,7 +544,8 @@ p_box <- ggplot(d$delta_seed, aes(method, mean_delta_jsd, fill = method)) +
   theme_bw() +
   theme(legend.position = "none")
 
-lim <- max(abs(d$delta_map$delta_jsd), na.rm = TRUE)   # symmetric colour scale
+# spatial visualization of deltaJSD for each method's first predictions (seed 1)
+lim <- max(abs(d$delta_map$delta_jsd), na.rm = TRUE)
 p_map <- ggplot(d$delta_map, aes(x, y, fill = delta_jsd)) +
   geom_tile() +
   coord_equal() +
@@ -540,13 +555,30 @@ p_map <- ggplot(d$delta_map, aes(x, y, fill = delta_jsd)) +
   theme_void() +
   theme(strip.text = element_text(face = "bold"))
 
-(p_box | p_map) + plot_layout(widths = c(1, 1.8))
+# fetch GT Cancer Epithelial proportions in baseline
+gt_cancer <- subset(d$spot_props,
+                    dataset == "baseline" & method == "GT" & cell_type == "Cancer Epithelial")
+
+# visualize in heatmap
+p_gt <- ggplot(gt_cancer, aes(x, y, fill = proportion)) +
+  geom_tile() +
+  coord_equal() +
+  scale_fill_viridis_c(limits = c(0, 1), name = "Proportion") +
+  labs(title = "Ground Truth: Cancer Epithelial (Baseline)") +
+  theme_void() +
+  theme(plot.title = element_text(size = 9.5, hjust = 0.5, face = "bold"))
+
+# assemble plots into figure and label
+(p_box | (p_map / p_gt + plot_layout(heights = c(1, 1.05)))) +
+  plot_layout(widths = c(1, 1.8)) +
+  plot_annotation(title = "Effect of Disruption in Spatial Information")
 ```
-![Spatial Performance Assessment confirmed CARD and SPADE as spatially-aware deconvolution methods](fig_spatial_sensitivity_delta_jsd.png){#fig-spatialcontribution}
 
-As depicted by the boxplot in @fig-spatialcontribution, both methods scored a $\delta$ JSD significantly larger than 0, corresponding to a significantly lower deconvolution accuracy if spatial information was disrupted. Again, the effect size of spatial contribution should not be interpreted directly as it stands due to its nested calculation and transformation. Nevertheless, the heatmaps on the right highlight the qualitative endpoint that meaningful spatial information contributed more to SPADE's performance than to CARD's performance, where $\delta$ JSD was near zero throughout the entire tissue structure.
 
-Eventually, heatmaps of the native predicted proportions uncovered deconvolution performance with respect to location and cell type at the same time.
+As depicted by in the left panel of @fig-spatial, both methods scored a $\delta$ JSD significantly larger than 0. The effect size of spatial information disruption differed remarkably: CARD's deconvolution accuracy only decreased minimally - which can also be seen from it's heatmap in the right panel - while the performance of SPADE was massively decreased. Furthermore, the variation in $\delta$ JSD was also much larger for SPADE. Looking the effect in spatial context vaguely uncovers that the differential deconvolution accuracy mainly localized around peritumoral zones, visible on the bottom right
+
+
+
 
 
 
@@ -622,6 +654,8 @@ The tools Claude (Anthropic Opus 5.5) and Gemini (Google gemini-helium) were use
 All code was reviewed and ran by the authors. Additionally, all conclusions and result interpretations are the authors own.
 
 {{< pagebreak >}}
+
+
 
 # Appendix
 
