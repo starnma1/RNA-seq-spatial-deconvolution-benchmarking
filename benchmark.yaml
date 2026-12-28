@@ -134,18 +134,18 @@ stages:
   # ---------------------------------------------------------------------------
   # 3. Metrics: one job per method result
   #    inputs: data.gt, methods.proportions
-  #    output: metrics.detail
+  #    output: metrics.prediction
   # ---------------------------------------------------------------------------
   - id: metrics
     inputs:
       - data.gt
       - methods.proportions
     outputs:
-      - id: metrics.detail
+      - id: metrics.prediction
         path: "metrics.rds"
     modules:
       - id: decon_metrics
-        name: deconvolution metrics (MAE, JSD, runtime)
+        name: metrics of one deconvolution
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
@@ -153,35 +153,19 @@ stages:
           entrypoint: metrics
 
   # ---------------------------------------------------------------------------
-  # 4. Reporting: a single job that gathers all metrics.detail files
-  #    TODO: verify that reporting.R reads the file list passed via --from-files;
-  #    until then run with: ob run benchmark.yaml --until metrics
+  # 4. Reporting: one job that gathers all metrics.prediction files
+  #    inputs: metrics.prediction of all ten seeds per dataset and method
+  #    output: reporting.data (rds object storing all results numerically)
   # ---------------------------------------------------------------------------
   - id: reporting
     gather:
-      from: metrics.detail
+      from: metrics.prediction
     outputs:
       - id: reporting.data
         path: "reporting_data.rds"
-      - id: reporting.runtime_plot
-        path: "fig_runtime_log10_wilcoxon.png"
-      - id: reporting.spot_jsd_boxplot
-        path: "fig_spot_jsd_wilcoxon.png"
-      - id: reporting.abundance_sensitivity_plot
-        path: "fig_abundance_sensitivity_spearman.png"
-      - id: reporting.spatial_sensitivity_plot
-        path: "fig_spatial_sensitivity_delta_jsd.png"
-      - id: reporting.spot_jsd_maps_plot
-        path: "fig_spot_jsd_maps.png"
-      - id: reporting.proportions_baseline
-        path: "fig_proportions_baseline.png"
-      - id: reporting.proportions_shuffled
-        path: "fig_proportions_shuffled.png"
-      - id: reporting.proportions_complex
-        path: "fig_proportions_complex.png"
     modules:
       - id: decon_reporting
-        name: deconvolution reporting and publication figures
+        name: deconvolution reporting
         software_environment: r_env
         repository:
           url: https://github.com/starnma1/RNA-seq-spatial-deconvolution-benchmarking.git
