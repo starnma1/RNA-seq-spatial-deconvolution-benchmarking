@@ -369,7 +369,7 @@ The deconvolution performances of CARD and SPADE were benchmarked based on five 
 
 First, and independent of deconvolution quality, the computational requirements of the methods were compared. Due to limited resource availability and project scope, computational cost was constrained to runtime.
 
-Second, deconvolution accuracy was quantified into one global score for each dataset and method. Due to unequal number of cell types across datasets, the spot-level data being compositional (i.e. summing to 1), and its common use in the field [@chen_benchmarking_2025], Spot-level Jensen-Shannon-Divergence (JSD) was chosen as error metric. For spot $i$, the JSD of its estimated proportion distribution $\hat{P}_i$ from the true proportion distribution $P_i$ was computed as:
+Second, deconvolution accuracy was quantified into one global score for each dataset and method. Due to unequal number of cell types across datasets, the spot-level data being compositional (i.e. summing to 1), and its common use in the field [@meng_jensenshannon_2026], Spot-level Jensen-Shannon-Divergence (JSD) was chosen as error metric. For spot $i$, the JSD of its estimated proportion distribution $\hat{P}_i$ from the true proportion distribution $P_i$ was computed as:
 
 $$
 \mathrm{JSD}_i(P_i \parallel \hat{P}_i) = \frac{1}{2} D_{\mathrm{KL}}(P_i \parallel M_i) + \frac{1}{2} D_{\mathrm{KL}}(\hat{P}_i \parallel M_i), \quad \text{where } M_i = \frac{1}{2}(P_i + \hat{P}_i)
