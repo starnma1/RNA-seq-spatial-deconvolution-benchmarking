@@ -7,8 +7,6 @@ author:
   - name: Timo Payer
     affiliations: ETH Zürich
 date: today
-abstract: |
-  In this report, ....
 keywords: [spatial transcriptomics, deconvolution, benchmarking, CARD, SPADE]
 bibliography: references.bib
 
@@ -392,7 +390,6 @@ $$
 \overline{\text{MAE}}_{k} = \frac{1}{n} \sum_{i=1}^{n} \left( \frac{1}{S} \sum_{s=1}^{S} \left| p_{s,k} - \hat{p}_{s,k,i} \right| \right)
 $$ {#eq-mean-mae}
 
-
 with $n$ being the number of seeds, $S$ the number of spots, $p_{s,k}$ the ground truth proportion of cell type $k$ in spot $s$, and $\hat{p}_{s,k,i}$ is the corresponding predicted proportion for seed $i$. To accomodate for potential non-normality and the small number of datapoints, Spearman's rank correlation was used to quantify the relationships.
 
 Fourth, the role of spatial information was evaluated. This part compared performances on the baseline dataset to its spatially shuffeled derivative. The difference in error associated with the quality of spatial information was defined for each spot $i$ as:
@@ -413,12 +410,13 @@ All modules were run within one conda environment found on the GitHub repository
 
 # Results
 
-
 ```{bash}
+#| label: fetch-reporting-data
+#| include: false
+
 mkdir -p reporting
 cp out/reporting.decon_reporting-*/reporting_data.rds reporting/
 ```
-
 
 ```{r}
 #| label: reporting-preliminaries
@@ -432,14 +430,12 @@ d <- readRDS("reporting_data.rds")
 fmt_p <- function(p) ifelse(p < 0.001, "p < 0.001", sprintf("p = %.3f", p))
 ```
 
-
-
 ```{r}
 #| label: fig-runtime-accuracy
 #| echo: false
 #| fig-width: 11
 #| fig-height: 5
-#| fig-cap: "Left: Log10-transformed runtime in seconds for each method on each dataset. Boxes show distribution across all ten seeds, and are complemented by metrics from individual runs as jittered points. P-values result from unpaired Wilcoxon rank-sum tests for runtime differences between CARD vs SPADE. Right: Average Spot-level JSD of each method's predictions from its corresponding ground truth proportions. Distribution differences between CARD and SPADE were quantified by paired Wilcoxon signed-rank tests for each dataset."
+#| fig-cap: "Left: Log10-transformed runtime in seconds for each method on each dataset. Boxes show distribution across all ten seeds, and are complemented by the datapoints from individual runs as jittered points. P-values result from unpaired Wilcoxon rank-sum tests for runtime differences between CARD vs SPADE. Right: Average Spot-level JSD of each method's predictions from its corresponding ground truth proportions. Distribution differences between CARD and SPADE were quantified by paired Wilcoxon signed-rank tests for each dataset."
 
 
 # generic function for
@@ -473,12 +469,9 @@ p_jsd <- method_boxplot("mean_jsd", "jsd", expression(paste(bar("JSD"), " (bits)
   theme(legend.position = "bottom")
 ```
 
-
-The results of the first two performance assessments are shown in @fig-runtime-accuracy. Looking at the left panel, it becomes evident that variation across runs within the same method and dataset - and also simply within the same method - was relatively small, while differences between the methods turned out to be enormous. CARD achieved clearly shorter runtimes on all three datasets, yielding significant testing results and large effect size even on the transformed scale. Disruption of spatial information hardly affected runtime, but cell type number caused an increase. The right panel establishes that data complexity strongly impacted deconvolution accuracy. Addition of cell types remarkably increased error within both methods. This change of input data interstingly also inverted the pattern of relative performances: CARD excelled on baseline and shuffled data, whereas SPADE performed better on complex data.
-
+Looking at the left panel, it becomes evident that variation across runs within the same method and dataset - and also simply within the same method - was relatively small, while differences between the methods turned out to be enormous. CARD achieved clearly shorter runtimes on all three datasets, yielding significant testing results and large effect size. Disruption of spatial information hardly affected runtime, but cell type number increase raised runtime. The right panel establishes that data complexity strongly impacted deconvolution accuracy. Addition of cell types remarkably increased error within both methods. This change of input data interestingly also inverted the pattern of relative performances: CARD excelled on baseline and shuffled data, whereas SPADE performed better on complex data.
 
 Projection of the error along two dimensions of interest, cell type abundance and spatial structure, provided new patterns which were hidden in @fig-runtime-accuracy.
-
 
 ```{r}
 #| label: fig-abundance
@@ -519,16 +512,13 @@ p_complex <- abundance_plot("complex", "Complex") +
   theme(legend.position = "bottom")
 ```
 
-The positive trends for both methods in both panels implied an increase in prediction error with cell type abundance. In other words, more abundant cell types appeared to be deconvolved less accurately than rare ones. The positive spearman correlation coefficients for both methods on the complex setup ($\rho_{\text{CARD}}$=0.37, $\rho_{\text{SPADE}}$=0.62) underlined the impression. Nevertheless, the relations turned out to not differ significantly 0 in both cases, meaning error couldn't be ambiguously projected onto cell type abundance. It has to be noted that even the complex dataset yielded very few datapoints and that MAE scores of rare cell types might be zero-inflated 
-
-
-
+There was no significant correlation between cell type abundance and error (p>0.05 for both spearman correlation coefficients), meaning that error couldn't be unambiguously projected onto cell type abundance.. Nevertheless, both methods proposed an increase in prediction error with cell type abundance. In other words, more abundant cell types trended to be deconvolved less accurately than rare ones. This tendency was also quantified by positive spearman correlation coefficients for both methods on the complex setup ($\rho_{\text{CARD}}$=0.37, $\rho_{\text{SPADE}}$=0.62) underlined the impression. 
 
 ```{r}
 #| label: fig-spatial
 #| echo: false
-#| fig-width: 11.5
-#| fig-height: 7.2
+#| fig-width: 12
+#| fig-height: 7
 #| fig-cap: "Contribution of spatial information to deconvolution accuracy. Left: Distribution of average ΔJSD across all seeds for each method. P-values stem from one-sided Wilcoxon signed-rank tests (H1: ΔJSD > 0) Positive and statistically significant ΔJSD values indicate association spatial information disruption and worse deconvolution performance. Top right: ΔJSD per spot for first seed prediction of each method. Bottom right: ground truth Cancer Epithelial cell type proportions of baseline dataset."
 
 # boxplot of average deltaJSD
@@ -574,53 +564,48 @@ p_gt <- ggplot(gt_cancer, aes(x, y, fill = proportion)) +
   plot_annotation(title = "Effect of Disruption in Spatial Information")
 ```
 
-
-As depicted by in the left panel of @fig-spatial, both methods scored a $\delta$ JSD significantly larger than 0. The effect size of spatial information disruption differed remarkably: CARD's deconvolution accuracy only decreased minimally - which can also be seen from it's heatmap in the right panel - while the performance of SPADE was massively decreased. Furthermore, the variation in $\delta$ JSD was also much larger for SPADE. Looking the effect in spatial context vaguely uncovers that the differential deconvolution accuracy mainly localized around peritumoral zones, visible on the bottom right
-
-
-
-
-
-
-
-```{r fig-proportions}
-#| echo: false
-#| fig-width: 11
-#| fig-height: 4.5
-#| fig-cap: 
-  #|   - "Baseline data: true (GT) and predicted cell type proportions per spot (seed 1)."
-  #|   - "Shuffled data: true (GT) and predicted proportions (seed 1), shown at the original coordinates."
-#|   - "Complex data: true (GT) and predicted cell type proportions per spot (seed 1)."
-
-# rows = GT / CARD / SPADE, columns = cell types; one figure per dataset
-for (ds in c("baseline", "shuffled", "complex")) {
-  df <- subset(d$spot_props, dataset == ds)
-  df$method <- factor(df$method, levels = c("GT", "CARD", "SPADE"))
-  print(
-    ggplot(df, aes(x, y, fill = proportion)) +
-      geom_tile() +
-      coord_equal() +
-      facet_grid(method ~ cell_type, labeller = labeller(cell_type = label_wrap_gen(12))) +
-      scale_fill_viridis_c(limits = c(0, 1), name = "Proportion") +
-      theme_void() +
-      theme(strip.text = element_text(size = 8))
-  )
-}
-```
-
-From @fig-propbaseline, @fig-propshuffled, @fig-propcomplex, it can be concluded that CARD and SPADE overall deconvolved the three synthetic tissues with high precision. The qualitative pattern of any ground truth heatmap, i.e. distribution of a single's cell type proportions, is remarkably well reconstructed by both methods. Still, a closer look reveals the fundamental trait of mathematical or computational models being simplified representations, which cannot capture the entire complexity of nature [@box_science_1976]. Both methods trended to over-predict proportions in some regions and under-predict them in other regions, in other words they constructed overly clear structures. This phenomenon can for example be observed in all predictions of CAF proportions.
+As depicted in the left panel of @fig-spatial, both methods scored a $\Delta$ JSD significantly larger than 0. The effect size of spatial information disruption differed remarkably: CARD's deconvolution accuracy only decreased minimally - which is also shown by its heatmap on the top right - while the performance of SPADE was strongly decreased. Furthermore, the variation in $\Delta$ JSD was also much larger for SPADE. Looking at the effect in spatial context uncovered that its differential deconvolution accuracy vaguely localized around peritumoral zone, visible on the bottom right.
 
 # Discussion and Conclusions
 
 {{< pagebreak >}}
 
-To summarize, this project aimed to benchmark CARD and SPADE for deconvolution of spatial transcriptomic data in the context of clinical oncology. For multi-faceted method comparisons, a total of three datasets were simulated, each with a particular contribution to the benchmark. The methods could then be characterized with respect to varying data complexity and spatial information integrity.
+To summarize, this project aimed at benchmarking CARD and SPADE for deconvolution of spatial transcriptomic data in the context of clinical oncology. The methods were specifically characterized with respect to varying data complexity and spatial information integrity.
 
-Overall, both methods deconvolved cell type proportions very well. While the synthetic data is certainly an oversimplified version of real-world spatial transcriptomic data, this global finding is coherent with the fact that CARD (2022) and SPADE (2024) are two major state-of-the-art deconvolution methods which drive the field of spatial transcriptomics at the very front. Nonetheless, their mutli-variate worsening with increased complexity or spatial information disruption showed that they can still be pushed to limits and that there is a lot of space for improvement in the domain. Deconvolution with SPADE revealed to consume by far more time than deconvolution with CARD. This difference could already become apparent when comparing the methodologies: while CARD uses autoregressive blablabla, SPADE bases on a multi-step process, of which the GCN-pipeline probably takes up the predominant part of runtime. Although CARD didn't only deconvolve faster, but also more accurately on simple data, SPADE's more sophisticated architecture proved to be beneficial for deconvolving more cell types in a tissue.
+@fig-runtime-accuracy highlighted global differences between CARD and SPADE. CARD's joint optimization on the entire tissue required much less time for deconvolution than SPADE's multi-step pipeline including the SPAgcn. CARD's approach of local smoothing deconvolved simple tissue more accurately, whereas SPADE's domain-level selection of dominant cell types was beneficial at high complexity. Nonetheless, increased complexity pushed both towards their limits. Although @fig-runtime-accuracy suggested a similar response to spatial information disruption, a more detailed insight in @fig-spatial pointed out the intrinsic dependence of SPADE on tissue structure. Coordinate randomization possibly obstructed any definition of proper domains, which resulted in much higher and noisier deconvolution error (large and highly-dispersed $\Delta$JSD). In contrast, the local smoothing approach remained partly applicable to randomized structure and constant across runs, resulting in a barely worse performance ($\Delta$JSD just statistically significant, barely dispersed). @fig-abundance proposed that deconvolution accuracy of both methods did not vary notably with cell type abundance. It however has to be noted that even the complex dataset comprised few datapoints and MAE scores of rare cell types risked zero-inflation, calling for more sophisticated investigation.
 
-*runtime: SPADE taking much longer becomes apparent when connecting back to the methodology (and its comparison to CARD's methodology)*
+```{r}
+#| label: fig-baseline-proportions
+#| echo: false
+#| fig-width: 11
+#| fig-height: 5
+#| fig-cap: "Ground truth cell type proportions and predicted proportions (seed 1) for the baseline dataset. Rows show methods; columns show cell types."
 
-*performance wrt cell type abundance. This question may become particularly relevant in early-stage tumor detection (rare cells need to be detected for early diagnosis!)*
+# Select data for the baseline dataset
+df <- subset(d$spot_props, dataset == "baseline")
+
+# Order methods for consistent row comparison
+df$method <- factor(df$method, levels = c("GT", "CARD", "SPADE"))
+
+# Visualize proportions as heatmaps
+ggplot(df, aes(x, y, fill = proportion)) +
+  geom_tile() +
+  coord_equal() +
+  facet_grid(method ~ cell_type,
+             labeller = labeller(cell_type = label_wrap_gen(12))) +
+  scale_fill_viridis_c(limits = c(0, 1), name = "Proportion") +
+  labs(title = "Cell Type Proportions: baseline") +
+  theme_void() +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    strip.text = element_text(size = 8),
+    panel.spacing = grid::unit(0.2, "lines")
+  )
+```
+
+@fig-baseline-proportions establishes a the main findings from a visual perspective. It can be concluded that CARD and SPADE overall reproduced the main spatial patterns of the synthetic tissues. The qualitative pattern of most ground truth heatmaps is well reconstructed by both methods. Still, a closer inspection reveals the fundamental property of them being mathematical models, which are simplified representations unable to capture the entire complexity of nature [@box_science_1976]. CARD risks over-smoothing the underlying tissue, in particular at (sub)structure borders. This pitfall becomes apparent when increasing the number of cell types (e.g., predicted proportions of Normal Epithelial cells in @fig-complex-proportions are deflated in the border regions of their layer, but inflated in the border regions above, appendix). conversely, restricting the deconvolved cell types within a spatial domain to a subset of allowed cell types causes SPADE to potentially over-sharpen boundaries. The predicted proportions are therefore either near zero or very high. For example, the predicted proportions of Epithelial Cancer cells in @fig-baseline-proportions form a strongly structured - almost isolated - tumor shape surrounded by a homogeneous region of non-tumor cells. Structure homogenization is also visualized by the inflated CAF and deflated T-cell predictions of SPADE on the shuffled dataset (@fig-shuffled-proportions, appendix).
+
+While this report demonstrated the potential of state-of-the art spatial deconvolution, several limitations should be adressed in future work. Although synthetic data contained the most dominant features, it still posed a simplified version among the highly heterogeneous and variable real-world tumor tissue. Additionally, computational constraints and complexity narrowed the project design down to a statistically sensitive setup with little data for inference. The seeding only captured method randomness, but no biological variability. Only two methods were benchmarked, without embedding into the field. Spatial deconvolution is an actively moving field which locates at the very front of various omics-disciplines. Novel innovations improved demonstrated weaknesses of the two investigated methods, for example scaling of runtime with amount of data [@alonso_snmf_2026], or incorporated further dimensions, such as temporal resolution [@xu_ultra-precision_2026]. Optimized spatial deconvolution systems could establish a fundament for next -generation tumor detection, contributing to advances in the the field of clinical oncology.
 
 # Work Cited
 
@@ -655,8 +640,6 @@ All code was reviewed and ran by the authors. Additionally, all conclusions and 
 
 {{< pagebreak >}}
 
-
-
 # Appendix
 
 ```{r}
@@ -688,4 +671,54 @@ zones_complex <- tibble(
 )
 
 knitr::kable(zones_complex,  digits = 2, align = "lcccc")
+```
+
+```{r}
+#| label: fig-shuffled-proportions
+#| echo: false
+#| fig-width: 10
+#| fig-height: 4
+#| fig-cap: "Ground truth cell type proportions and predicted proportions (seed 1) for the shuffled dataset. Rows show methods; columns show cell types."
+
+df_shuffled <- subset(d$spot_props, dataset == "shuffled")
+df_shuffled$method <- factor(df_shuffled$method, levels = c("GT", "CARD", "SPADE"))
+
+ggplot(df_shuffled, aes(x, y, fill = proportion)) +
+  geom_tile() +
+  coord_equal() +
+  facet_grid(method ~ cell_type,
+             labeller = labeller(cell_type = label_wrap_gen(12))) +
+  scale_fill_viridis_c(limits = c(0, 1), name = "Proportion") +
+  labs(title = "Cell-type proportions: shuffled") +
+  theme_void() +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    strip.text = element_text(size = 8),
+    panel.spacing = grid::unit(0.2, "lines")
+  )
+```
+
+```{r}
+#| label: fig-complex-proportions
+#| echo: false
+#| fig-width: 12
+#| fig-height: 6
+#| fig-cap: "Ground truth cell type proportions and predicted proportions (seed 1) for the complex dataset. Rows show methods; columns show cell types."
+
+df_complex <- subset(d$spot_props, dataset == "complex")
+df_complex$method <- factor(df_complex$method, levels = c("GT", "CARD", "SPADE"))
+
+ggplot(df_complex, aes(x, y, fill = proportion)) +
+  geom_tile() +
+  coord_equal() +
+  facet_grid(method ~ cell_type,
+             labeller = labeller(cell_type = label_wrap_gen(12))) +
+  scale_fill_viridis_c(limits = c(0, 1), name = "Proportion") +
+  labs(title = "Cell-type proportions: complex") +
+  theme_void() +
+  theme(
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    strip.text = element_text(size = 8),
+    panel.spacing = grid::unit(0.2, "lines")
+  )
 ```
