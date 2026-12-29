@@ -406,25 +406,14 @@ The benchmark was implemented in a reproducible pipeline using Omnibenchmark (ve
 
 All modules were run within one conda environment found on the GitHub repository, which specifies the dependencies for R (version 4.6.2) and python (version 3.9) to run this benchmark. Packages availabe only on GitHub (CARD and SPADE among others), were installed by a secondary installation script. The Omnibenchmark was run on one single technical setup, so the recorded runtimes are specific to it and may vary with different resources. A Microsoft Surface Pro 9 with an Intel Core i7-1265U CPU model (providing 10 cores and 12 threads) and 16GB RAM, posed the architectural basis. The pipeline was run in Ubuntu CLI (version 24.04.1 LTS) within WSL (version 2.6.3.0), which had access to all 12 logical processors. However, the default amount of WSL-available RAM (7GB) needed to be augmented to 11GB. To avoid competition of jobs intended to run sequentially, the pipeline was run with 1 core.
 
-{{< pagebreak >}}
-
 # Results
-
-```{bash}
-#| label: fetch-reporting-data
-#| include: false
-
-mkdir -p reporting
-cp out/reporting.decon_reporting-*/reporting_data.rds reporting/
-```
 
 ```{r}
 #| label: reporting-preliminaries
 #| include: false
 
-
 # read in reporting data
-d <- readRDS("reporting_data.rds")  
+d <- readRDS("reporting_data.rds")
 
 # define rule for communicating statistical results
 fmt_p <- function(p) ifelse(p < 0.001, "p < 0.001", sprintf("p = %.3f", p))
@@ -512,7 +501,7 @@ p_complex <- abundance_plot("complex", "Complex") +
   theme(legend.position = "bottom")
 ```
 
-There was no significant correlation between cell type abundance and error (p>0.05 for both spearman correlation coefficients), meaning that error couldn't be unambiguously projected onto cell type abundance.. Nevertheless, both methods proposed an increase in prediction error with cell type abundance. In other words, more abundant cell types trended to be deconvolved less accurately than rare ones. This tendency was also quantified by positive spearman correlation coefficients for both methods on the complex setup ($\rho_{\text{CARD}}$=0.37, $\rho_{\text{SPADE}}$=0.62) underlined the impression. 
+There was no significant correlation between cell type abundance and error (p\>0.05 for both spearman correlation coefficients), meaning that error couldn't be unambiguously projected onto cell type abundance.. Nevertheless, both methods proposed an increase in prediction error with cell type abundance. In other words, more abundant cell types trended to be deconvolved less accurately than rare ones. This tendency was also quantified by positive spearman correlation coefficients for both methods on the complex setup ($\rho_{\text{CARD}}$=0.37, $\rho_{\text{SPADE}}$=0.62) underlined the impression.
 
 ```{r}
 #| label: fig-spatial
@@ -566,13 +555,13 @@ p_gt <- ggplot(gt_cancer, aes(x, y, fill = proportion)) +
 
 As depicted in the left panel of @fig-spatial, both methods scored a $\Delta$ JSD significantly larger than 0. The effect size of spatial information disruption differed remarkably: CARD's deconvolution accuracy only decreased minimally - which is also shown by its heatmap on the top right - while the performance of SPADE was strongly decreased. Furthermore, the variation in $\Delta$ JSD was also much larger for SPADE. Looking at the effect in spatial context uncovered that its differential deconvolution accuracy vaguely localized around peritumoral zone, visible on the bottom right.
 
-# Discussion and Conclusions
-
 {{< pagebreak >}}
+
+# Discussion and Conclusions
 
 To summarize, this project aimed at benchmarking CARD and SPADE for deconvolution of spatial transcriptomic data in the context of clinical oncology. The methods were specifically characterized with respect to varying data complexity and spatial information integrity.
 
-@fig-runtime-accuracy highlighted global differences between CARD and SPADE. CARD's joint optimization on the entire tissue required much less time for deconvolution than SPADE's multi-step pipeline including the SPAgcn. CARD's approach of local smoothing deconvolved simple tissue more accurately, whereas SPADE's domain-level selection of dominant cell types was beneficial at high complexity. Nonetheless, increased complexity pushed both towards their limits. Although @fig-runtime-accuracy suggested a similar response to spatial information disruption, a more detailed insight in @fig-spatial pointed out the intrinsic dependence of SPADE on tissue structure. Coordinate randomization possibly obstructed any definition of proper domains, which resulted in much higher and noisier deconvolution error (large and highly-dispersed $\Delta$JSD). In contrast, the local smoothing approach remained partly applicable to randomized structure and constant across runs, resulting in a barely worse performance ($\Delta$JSD just statistically significant, barely dispersed). @fig-abundance proposed that deconvolution accuracy of both methods did not vary notably with cell type abundance. It however has to be noted that even the complex dataset comprised few datapoints and MAE scores of rare cell types risked zero-inflation, calling for more sophisticated investigation.
+@fig-runtime-accuracy highlighted global differences between CARD and SPADE. CARD's joint optimization on the entire tissue required much less time for deconvolution than SPADE's multi-step pipeline including the SpaGCN. CARD's approach of local smoothing deconvolved simple tissue more accurately, whereas SPADE's domain-level selection of dominant cell types was beneficial at high complexity. Nonetheless, increased complexity pushed both towards their limits. Although @fig-runtime-accuracy suggested a similar response to spatial information disruption, a more detailed insight in @fig-spatial pointed out the intrinsic dependence of SPADE on tissue structure. Coordinate randomization possibly obstructed any definition of proper domains, which resulted in much higher and noisier deconvolution error (large and highly-dispersed $\Delta$JSD). In contrast, the local smoothing approach remained partly applicable to randomized structure and constant across runs, resulting in a barely worse performance ($\Delta$JSD just statistically significant, barely dispersed). @fig-abundance proposed that deconvolution accuracy of both methods did not vary notably with cell type abundance. It however has to be noted that even the complex dataset comprised few datapoints and MAE scores of rare cell types risked zero-inflation, calling for more sophisticated investigation.
 
 ```{r}
 #| label: fig-baseline-proportions
@@ -603,16 +592,14 @@ ggplot(df, aes(x, y, fill = proportion)) +
   )
 ```
 
-@fig-baseline-proportions establishes a the main findings from a visual perspective. It can be concluded that CARD and SPADE overall reproduced the main spatial patterns of the synthetic tissues. The qualitative pattern of most ground truth heatmaps is well reconstructed by both methods. Still, a closer inspection reveals the fundamental property of them being mathematical models, which are simplified representations unable to capture the entire complexity of nature [@box_science_1976]. CARD risks over-smoothing the underlying tissue, in particular at (sub)structure borders. This pitfall becomes apparent when increasing the number of cell types (e.g., predicted proportions of Normal Epithelial cells in @fig-complex-proportions are deflated in the border regions of their layer, but inflated in the border regions above, appendix). conversely, restricting the deconvolved cell types within a spatial domain to a subset of allowed cell types causes SPADE to potentially over-sharpen boundaries. The predicted proportions are therefore either near zero or very high. For example, the predicted proportions of Epithelial Cancer cells in @fig-baseline-proportions form a strongly structured - almost isolated - tumor shape surrounded by a homogeneous region of non-tumor cells. Structure homogenization is also visualized by the inflated CAF and deflated T-cell predictions of SPADE on the shuffled dataset (@fig-shuffled-proportions, appendix).
+@fig-baseline-proportions establishes a the main findings from a visual perspective. It can be concluded that CARD and SPADE overall reproduced the main spatial patterns of the synthetic tissues. The qualitative pattern of most ground truth heatmaps is well reconstructed by both methods. Still, a closer inspection reveals the fundamental property of them being mathematical models, which are simplified representations unable to capture the entire complexity of nature [@box_science_1976]. CARD risks over-smoothing the underlying tissue, in particular at (sub)structure borders. This pitfall becomes apparent when increasing the number of cell types (e.g., predicted proportions of Normal Epithelial cells in @fig-complex-proportions are deflated in the border regions of their layer, but inflated in the border regions above, @fig-complex-proportions). Conversely, restricting the deconvolved cell types within a spatial domain to a subset of allowed cell types causes SPADE to potentially over-sharpen boundaries. The predicted proportions are therefore either near zero or very high. For example, the predicted proportions of Epithelial Cancer cells in @fig-baseline-proportions form a strongly structured - almost isolated - tumor shape surrounded by a homogeneous region of non-tumor cells. Structure homogenization is also visualized by the inflated CAF and deflated T-cell predictions of SPADE on the shuffled dataset (@fig-shuffled-proportions).
 
-While this report demonstrated the potential of state-of-the art spatial deconvolution, several limitations should be adressed in future work. Although synthetic data contained the most dominant features, it still posed a simplified version among the highly heterogeneous and variable real-world tumor tissue. Additionally, computational constraints and complexity narrowed the project design down to a statistically sensitive setup with little data for inference. The seeding only captured method randomness, but no biological variability. Only two methods were benchmarked, without embedding into the field. Spatial deconvolution is an actively moving field which locates at the very front of various omics-disciplines. Novel innovations improved demonstrated weaknesses of the two investigated methods, for example scaling of runtime with amount of data [@alonso_snmf_2026], or incorporated further dimensions, such as temporal resolution [@xu_ultra-precision_2026]. Optimized spatial deconvolution systems could establish a fundament for next -generation tumor detection, contributing to advances in the the field of clinical oncology.
+While this report demonstrated the potential of state-of-the art spatial deconvolution, several limitations should be addressed in future work. Although synthetic data contained the most dominant features, it still posed a simplified version among the highly heterogeneous and variable real-world tumor tissue. Additionally, computational constraints and complexity narrowed the project design down to a statistically sensitive setup with little data for inference. The seeding only captured method randomness, but no biological variability. Only two methods were benchmarked, without embedding into the field. Spatial deconvolution is an actively moving field which is located at the very front of various omics-disciplines. Novel innovations improved demonstrated weaknesses of the two investigated methods, for example scaling of run time with amount of data [@alonso_snmf_2026], or incorporated further dimensions, such as temporal resolution [@xu_ultra-precision_2026]. Optimized spatial deconvolution systems could establish a fundamental aspect for next -generation tumor detection, contributing to advances in the the field of clinical oncology.
 
 # Work Cited
 
 ::: {#refs}
 :::
-
-{{< pagebreak >}}
 
 # AI Decleration
 
@@ -637,8 +624,6 @@ The tools Claude (Anthropic Opus 5.5) and Gemini (Google gemini-helium) were use
 # Statement of Responsibility
 
 All code was reviewed and ran by the authors. Additionally, all conclusions and result interpretations are the authors own.
-
-{{< pagebreak >}}
 
 # Appendix
 

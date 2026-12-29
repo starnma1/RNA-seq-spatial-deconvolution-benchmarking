@@ -8,7 +8,7 @@
 STA426_project.Rproj
 
 # Large Data files to Ignore
-*.rds
+data/
 
 
 #For omni 
